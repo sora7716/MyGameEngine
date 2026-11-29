@@ -23,9 +23,9 @@
 using namespace mapChipDesc;
 
 //生成
-std::unique_ptr<DefensePlacementSystem> DefensePlacementSystem::Create(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem) {
+std::unique_ptr<DefensePlacementSystem> DefensePlacementSystem::Create(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem,IceRingSystem* iceRingSystem) {
 	std::unique_ptr<DefensePlacementSystem>instance = std::make_unique<DefensePlacementSystem>();
-	instance->Initialize(scene,mapChipField,playerObject,arrowSystem,lightningStrikeSystem);
+	instance->Initialize(scene,mapChipField,playerObject,arrowSystem,lightningStrikeSystem,iceRingSystem);
 	return instance;
 }
 
@@ -38,7 +38,7 @@ DefensePlacementSystem::~DefensePlacementSystem() {
 }
 
 //初期化
-void DefensePlacementSystem::Initialize(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem) {
+void DefensePlacementSystem::Initialize(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem,IceRingSystem* iceRingSystem) {
 	//シーンの記録
 	assert(scene);
 	scene_ = scene;
@@ -54,6 +54,9 @@ void DefensePlacementSystem::Initialize(BaseScene* scene,MapChipField* mapChipFi
 	//落雷の管理システムを記録
 	assert(lightningStrikeSystem);
 	lightningStrikeSystem_ = lightningStrikeSystem;
+	//氷のリングの管理システムを記録
+	assert(iceRingSystem);
+	iceRingSystem_ = iceRingSystem;
 
 	//モデル一覧を登録
 	defenseObjectModelNameList_.push_back("wall");
@@ -417,7 +420,9 @@ void DefensePlacementSystem::AddComponentsByModelName(const std::string& modelNa
 	}
 	//モデルが氷結タワーなら
 	if(modelName == GetModelNameByModelType(DefenseModelType::kFreeze)) {
-		gameObject->AddComponent<FreezeTower>();
+		FreezeTower* freezeTower = gameObject->AddComponent<FreezeTower>();
+		freezeTower->Setup(iceRingSystem_);
+		freezeTower->SetAttackRange(freezeAttackRadius_);
 		//衝突判定の追加
 		SphereCollider* sphereCollider = gameObject->AddComponent<SphereCollider>();
 		sphereCollider->SetRadius(freezeAttackRadius_);

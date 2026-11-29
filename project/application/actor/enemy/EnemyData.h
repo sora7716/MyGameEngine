@@ -22,7 +22,7 @@ struct ShockParameter {
 	//ショックが最大でどれくらい継続するか
 	float maxDuration = 0.0f;
 	//スタンやダメージの行う間隔
-	float tickiInterval = 0.0f;
+	float tickInterval = 0.0f;
 	//固定ダメージ
 	float damage = 0.0f;
 };
@@ -35,4 +35,12 @@ struct ShockState {
 	float tickTimer_ = 0.0f;
 	//今スタン中か
 	bool isStunned = false;
+};
+
+//敵の寒気状態のパラメータ
+struct ChillParameter {
+	//どれくらい継続するか
+	float maxDuration = 0.0f;
+	//何割ほど遅くなるか
+	float slowRate = 0.0f;
 };

@@ -11,6 +11,7 @@ private://列挙型
 	enum class Behavior {
 		kRoot,
 		kShock,
+		kChill,
 		kDead,
 		kCount,
 	};
@@ -77,7 +78,13 @@ public://メンバ関数
 	/// </summary>
 	/// <param name="parameter">パラメータ</param>
 	void SetShockParameter(const ShockParameter& parameter);
-	
+
+	/// <summary>
+	/// 寒気パラメータを設定
+	/// </summary>
+	/// <param name="parameter">パラメータ</param>
+	void SetChillParameter(const ChillParameter& parameter);
+
 	/// <summary>
 	/// ステータスが存在しいるか取得
 	/// </summary>
@@ -99,6 +106,16 @@ private://メンバ変数
 	/// ショック状態の更新
 	/// </summary>
 	void UpdateShockState();
+
+	/// <summary>
+	/// 寒気の初期化
+	/// </summary>
+	void InitializeChillState();
+	
+	/// <summary>
+	/// 寒気の更新
+	/// </summary>
+	void UpdateChillState();
 private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
@@ -118,5 +135,10 @@ private://メンバ変数
 	ShockParameter shockParameter_ = {};
 	//ショックステート
 	ShockState shockState_ = {};
+
+	//寒気パラメータ
+	ChillParameter chillParameter_ = {};
+	//寒気ステートの継続時間
+	float chillStateTimer_ = {};
 };
 

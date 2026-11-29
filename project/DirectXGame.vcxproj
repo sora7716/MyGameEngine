@@ -37,6 +37,7 @@
     <ClCompile Include="application\actor\defenseObject\bowTower\BowTowerAttackState.cpp" />
     <ClCompile Include="application\actor\defenseObject\bowTower\BowTowerScanState.cpp" />
     <ClCompile Include="application\actor\defenseObject\freezeTower\FreezeTower.cpp" />
+    <ClCompile Include="application\actor\defenseObject\freezeTower\IceRing.cpp" />
     <ClCompile Include="application\actor\defenseObject\gameMine\GameMine.cpp" />
     <ClCompile Include="application\actor\defenseObject\Indicator.cpp" />
     <ClCompile Include="application\actor\defenseObject\thunderTower\LightningStrike.cpp" />
@@ -57,6 +58,7 @@
     <ClCompile Include="application\actor\system\ArrowSystem.cpp" />
     <ClCompile Include="application\actor\system\DefensePlacementSystem.cpp" />
     <ClCompile Include="application\actor\system\CreateFieldSystem.cpp" />
+    <ClCompile Include="application\actor\system\IceRingSystem.cpp" />
     <ClCompile Include="application\actor\system\LightningStrikeSystem.cpp" />
     <ClCompile Include="application\scene\GameScene.cpp" />
     <ClCompile Include="application\scene\TestPlayScene.cpp" />
@@ -487,6 +489,7 @@
     <ClInclude Include="application\actor\defenseObject\bowTower\BowTowerAttackState.h" />
     <ClInclude Include="application\actor\defenseObject\bowTower\BowTowerScanState.h" />
     <ClInclude Include="application\actor\defenseObject\freezeTower\FreezeTower.h" />
+    <ClInclude Include="application\actor\defenseObject\freezeTower\IceRing.h" />
     <ClInclude Include="application\actor\defenseObject\gameMine\GameMine.h" />
     <ClInclude Include="application\actor\defenseObject\Indicator.h" />
     <ClInclude Include="application\actor\defenseObject\thunderTower\LightningStrike.h" />
@@ -508,6 +511,7 @@
     <ClInclude Include="application\actor\system\ArrowSystem.h" />
     <ClInclude Include="application\actor\system\DefensePlacementSystem.h" />
     <ClInclude Include="application\actor\system\CreateFieldSystem.h" />
+    <ClInclude Include="application\actor\system\IceRingSystem.h" />
     <ClInclude Include="application\actor\system\LightningStrikeSystem.h" />
     <ClInclude Include="application\scene\GameScene.h" />
     <ClInclude Include="application\scene\TestPlayScene.h" />

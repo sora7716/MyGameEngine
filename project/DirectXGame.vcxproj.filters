@@ -630,13 +630,19 @@
     <ClCompile Include="application\actor\defenseObject\thunderTower\LightningStrike.cpp">
       <Filter>application\actor\defenseObject\thunderTower</Filter>
     </ClCompile>
-    <ClCompile Include="application\actor\enemy\EnemyData.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="application\actor\system\LightningStrikeSystem.cpp">
       <Filter>application\actor\system</Filter>
     </ClCompile>
+    <ClCompile Include="application\actor\enemy\EnemyData.cpp">
+      <Filter>application\actor\enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="application\actor\defenseObject\freezeTower\IceRing.cpp">
+      <Filter>application\actor\defenseObject\freezeTower</Filter>
+    </ClCompile>
     <ClCompile Include="engine\utility\RandomUtility.cpp">
+      <Filter>engine\utility</Filter>
+    </ClCompile>
+    <ClCompile Include="application\actor\system\IceRingSystem.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -1118,13 +1124,19 @@
     <ClInclude Include="application\actor\defenseObject\thunderTower\LightningStrike.h">
       <Filter>application\actor\defenseObject\thunderTower</Filter>
     </ClInclude>
-    <ClInclude Include="application\actor\enemy\EnemyData.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="application\actor\system\LightningStrikeSystem.h">
       <Filter>application\actor\system</Filter>
     </ClInclude>
+    <ClInclude Include="application\actor\defenseObject\freezeTower\IceRing.h">
+      <Filter>application\actor\defenseObject\freezeTower</Filter>
+    </ClInclude>
     <ClInclude Include="engine\utility\RandomUtility.h">
+      <Filter>engine\utility</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\enemy\EnemyData.h">
+      <Filter>application\actor\enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\system\IceRingSystem.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

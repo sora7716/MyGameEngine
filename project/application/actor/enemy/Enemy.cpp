@@ -33,6 +33,13 @@ void Enemy::Update() {
 		}
 	}
 
+	//寒気のステータスが存在しているか
+	if(HasStatus(EnemyStatus::kChill)) {
+		if(behavior_ != Behavior::kChill) {
+			behaviorRequest_ = Behavior::kChill;
+		}
+	}
+
 	//振る舞いの要求があった場合
 	if(behaviorRequest_ != Behavior::kCount) {
 		//要求をコピー
@@ -44,6 +51,9 @@ void Enemy::Update() {
 			case Behavior::kShock:
 				InitializeShockState();
 				break;
+			case Behavior::kChill:
+				InitializeChillState();
+				break;
 			case Behavior::kDead:
 				OnDead();
 				break;
@@ -52,8 +62,11 @@ void Enemy::Update() {
 
 	//振る舞いの要求
 	switch(behavior_) {
-		case Enemy::Behavior::kShock:
+		case Behavior::kShock:
 			UpdateShockState();
+			break;
+		case Behavior::kChill:
+			UpdateChillState();
 			break;
 	}
 }
@@ -95,6 +108,11 @@ void Enemy::OnTriggerEnter(BaseCollider* other) {
 		status_ = status_ | EnemyStatus::kShock;
 		//ショックステートの継続時間をリセット
 		shockState_.elapsedTime_ = 0.0f;
+	} else if(gameObject->GetTag() == "IceRing") {
+		//現在のステータスに寒気を追加
+		status_ = status_ | EnemyStatus::kChill;
+		//寒気ステートの継続時間をリセット
+		chillStateTimer_ = 0.0f;
 	}
 }
 
@@ -107,6 +125,9 @@ std::unique_ptr<Component> Enemy::Clone(GameObject* gameObject) const {
 
 	//設定の複製
 	cloneInstance->SetEnabled(this->IsEnabled());
+	cloneInstance->attackPower_ = this->attackPower_;
+	cloneInstance->chillParameter_ = this->chillParameter_;
+	cloneInstance->shockParameter_ = this->shockParameter_;
 
 	return cloneInstance;
 }
@@ -119,6 +140,11 @@ std::string Enemy::GetTypeName() const {
 //ショックパラメータを設定
 void Enemy::SetShockParameter(const ShockParameter& parameter) {
 	shockParameter_ = parameter;
+}
+
+//寒気パラメータを設定
+void Enemy::SetChillParameter(const ChillParameter& parameter) {
+	chillParameter_ = parameter;
 }
 
 //ステータスが存在しいるか取得
@@ -163,7 +189,7 @@ void Enemy::UpdateShockState() {
 	//スタンやダメージを受けるタイミングを計測
 	shockState_.tickTimer_ += mathUtility::GetDeltaTime();
 	//タイミングがまだ来てないなら
-	if(shockState_.tickTimer_ < shockParameter_.tickiInterval) {
+	if(shockState_.tickTimer_ < shockParameter_.tickInterval) {
 		return;
 	}
 
@@ -181,4 +207,27 @@ void Enemy::UpdateShockState() {
 
 	//移動を止める
 	shockState_.isStunned = true;
+}
+
+//寒気の初期化
+void Enemy::InitializeChillState() {
+	//ステートタイマーのリセット
+	chillStateTimer_ = 0.0f;
+}
+
+//寒気の更新
+void Enemy::UpdateChillState() {
+	//ステートタイマーを計測
+	chillStateTimer_ += mathUtility::GetDeltaTime();
+
+	//寒気の継続時間がなくなったら
+	if(chillStateTimer_ >= chillParameter_.maxDuration) {
+		behaviorRequest_ = Behavior::kRoot;
+		//ステータスから寒気の状態を除去
+		status_ = status_ & ~EnemyStatus::kChill;
+		return;
+	}
+
+	// TODO: 敵の移動を実装したら、減速中は元の移動速度に
+	// (1.0f - slowRate) を掛けた値で移動する。
 }

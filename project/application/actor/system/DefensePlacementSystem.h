@@ -18,6 +18,7 @@ class PlacementSwitchComponent;
 class DefensePlaceComponent;
 class ArrowSystem;
 class LightningStrikeSystem;
+class IceRingSystem;
 class Indicator;
 class MaterialInstance;
 class Health;
@@ -51,8 +52,9 @@ public://静的メンバ変数
 	/// <param name="playerObject">プレイヤーのゲームオブジェクト</param>
 	/// <param name="arrowSystem">矢の管理システム</param>
 	/// <param name="lightningStrikeSystem">落雷の管理システム</param>
+	/// <param name="iceRingSystem">氷のリングの管理システム</param>
 	/// <returns>インスタンス</returns>
-	static std::unique_ptr<DefensePlacementSystem>Create(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem);
+	static std::unique_ptr<DefensePlacementSystem>Create(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem,IceRingSystem* iceRingSystem);
 public:
 	/// <summary>
 	/// コンストラクタ
@@ -72,7 +74,8 @@ public:
 	/// <param name="playerObject">プレイヤーのゲームオブジェクト</param>
 	/// <param name="arrowSystem">矢の管理システム</param>
 	/// <param name="lightningStrikeSystem">落雷の管理システム</param>
-	void Initialize(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem);
+	/// <param name="iceRingSystem">氷のリングの管理システム</param>
+	void Initialize(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem,IceRingSystem* iceRingSystem);
 
 	/// <summary>
 	/// 更新
@@ -195,9 +198,10 @@ private://メンバ変数
 
 	//矢の管理システム
 	ArrowSystem* arrowSystem_ = nullptr;
-
 	//落雷の管理システム
 	LightningStrikeSystem* lightningStrikeSystem_ = nullptr;
+	//氷のリングの管理システム
+	IceRingSystem* iceRingSystem_ = nullptr;
 
 	//守るオブジェクトのモデル名の一覧
 	std::vector<std::string>defenseObjectModelNameList_;
@@ -228,10 +232,8 @@ private://メンバ変数
 
 	//弓の探索範囲
 	float bowScanRadius_ = 3.0f;
-
 	//雷のタワーの攻撃範囲
 	float thunderAttackRadius_ = 2.5f;
-
 	//氷結のタワーの攻撃範囲
 	float freezeAttackRadius_ = 2.8f;
 

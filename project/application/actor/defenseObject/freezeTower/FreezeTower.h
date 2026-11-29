@@ -4,6 +4,7 @@
 //前方宣言
 class Object3d;
 class MaterialInstance;
+class IceRingSystem;
 
 /// <summary>
 /// 氷結タワー
@@ -27,6 +28,12 @@ public://メンバ関数
 	/// デストラクタ
 	/// </summary>
 	~FreezeTower()override;
+
+	/// <summary>
+	/// セットアップ
+	/// </summary>
+	/// <param name="iceRingSystem">氷のリングのシステム</param>
+	void Setup(IceRingSystem* iceRingSystem);
 
 	/// <summary>
 	/// 初期化
@@ -67,6 +74,12 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>コンポーネントのタイプ名</returns>
 	std::string GetTypeName()const;
+
+	/// <summary>
+	/// 攻撃範囲を設定
+	/// </summary>
+	/// <param name="range">攻撃範囲</param>
+	void SetAttackRange(float range);
 private://メンバ関数
 	/// <summary>
 	/// 攻撃の初期化
@@ -82,16 +95,13 @@ private://メンバ関数
 	/// デフォルトマテリアルにリセット
 	/// </summary>
 	void ResetDefaultMaterial();
-
-	/// <summary>
-	/// 氷のリングを生成
-	/// </summary>
-	void CreateIceRing();
 private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
 	//Object3d
 	Object3d* object3d_ = nullptr;
+	//氷のリングのシステム
+	IceRingSystem* iceRingSystem_ = nullptr;
 	//振る舞いの要求
 	Behavior behaviorRequest_ = Behavior::kIdol;
 	//振る舞い
@@ -110,4 +120,6 @@ private://メンバ変数
 	float coolDownTimer_ = 0.0f;
 	//攻撃のクールダウンの設定値
 	float cooldownDuration_ = 1.5f;
+	//攻撃範囲
+	float attackRange_ = 0.0f;
 };

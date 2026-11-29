@@ -7,6 +7,7 @@
 #include "MathUtility.h"
 #include "Easing.h"
 #include "BaseCollider.h"
+#include "IceRingSystem.h"
 #include <cassert>
 
 //コンストラクタ
@@ -15,6 +16,12 @@ FreezeTower::FreezeTower(GameObject* gameObject) :BaseDefenseObject(gameObject) 
 
 //デストラクタ
 FreezeTower::~FreezeTower() {
+}
+
+//セットアップ
+void FreezeTower::Setup(IceRingSystem* iceRingSystem) {
+	assert(iceRingSystem);
+	iceRingSystem_ = iceRingSystem;
 }
 
 //初期化
@@ -130,6 +137,11 @@ std::string FreezeTower::GetTypeName() const {
 	return "FreezeTower";
 }
 
+//攻撃範囲を設定
+void FreezeTower::SetAttackRange(float range) {
+	attackRange_ = range;
+}
+
 //攻撃の初期化
 void FreezeTower::InitializeAttack() {
 	//クリスタルのトランスフォーム
@@ -149,6 +161,8 @@ void FreezeTower::UpdateAttack() {
 
 	//攻撃タイマーがインターバルを超えたら
 	if(attackTimer_ >= attackInterval_) {
+		//氷のリングを出す
+		iceRingSystem_->Pulse(gameObject_->GetWorldPos(),attackRange_,cooldownDuration_);
 		//待機状態に戻す
 		behaviorRequest_ = Behavior::kIdol;
 		//クールダウンを設定
@@ -208,14 +222,4 @@ void FreezeTower::ResetDefaultMaterial() {
 	for(uint32_t i = 0; i < object3d_->GetMaterialInstances().size(); i++) {
 		object3d_->SetMaterialInstance(i,defaultMat_);
 	}
-}
-
-//氷のリングを生成
-void FreezeTower::CreateIceRing() {
-	//シーンの取得
-	BaseScene* scene = gameObject_->GetCurrentScene();
-	GameObject* gameObject = scene->CreateGameObject();
-	gameObject->GetTransform().translate = gameObject_->GetWorldPos();
-	Object3d* object3d = gameObject->AddComponent<Object3d>();
-	object3d->SetModel("iceRing");
 }

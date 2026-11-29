@@ -25,11 +25,12 @@
 #include "ImGuiManager.h"
 #include "CreateFieldSystem.h"
 #include "DefensePlacementSystem.h"
-#include "ArrowSystem.h"
 #include "Health.h"
 #include "Enemy.h"
 #include "HealthBar.h"
+#include "ArrowSystem.h"
 #include "LightningStrikeSystem.h"
+#include "IceRingSystem.h"
 #include <array>
 using namespace mapChipDesc;
 
@@ -90,8 +91,13 @@ void GameScene::Initialize() {
 	ShockParameter shockParameter = {10.0f,2.0f,5.0f};
 	lightningStrikeSystem_->SetShockParameter(shockParameter);
 
+	//氷のリングのシステムを生成
+	iceRingSystem_ = IceRingSystem::Create(this);
+	ChillParameter chillParameter = {1.2f,0.3f};
+	iceRingSystem_->SetChillParameter(chillParameter);
+
 	//防衛オブジェクトの設置システムの生成
-	defensePlacementSystem_ = DefensePlacementSystem::Create(this,createFieldSystem_->GetMapChipField(),playerObject_,arrowSystem_.get(),lightningStrikeSystem_.get());
+	defensePlacementSystem_ = DefensePlacementSystem::Create(this,createFieldSystem_->GetMapChipField(),playerObject_,arrowSystem_.get(),lightningStrikeSystem_.get(),iceRingSystem_.get());
 
 	//プレイヤーの作成
 	CreatePlayer();

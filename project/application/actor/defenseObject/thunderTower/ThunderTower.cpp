@@ -8,6 +8,8 @@
 #include "MathUtility.h"
 #include "BaseCollider.h"
 #include "LightningStrikeSystem.h"
+#include "Enemy.h"
+#include "RandomUtility.h"
 #include <cassert>
 #include <array>
 
@@ -56,6 +58,9 @@ void ThunderTower::Initialize() {
 	thunderTowerFlashMat->SetParameter("color",Color{0.82f,0.70f,1.00f,0.0f});
 	thunderTowerFlashMat->SetParameter("enabledLighting",uint32_t{0});
 	flashMat_ = scene->GetMaterialInstance("thunderTowerFlashMat");
+
+	//ランダムユーティリティ
+	randomUtility_ = RandomUtility::Create();
 }
 
 //デバッグでImGuiを使えるようにする
@@ -92,7 +97,7 @@ void ThunderTower::Update() {
 void ThunderTower::OnTriggerEnter(BaseCollider* other) {
 	GameObject* otherObject = other->GetOwner();
 	if(otherObject->GetTag() == "Enemy") {
-		targets_.push_back(otherObject);
+		enemiesInRange_.push_back(otherObject);
 	}
 }
 
@@ -113,11 +118,11 @@ void ThunderTower::OnTriggerExit(BaseCollider* other) {
 	GameObject* otherObject = other->GetOwner();
 	if(otherObject->GetTag() == "Enemy") {
 		//離れたオブジェクトを探索
-		std::vector<GameObject*>::iterator it = std::find(targets_.begin(),targets_.end(),otherObject);
+		std::vector<GameObject*>::iterator it = std::find(enemiesInRange_.begin(),enemiesInRange_.end(),otherObject);
 		//はなればオブジェクトがいたら
-		if(it != targets_.end()) {
+		if(it != enemiesInRange_.end()) {
 			//配列から消去
-			targets_.erase(it);
+			enemiesInRange_.erase(it);
 		}
 	}
 }
@@ -172,13 +177,16 @@ void ThunderTower::UpdateAttack() {
 	} else if(attackTimer_ < attackInterval_ * (chargeSum) / chargeSum) {
 		flashPart = ChargePart::kTop;
 	} else {
-		//攻撃対象の配列すべてにアクセス
-		for(GameObject* target : targets_) {
-			
-
-			//落雷を生成
-			lightningStrikeSystem_->Strike(target->GetWorldPos());
+		//攻撃範囲に入った敵が空じゃなければ
+		if(!enemiesInRange_.empty()) {
+			GameObject* target = SelectedAttackTarget();
+			//攻撃対象がいるときだけ
+			if(target) {
+				//落雷を生成
+				lightningStrikeSystem_->Strike(target->GetWorldPos());
+			}
 		}
+
 		//リクエストを待機状態に戻す
 		behaviorRequest_ = Behavior::kIdol;
 	}
@@ -195,4 +203,40 @@ void ThunderTower::UpdateAttack() {
 			object3d_->SetMaterialInstance(i,defaultMat_);
 		}
 	}
+}
+
+//攻撃対象を選択
+GameObject* ThunderTower::SelectedAttackTarget() {
+	//攻撃対象の配列すべてにアクセス
+	std::vector<GameObject*>enemies_;
+	for(GameObject* enemyInRange : enemiesInRange_) {
+		//GameObjectが有効じゃなければ
+		if(!enemyInRange->IsActive()) {
+			continue;
+		}
+
+		//ショック状態じゃないターゲットを探す
+		Enemy* enemy = enemyInRange->GetComponent<Enemy>();
+		if(!enemy) {
+			continue;
+		}
+		enemies_.push_back(enemy->GetOwner());
+		//ショック状態じゃなければ
+		if(!enemy->HasStatus(EnemyStatus::kShock)) {
+			return enemyInRange;
+		}
+	}
+
+	//敵がいなければ
+	if(enemies_.empty()) {
+		return nullptr;
+	}
+
+	//攻撃対象がいなければ 
+	uint32_t index = 0;
+	//範囲に入った敵が1体以上なら
+	if(enemies_.size() - 1 > 0) {
+		index = randomUtility_->GetRandomValue<uint32_t>(0,static_cast<uint32_t>(enemies_.size() - 1));
+	}
+	return enemies_[index];
 }

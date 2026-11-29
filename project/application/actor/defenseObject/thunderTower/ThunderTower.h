@@ -6,6 +6,7 @@
 class Object3d;
 class MaterialInstance;
 class LightningStrikeSystem;
+class RandomUtility;
 
 /// <summary>
 /// 雷のタワー
@@ -105,6 +106,12 @@ private://メンバ関数
 	/// 攻撃の更新
 	/// </summary>
 	void UpdateAttack();
+
+	/// <summary>
+	/// 攻撃対象を選択
+	/// </summary>
+	/// <returns>攻撃対象</returns>
+	GameObject* SelectedAttackTarget();
 private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
@@ -123,11 +130,14 @@ private://メンバ変数
 	//攻撃の計測タイマー
 	float attackTimer_ = 0.0f;
 	//攻撃のインターバル
-	float attackInterval_ = 2.0f;
+	float attackInterval_ = 1.5f;
 
-	//攻撃対象
-	std::vector<GameObject*> targets_ = {};
+	//敵が攻撃範囲に入ったか
+	std::vector<GameObject*> enemiesInRange_ = {};
 
 	//落雷の管理システム
 	LightningStrikeSystem* lightningStrikeSystem_ = nullptr;
+
+	//ランダムユーティリティ
+	std::unique_ptr<RandomUtility>randomUtility_ = nullptr;
 };

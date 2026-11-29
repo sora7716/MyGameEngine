@@ -1,5 +1,12 @@
 #include "RandomUtility.h"
 
+//生成
+std::unique_ptr<RandomUtility> RandomUtility::Create() {
+	std::unique_ptr<RandomUtility>instance = std::make_unique<RandomUtility>();
+	instance->Initialize();
+	return instance;
+}
+
 //コンストラクタ
 RandomUtility::RandomUtility() {
 }

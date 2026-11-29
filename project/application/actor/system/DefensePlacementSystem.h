@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector3.h"
+#include "DefenseObjectData.h"
 #include <string>
 #include <vector>
 #include <memory>
@@ -236,10 +237,13 @@ private://メンバ変数
 	float thunderAttackRadius_ = 2.5f;
 	//氷結のタワーの攻撃範囲
 	float freezeAttackRadius_ = 2.8f;
+	//地雷の攻撃範囲
+	float gameMineAttackRange_ = 0.75f;
 
-	//壁の耐久値
-	float wallHP_ = 200.0f;
-	//壁の回復値
-	float wallHealAmount_ = 20.0f;
+	//壁のパラメータ
+	WallParameter wallParameter_ = {200.0f,20.0f};
+
+	//地雷のパラメータ
+	GameMineParameter gameMineParameter_ = {3.0f,50.0f};
 };
 

@@ -88,7 +88,7 @@ void GameScene::Initialize() {
 
 	//落雷のシステムを生成
 	lightningStrikeSystem_ = LightningStrikeSystem::Create(this);
-	ShockParameter shockParameter = {10.0f,2.0f,5.0f};
+	ShockParameter shockParameter = {2.0f,5.0f};
 	lightningStrikeSystem_->SetShockParameter(shockParameter);
 
 	//氷のリングのシステムを生成

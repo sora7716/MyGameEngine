@@ -19,6 +19,7 @@
 #include "SphereCollider.h"
 #include "Health.h"
 #include "HealthBar.h"
+#include "Logger.h"
 #include <cassert>
 using namespace mapChipDesc;
 
@@ -85,6 +86,18 @@ void DefensePlacementSystem::Initialize(BaseScene* scene,MapChipField* mapChipFi
 	MaterialInstance* freezeIndicatorMat = scene_->FindMaterialInstance("freezeIndicatorMat");
 	freezeIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#23ADD673"));
 	freezeIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
+
+	//地雷のインジケータのマテリアルを作成
+	scene_->AddMaterialInstance("gameMineIndicatorMat");
+	MaterialInstance* gameMineIndicatorMat = scene_->FindMaterialInstance("gameMineIndicatorMat");
+	gameMineIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#FFE2A6D9"));
+	gameMineIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
+
+	//爆発範囲のインジケータのマテリアルを作成
+	scene_->AddMaterialInstance("explosionIndicatorMat");
+	MaterialInstance* explosionIndicatorMat = scene_->FindMaterialInstance("explosionIndicatorMat");
+	explosionIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#D8231159"));
+	explosionIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
 
 	//防衛オブジェクトのHPのマテリアル
 	scene_->AddMaterialInstance("defenseHPBarMat");
@@ -410,7 +423,7 @@ void DefensePlacementSystem::AddComponentsByModelName(const std::string& modelNa
 	//モデルが壁なら
 	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
 		Wall* wall = gameObject->AddComponent<Wall>();
-		wall->SetHealAmount(wallHealAmount_);
+		wall->SetParameter(wallParameter_);
 	}
 	//モデルが弓タワーなら
 	if(modelName == GetModelNameByModelType(DefenseModelType::kBow)) {
@@ -439,7 +452,12 @@ void DefensePlacementSystem::AddComponentsByModelName(const std::string& modelNa
 	}
 	//モデルが地雷なら
 	if(modelName == GetModelNameByModelType(DefenseModelType::kGameMine)) {
-		gameObject->AddComponent<GameMine>();
+		GameMine* gameMine = gameObject->AddComponent<GameMine>();
+		gameMine->SetParameter(gameMineParameter_);
+		//衝突判定の追加
+		SphereCollider* sphereCollider = gameObject->AddComponent<SphereCollider>();
+		sphereCollider->SetRadius(gameMineAttackRange_);
+		sphereCollider->SetIsTrigger(true);
 	}
 }
 
@@ -528,6 +546,49 @@ void DefensePlacementSystem::CreateRangeIndicator(const std::string& modelName,G
 		indicator->SetVisualObject(visual);
 		//表示する半径を設定
 		indicator->SetShowTargetRadius(freezeAttackRadius_);
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kGameMine)) {
+		//地雷の場合
+		//円形の表示だけを拡縮する
+		GameObject* visual = scene_->CreateGameObject();
+		visual->SetName("visual");
+		visual->AttachTo(sensor,false);
+
+		//インジケーターのTransform
+		Transform& indicatorTransform = visual->GetTransform();
+		indicatorTransform.translate.y = -0.4f;
+
+		//モデルを設定
+		Object3d* object3d = visual->AddComponent<Object3d>();
+		object3d->SetModel("attackRange");
+		object3d->SetMaterialInstance(0,scene_->GetMaterialInstance("gameMineIndicatorMat"));
+
+		//インジケータの設定
+		Indicator* indicator = sensor->AddComponent<Indicator>();
+		//見た目だけのオブジェクトを設定
+		indicator->SetVisualObject(visual);
+		//表示する半径を設定
+		indicator->SetShowTargetRadius(gameMineAttackRange_);
+
+		//爆発範囲を表示用
+		GameObject* explosionRangeObject = scene_->CreateGameObject();
+		explosionRangeObject->SetName("explosionRange");
+		explosionRangeObject->AttachTo(sensor,false);
+
+		//インジケーターのTransform
+		Transform& explosionIndicatorTransform = explosionRangeObject->GetTransform();
+		explosionIndicatorTransform.translate.y = -0.45f;
+
+		//モデルを設定
+		Object3d* explosionIndicatorObject3d = explosionRangeObject->AddComponent<Object3d>();
+		explosionIndicatorObject3d->SetModel("attackRange");
+		explosionIndicatorObject3d->SetMaterialInstance(0,scene_->GetMaterialInstance("explosionIndicatorMat"));
+
+		//インジケータの設定
+		Indicator* explosionIndicator = sensor->AddComponent<Indicator>();
+		//見た目だけのオブジェクトを設定
+		explosionIndicator->SetVisualObject(explosionRangeObject);
+		//表示する半径を設定
+		explosionIndicator->SetShowTargetRadius(gameMineParameter_.explosionRange_);
 	}
 }
 
@@ -583,6 +644,19 @@ void DefensePlacementSystem::SwitchPlacementIndicator(const std::string& modelNa
 		//モデルとマテリアルの設定
 		placementPreviewIndicatorObject3d_->SetModel("attackRange");
 		placementPreviewIndicatorObject3d_->SetMaterialInstance(0,materialInstance);
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kGameMine)) {
+		//地雷なら
+		//インジケータを表示
+		placementPreviewIndicatorObject3d_->SetEnabled(true);
+
+		//位置を設定
+		indicatorTransform.translate.y = -0.45f;
+		//サイズを設定
+		indicatorTransform.scale = {gameMineAttackRange_,gameMineAttackRange_,gameMineAttackRange_};
+
+		//モデルとマテリアルの設定
+		placementPreviewIndicatorObject3d_->SetModel("attackRange");
+		placementPreviewIndicatorObject3d_->SetMaterialInstance(0,materialInstance);
 	}
 }
 
@@ -596,7 +670,13 @@ std::string DefensePlacementSystem::GetModelNameByModelType(DefenseModelType mod
 void DefensePlacementSystem::SetHPByModelName(const std::string& modelName,Health* health) {
 	//壁なら
 	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
-		health->SetMaxHp(wallHP_);
+		Wall* wall = health->GetOwner()->GetComponent<Wall>();
+		if(!wall) {
+			Logger::OutputLog("Wallが取得できませんでした");
+			assert(false);
+			return;
+		}
+		health->SetMaxHp(wall->GetHp());
 		//HPバーの生成
 		CreateHealthBar(health,scene_->GetMaterialInstance("defenseHPBarMat"));
 	}

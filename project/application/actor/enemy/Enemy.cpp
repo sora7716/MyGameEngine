@@ -179,7 +179,7 @@ void Enemy::UpdateShockState() {
 	shockState_.elapsedTime_ += mathUtility::GetDeltaTime();
 
 	//ショックの継続時間がなくなったら
-	if(shockState_.elapsedTime_ >= shockParameter_.maxDuration) {
+	if(shockState_.elapsedTime_ >= shockMaxDuration_) {
 		behaviorRequest_ = Behavior::kRoot;
 		//ステータスからショックの状態を除去
 		status_ = status_ & ~EnemyStatus::kShock;

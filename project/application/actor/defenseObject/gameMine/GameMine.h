@@ -28,6 +28,12 @@ public://メンバ関数
 	void Update()override;
 
 	/// <summary>
+	/// 接触した瞬間
+	/// </summary>
+	/// <param name="other">コライダー</param>
+	void OnTriggerEnter(BaseCollider* other)override;
+
+	/// <summary>
 	/// 複製
 	/// </summary>
 	/// <param name="gameObject">ゲームオブジェクト</param>
@@ -39,5 +45,20 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>コンポーネントのタイプ名</returns>
 	std::string GetTypeName()const;
+
+	/// <summary>
+	/// パラメータの設定
+	/// </summary>
+	/// <param name="parameter">パラメータの設定</param>
+	void SetParameter(const GameMineParameter& parameter);
+private://メンバ関数
+	/// <summary>
+	/// 爆発の生成
+	/// </summary>
+	void CrateExplosion();
 private://メンバ変数
+	//ゲームオブジェクト
+	GameObject* gameObject_ = nullptr;
+	//地雷のパラメータ
+	GameMineParameter parameter_ = {};
 };

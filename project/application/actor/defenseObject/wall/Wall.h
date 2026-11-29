@@ -47,10 +47,16 @@ public://メンバ関数
 	std::string GetTypeName()const;
 
 	/// <summary>
-	/// 回復量を設定
+	/// パラメータの設定
 	/// </summary>
-	/// <param name="healAmount">回復量</param>
-	void SetHealAmount(float healAmount);
+	/// <param name="parameter">パラメータ</param>
+	void SetParameter(const WallParameter& parameter);
+
+	/// <summary>
+	/// HPの取得
+	/// </summary>
+	/// <returns>HP</returns>
+	float GetHp()const;
 private://メンバ関数
 	/// <summary>
 	/// 死亡したか確認
@@ -64,8 +70,8 @@ private://メンバ関数
 private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
-	//回復量
-	float healAmount_ = 0.0f;
+	//壁のパラメータ
+	WallParameter parameter_ = {};
 	//回復間隔(秒)
 	float healInterval_ = 2.0f;
 	//回復までの時間(秒)

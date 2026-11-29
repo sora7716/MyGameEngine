@@ -133,6 +133,7 @@ private://メンバ変数
 
 	//ショックパラメータ
 	ShockParameter shockParameter_ = {};
+	float shockMaxDuration_ = 10.0f;
 	//ショックステート
 	ShockState shockState_ = {};
 

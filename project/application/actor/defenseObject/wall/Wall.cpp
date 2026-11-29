@@ -31,7 +31,8 @@ void Wall::Update() {
 //プロパティ一覧を登録
 void Wall::RegisterProperties(PropertyRegistry* registry) {
 	Component::RegisterProperties(registry);
-	registry->Add("回復量",healAmount_);
+	registry->Add("HP",parameter_.hp);
+	registry->Add("回復量",parameter_.healAmount);
 	registry->Add("回復間隔",healInterval_);
 	registry->Add("次の回復まで",healTimer_);
 }
@@ -54,9 +55,14 @@ std::string Wall::GetTypeName() const {
 	return "Wall";
 }
 
-//回復量を設定
-void Wall::SetHealAmount(float healAmount) {
-	healAmount_ = healAmount;
+//パラメータの設定
+void Wall::SetParameter(const WallParameter& parameter) {
+	parameter_ = parameter;
+}
+
+//HPの取得
+float Wall::GetHp() const {
+	return parameter_.hp;
 }
 
 //死亡したか確認
@@ -95,6 +101,6 @@ void Wall::SelfHeal() {
 		//今の時間をリセット
 		healTimer_ = 0.0f;
 		//回復させる
-		health->Heal(healAmount_);
+		health->Heal(parameter_.healAmount);
 	}
 }

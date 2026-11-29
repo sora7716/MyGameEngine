@@ -1,4 +1,5 @@
 #pragma once
+#include "DefenseObjectData.h"
 #include "Component.h"
 #include <cstdint>
 

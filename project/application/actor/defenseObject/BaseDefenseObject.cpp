@@ -29,7 +29,10 @@ void BaseDefenseObject::Update() {
 //接触した瞬間
 void BaseDefenseObject::OnTriggerEnter(BaseCollider* other) {
 	if(other->GetOwner()->GetTag() == "DefenseObject") {
-		overlapCount_++;
+		//Boxコライダーのときだけ
+		if(other->GetColliderType() == ColliderType::kBox) {
+			overlapCount_++;
+		}
 	}
 }
 

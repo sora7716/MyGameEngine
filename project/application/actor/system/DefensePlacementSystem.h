@@ -232,6 +232,9 @@ private://メンバ変数
 	//雷のタワーの攻撃範囲
 	float thunderAttackRadius_ = 2.5f;
 
+	//氷結のタワーの攻撃範囲
+	float freezeAttackRadius_ = 2.8f;
+
 	//壁の耐久値
 	float wallHP_ = 200.0f;
 	//壁の回復値

@@ -84,6 +84,8 @@ void DefaultResourceLoader::LoadModel() {
 	modelManager_->AddModel("arrow","arrow/arrow.gltf");
 	//落雷
 	modelManager_->AddModel("lightningStrike","lightningStrike/lightningStrike.gltf");
+	//アイスのリング
+	modelManager_->AddModel("iceRing","iceRing/iceRing.gltf");
 	//弓タワーの探索範囲
 	primitiveMeshFactory::Desc sectorDesc = {};
 	sectorDesc.sweepAngleDegrees = 75.0f * 2.0f;

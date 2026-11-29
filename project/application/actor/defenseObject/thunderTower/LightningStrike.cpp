@@ -93,7 +93,6 @@ void LightningStrike::OnTriggerEnter(BaseCollider* other) {
 		}
 		//敵にパラメータを設定
 		enemy->SetShockParameter(parameter_);
-
 	}
 }
 

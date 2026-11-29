@@ -65,9 +65,6 @@ void ThunderTower::Initialize() {
 
 //デバッグでImGuiを使えるようにする
 void ThunderTower::DebugImGui() {
-	ImGui::Begin("ThunderTower");
-	ImGui::Text("メッシュの数:%d",object3d_->GetMeshDataSize());
-	ImGui::End();
 }
 
 //更新

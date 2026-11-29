@@ -77,6 +77,12 @@ void DefensePlacementSystem::Initialize(BaseScene* scene,MapChipField* mapChipFi
 	thunderIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#AE79F273"));
 	thunderIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
 
+	//氷結のインジケータのマテリアルを作成
+	scene_->AddMaterialInstance("freezeIndicatorMat");
+	MaterialInstance* freezeIndicatorMat = scene_->FindMaterialInstance("freezeIndicatorMat");
+	freezeIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#23ADD673"));
+	freezeIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
+
 	//防衛オブジェクトのHPのマテリアル
 	scene_->AddMaterialInstance("defenseHPBarMat");
 	MaterialInstance* defenseHPBarMat = scene_->FindMaterialInstance("defenseHPBarMat");
@@ -128,7 +134,8 @@ DefensePlaceComponent* DefensePlacementSystem::GetDefensePlace() const {
 //オブジェクトの設置予定地の生成
 void DefensePlacementSystem::CreatePlacementPreview() {
 	//マテリアルを生成
-	scene_->AddMaterialInstance("previewMat");
+	scene_->AddMaterialInstance("previewMat");//防衛オブジェクト
+	scene_->AddMaterialInstance("previewIndicatorMat");//インジケータ
 
 	//ゲームオブジェクトを生成
 	placementPreviewObject_ = scene_->CreateGameObject();
@@ -339,19 +346,29 @@ void DefensePlacementSystem::UpdatePlacementPreviewObject() {
 
 
 	//マテリアルインスタンスを取得
-	MaterialInstance* materialInstance = scene_->FindMaterialInstance("previewMat");
+	MaterialInstance* previewMat = scene_->FindMaterialInstance("previewMat");
+	MaterialInstance* previewIndicatorMat = scene_->FindMaterialInstance("previewIndicatorMat");
 	//マテリアルの色を設定
-	Color materialColor = {1.0f,0.0f,0.0f,0.5f};
+	Color previewMatColor = {1.0f,0.0f,0.0f,0.5f};
+	//インジケータの色
+	Color previewIndicatorMatColor = {1.0f,0.12f,0.12f,0.5f};
 
 	//おける位置にいる場合
 	if(isPlacementEnabled_ && !defenseObject_->IsOverlappingDefense()) {
 		//おける位置にいた場合マテリアルを変更
-		materialColor = {0.0f,1.0f,0.0f,0.5f};
+		previewMatColor = {0.06f,0.65f,0.27f,0.65f};
+		//インジケータの色
+		previewIndicatorMatColor = {0.06f,0.65f,0.27f,0.2f};
 	}
 	//色をマテリアルインスタンスに設定
-	materialInstance->SetParameter("color",materialColor);
+	previewMat->SetParameter("color",previewMatColor);
 	//ライティングを切る
-	materialInstance->SetParameter("enabledLighting",uint32_t{0});
+	previewMat->SetParameter("enabledLighting",uint32_t{0});
+
+	//インジケータの色を設定
+	previewIndicatorMat->SetParameter("color",previewIndicatorMatColor);
+	//ライティングを切る
+	previewIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
 
 	//各メッシュにカラーを設定
 	for(uint32_t i = 0; i < placementPreviewObject3d_->GetMaterialInstances().size(); i++) {
@@ -359,7 +376,7 @@ void DefensePlacementSystem::UpdatePlacementPreviewObject() {
 	}
 
 	//インジケータの生成
-	SwitchPlacementIndicator(modelName,scene_->GetMaterialInstance("previewMat"));
+	SwitchPlacementIndicator(modelName,scene_->GetMaterialInstance("previewIndicatorMat"));
 
 	//座標を設定
 	placementPreviewComponent_->SetPosition(placementPreviewPos);
@@ -401,10 +418,14 @@ void DefensePlacementSystem::AddComponentsByModelName(const std::string& modelNa
 	//モデルが氷結タワーなら
 	if(modelName == GetModelNameByModelType(DefenseModelType::kFreeze)) {
 		gameObject->AddComponent<FreezeTower>();
+		//衝突判定の追加
+		SphereCollider* sphereCollider = gameObject->AddComponent<SphereCollider>();
+		sphereCollider->SetRadius(freezeAttackRadius_);
+		sphereCollider->SetIsTrigger(true);
 	}
 	//モデルが雷タワーなら
 	if(modelName == GetModelNameByModelType(DefenseModelType::kThunder)) {
-		ThunderTower*thunderTower = gameObject->AddComponent<ThunderTower>();
+		ThunderTower* thunderTower = gameObject->AddComponent<ThunderTower>();
 		thunderTower->Setup(lightningStrikeSystem_);
 		//衝突判定の追加
 		SphereCollider* sphereCollider = gameObject->AddComponent<SphereCollider>();
@@ -460,7 +481,7 @@ void DefensePlacementSystem::CreateRangeIndicator(const std::string& modelName,G
 		indicator->SetShowTargetRadius(bowScanRadius_);
 	} else if(modelName == GetModelNameByModelType(DefenseModelType::kThunder)) {
 		//雷のタワーの場合
-		//扇形の表示だけを拡縮する
+		//円形の表示だけを拡縮する
 		GameObject* visual = scene_->CreateGameObject();
 		visual->SetName("visual");
 		visual->AttachTo(sensor,false);
@@ -468,7 +489,6 @@ void DefensePlacementSystem::CreateRangeIndicator(const std::string& modelName,G
 		//インジケーターのTransform
 		Transform& indicatorTransform = visual->GetTransform();
 		indicatorTransform.translate.y = -0.45f;
-		indicatorTransform.SetEulerAngleDegrees({0.0f,180.0f,0.0f});
 
 		//モデルを設定
 		Object3d* object3d = visual->AddComponent<Object3d>();
@@ -481,6 +501,28 @@ void DefensePlacementSystem::CreateRangeIndicator(const std::string& modelName,G
 		indicator->SetVisualObject(visual);
 		//表示する半径を設定
 		indicator->SetShowTargetRadius(thunderAttackRadius_);
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kFreeze)) {
+		//氷結のタワーの場合
+		//円形の表示だけを拡縮する
+		GameObject* visual = scene_->CreateGameObject();
+		visual->SetName("visual");
+		visual->AttachTo(sensor,false);
+
+		//インジケーターのTransform
+		Transform& indicatorTransform = visual->GetTransform();
+		indicatorTransform.translate.y = -0.45f;
+
+		//モデルを設定
+		Object3d* object3d = visual->AddComponent<Object3d>();
+		object3d->SetModel("attackRange");
+		object3d->SetMaterialInstance(0,scene_->GetMaterialInstance("freezeIndicatorMat"));
+
+		//インジケータの設定
+		Indicator* indicator = sensor->AddComponent<Indicator>();
+		//見た目だけのオブジェクトを設定
+		indicator->SetVisualObject(visual);
+		//表示する半径を設定
+		indicator->SetShowTargetRadius(freezeAttackRadius_);
 	}
 }
 
@@ -495,8 +537,8 @@ void DefensePlacementSystem::SwitchPlacementIndicator(const std::string& modelNa
 
 	//インジケーターのTransform
 	Transform& indicatorTransform = placementPreviewIndicatorObject_->GetTransform();
-	//弓のタワーなら
 	if(modelName == GetModelNameByModelType(DefenseModelType::kBow)) {
+		//弓のタワーなら
 		//インジケータを表示
 		placementPreviewIndicatorObject3d_->SetEnabled(true);
 
@@ -510,10 +552,8 @@ void DefensePlacementSystem::SwitchPlacementIndicator(const std::string& modelNa
 		//モデルとマテリアルの設定
 		placementPreviewIndicatorObject3d_->SetModel("scanRange");
 		placementPreviewIndicatorObject3d_->SetMaterialInstance(0,materialInstance);
-	}
-
-	//雷のタワーなら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kThunder)) {
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kThunder)) {
+		//雷のタワーなら
 		//インジケータを表示
 		placementPreviewIndicatorObject3d_->SetEnabled(true);
 
@@ -521,6 +561,19 @@ void DefensePlacementSystem::SwitchPlacementIndicator(const std::string& modelNa
 		indicatorTransform.translate.y = -0.45f;
 		//サイズを設定
 		indicatorTransform.scale = {thunderAttackRadius_,thunderAttackRadius_,thunderAttackRadius_};
+
+		//モデルとマテリアルの設定
+		placementPreviewIndicatorObject3d_->SetModel("attackRange");
+		placementPreviewIndicatorObject3d_->SetMaterialInstance(0,materialInstance);
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kFreeze)) {
+		//氷結のタワーなら
+		//インジケータを表示
+		placementPreviewIndicatorObject3d_->SetEnabled(true);
+
+		//位置を設定
+		indicatorTransform.translate.y = -0.45f;
+		//サイズを設定
+		indicatorTransform.scale = {freezeAttackRadius_,freezeAttackRadius_,freezeAttackRadius_};
 
 		//モデルとマテリアルの設定
 		placementPreviewIndicatorObject3d_->SetModel("attackRange");

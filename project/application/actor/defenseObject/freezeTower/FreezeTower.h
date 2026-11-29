@@ -1,10 +1,21 @@
 #pragma once
 #include "BaseDefenseObject.h"
 
+//前方宣言
+class Object3d;
+class MaterialInstance;
+
 /// <summary>
 /// 氷結タワー
 /// </summary>
 class FreezeTower :public BaseDefenseObject {
+public://列挙型
+	//振る舞い
+	enum class Behavior :uint32_t {
+		kIdol,
+		kAttack,
+		kCount
+	};
 public://メンバ関数
 	/// <summary>
 	/// コンストラクタ
@@ -28,6 +39,23 @@ public://メンバ関数
 	void Update()override;
 
 	/// <summary>
+	/// 接触中
+	/// </summary>
+	/// <param name="other">コライダー</param>
+	void OnTriggerStay(BaseCollider* other)override;
+
+	/// <summary>
+	/// デバッグでImGuiを使えるようにする
+	/// </summary>
+	void DebugImGui()override;
+
+	/// <summary>
+	/// プロパティ一覧を登録
+	/// </summary>
+	/// <param name="registry">レジストリ</param>
+	void RegisterProperties(PropertyRegistry* registry);
+
+	/// <summary>
 	/// 複製
 	/// </summary>
 	/// <param name="gameObject">ゲームオブジェクト</param>
@@ -39,5 +67,47 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>コンポーネントのタイプ名</returns>
 	std::string GetTypeName()const;
+private://メンバ関数
+	/// <summary>
+	/// 攻撃の初期化
+	/// </summary>
+	void InitializeAttack();
+
+	/// <summary>
+	/// 攻撃の更新
+	/// </summary>
+	void UpdateAttack();
+
+	/// <summary>
+	/// デフォルトマテリアルにリセット
+	/// </summary>
+	void ResetDefaultMaterial();
+
+	/// <summary>
+	/// 氷のリングを生成
+	/// </summary>
+	void CreateIceRing();
 private://メンバ変数
+	//ゲームオブジェクト
+	GameObject* gameObject_ = nullptr;
+	//Object3d
+	Object3d* object3d_ = nullptr;
+	//振る舞いの要求
+	Behavior behaviorRequest_ = Behavior::kIdol;
+	//振る舞い
+	Behavior behavior_ = Behavior::kCount;
+	//攻撃の計測タイマー
+	float attackTimer_ = 0.0f;
+	//攻撃のインターバル
+	float attackInterval_ = 0.5f;
+	//最初の位置
+	float beginPosY_ = {};
+	//浮かび上がる高さ
+	float floatHeight_ = 0.4f;
+	//デフォルトのマテリアル
+	std::shared_ptr<MaterialInstance>defaultMat_ = nullptr;
+	//攻撃のクールダウンタイマー
+	float coolDownTimer_ = 0.0f;
+	//攻撃のクールダウンの設定値
+	float cooldownDuration_ = 1.5f;
 };

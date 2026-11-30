@@ -115,8 +115,6 @@ void GameScene::Initialize() {
 	GameObject* defensePlacementSystemObject = CreateGameObject();
 	defensePlacementSystem_ = defensePlacementSystemObject->AddComponent<DefensePlacementSystem>();
 	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,defenseObjectSysmte);
-	//敵の設定
-	defensePlacementSystem_->SetEnemies(enemyObjects_);
 
 	//プレイヤーの作成
 	CreatePlayer();

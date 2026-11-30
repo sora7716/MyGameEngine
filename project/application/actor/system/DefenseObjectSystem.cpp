@@ -97,7 +97,15 @@ void DefenseObjectSystem::PlaceDefenseObject(const std::string& modelName,GameOb
 	health->Reset();
 
 	//弓のモデルの場合
-	//if(mo)
+	if(modelType == DefenseModelType::kBow) {
+		BowTower* bowTower = defenseObject->GetComponent<BowTower>();
+		if(!bowTower) {
+			Logger::OutputLog("BowTowerの取得ができませんでした");
+			assert(false);
+			return;
+		}
+		bowTower->SetTargets(targetObjects_);
+	}
 }
 
 //ディフェンス用のオブジェクトのタイプによってコライダーの形や位置を切り替え

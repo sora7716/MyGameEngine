@@ -114,7 +114,6 @@ std::unique_ptr<Component> DefensePlacementSystem::Clone(GameObject* gameObject)
 
 	cloneInstance->mapChipField_ = this->mapChipField_;
 	cloneInstance->playerObject_ = this->playerObject_;
-	cloneInstance->enemyObjects_ = this->enemyObjects_;
 	cloneInstance->defenseObjectSystem_ = this->defenseObjectSystem_;
 	cloneInstance->isPlacementEnabled_ = this->isPlacementEnabled_;
 	return cloneInstance;

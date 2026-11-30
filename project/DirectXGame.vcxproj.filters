@@ -654,6 +654,9 @@
     <ClCompile Include="application\actor\system\DefenseObjectSystem.cpp">
       <Filter>application\actor\system</Filter>
     </ClCompile>
+    <ClCompile Include="application\actor\system\PatchSystem.cpp">
+      <Filter>application\actor\system</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="application\scene\TestPlayScene.h">
@@ -1158,6 +1161,9 @@
       <Filter>application\actor\system</Filter>
     </ClInclude>
     <ClInclude Include="application\actor\system\DefenseObjectSystem.h">
+      <Filter>application\actor\system</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\system\PatchSystem.h">
       <Filter>application\actor\system</Filter>
     </ClInclude>
   </ItemGroup>

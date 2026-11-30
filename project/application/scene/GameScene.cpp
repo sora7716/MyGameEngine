@@ -25,14 +25,11 @@
 #include "ImGuiManager.h"
 #include "CreateFieldSystem.h"
 #include "DefensePlacementSystem.h"
-#include "Health.h"
 #include "Enemy.h"
+#include "Health.h"
 #include "HealthBar.h"
-#include "ArrowSystem.h"
-#include "LightningStrikeSystem.h"
-#include "IceRingSystem.h"
-#include "ExplosionSystem.h"
 #include "DefenseObjectSystem.h"
+#include "PatchSystem.h"
 #include <array>
 using namespace mapChipDesc;
 
@@ -79,6 +76,7 @@ void GameScene::Initialize() {
 
 	//フィールド生成システムの生成
 	GameObject* createFieldSystemObject = CreateGameObject();
+	createFieldSystemObject->SetName("フィールド生成システム");
 	createFieldSystem_ = createFieldSystemObject->AddComponent<CreateFieldSystem>();
 	createFieldSystem_->Setup("map_04.csv");
 
@@ -108,13 +106,21 @@ void GameScene::Initialize() {
 
 	//防衛オブジェクトの管理システムの生成
 	GameObject* defenseObjectSystemObject = CreateGameObject();
-	DefenseObjectSystem* defenseObjectSysmte = defenseObjectSystemObject->AddComponent<DefenseObjectSystem>();
-	defenseObjectSysmte->SetTargets(enemyObjects_);
+	defenseObjectSystemObject->SetName("防衛オブジェクトシステム");
+	DefenseObjectSystem* defenseObjectSystem = defenseObjectSystemObject->AddComponent<DefenseObjectSystem>();
+	defenseObjectSystem->SetTargets(enemyObjects_);
 
 	//防衛オブジェクトの設置システムの生成
 	GameObject* defensePlacementSystemObject = CreateGameObject();
+	defensePlacementSystemObject->SetName("防衛オブジェクトの設置システム");
 	defensePlacementSystem_ = defensePlacementSystemObject->AddComponent<DefensePlacementSystem>();
-	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,defenseObjectSysmte);
+	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,defenseObjectSystem);
+
+	//パッチシステムの生成
+	GameObject* patchSystemObject = CreateGameObject();
+	patchSystemObject->SetName("パッチシステム");
+	PatchSystem* patchSystem = patchSystemObject->AddComponent<PatchSystem>();
+	patchSystem->Setup(defenseObjectSystem);
 
 	//プレイヤーの作成
 	CreatePlayer();

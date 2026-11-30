@@ -122,11 +122,11 @@ std::string LightningStrike::GetTypeName() const {
 }
 
 //ショックのパラメータを取得
-const ShockParameter& LightningStrike::GetShockParameter() const {
+const ThunderParam& LightningStrike::GetShockParameter() const {
 	return parameter_;
 }
 
 //ショックパラメータを設定
-void LightningStrike::SetShockParameter(const ShockParameter& parameter) {
+void LightningStrike::SetShockParameter(const ThunderParam& parameter) {
 	parameter_ = parameter;
 }

@@ -69,7 +69,7 @@ public://メンバ関数
 	/// 寒気のパラメータを設定
 	/// </summary>
 	/// <param name="parameter">パラメータ</param>
-	void SetChillParameter(const ChillParameter& parameter);
+	void SetChillParameter(const FreezeParam& parameter);
 private://メンバ関数
 	/// <summary>
 	/// 攻撃の初期化
@@ -98,6 +98,6 @@ private://メンバ変数
 	//開始時のオイラー角
 	Vector3 beginEulerAngle = {};
 	//寒気のパラメータ
-	ChillParameter parameter_ = {};
+	FreezeParam parameter_ = {};
 };
 

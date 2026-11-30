@@ -61,7 +61,7 @@ public://メンバ関数
 	/// 爆発のパラメータを設定
 	/// </summary>
 	/// <param name="parameter">パラメータ</param>
-	void SetExplosionParameter(const ExplosionParameter& parameter);
+	void SetExplosionParameter(const GameMineParam& parameter);
 
 	/// <summary>
 	/// 爆発範囲を取得
@@ -83,6 +83,6 @@ private://メンバ変数
 	//シーン
 	BaseScene* scene_ = nullptr;
 	//地雷のパラメータ
-	ExplosionParameter parameter_ = {};
+	GameMineParam parameter_ = {};
 };
 

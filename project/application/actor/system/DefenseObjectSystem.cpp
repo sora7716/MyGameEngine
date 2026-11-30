@@ -40,26 +40,26 @@ void DefenseObjectSystem::Initialize() {
 	//矢のシステムの生成
 	GameObject* arrowSystemObject = scene_->CreateGameObject();
 	arrowSystem_ = arrowSystemObject->AddComponent<ArrowSystem>();
-	arrowSystem_->SetAttackPower(bowParameter_.arrowPower);
+	arrowSystem_->SetAttackPower(bowParam_.arrowPower);
 	//落雷のシステムの生成
 	GameObject* lightningStrikeSystemObject = scene_->CreateGameObject();
 	lightningStrikeSystem_ = lightningStrikeSystemObject->AddComponent<LightningStrikeSystem>();
-	lightningStrikeSystem_->SetShockParameter(shockParameter_);
+	lightningStrikeSystem_->SetShockParameter(thunderParam_);
 	//氷のリングのシステムを生成
 	GameObject* iceRingSystemObject = scene_->CreateGameObject();
 	iceRingSystem_ = iceRingSystemObject->AddComponent<IceRingSystem>();
-	iceRingSystem_->SetChillParameter(chillParameter_);
+	iceRingSystem_->SetChillParameter(freezeParam_);
 	//爆発のシステムを生成
 	GameObject* explosionSystemObject = scene_->CreateGameObject();
 	explosionSystem_ = explosionSystemObject->AddComponent<ExplosionSystem>();
-	explosionSystem_->SetExplosionParameter(explosionParameter_);
+	explosionSystem_->SetExplosionParameter(gameMineParam_);
 
 	//防衛オブジェクトを生成
 	CrateDefenseObjects();
 
 	//まとめる
 	GetOwner()->SetName("防衛オブジェクトの塊");
-	for(std::vector<GameObject*>& defenseObjects : defenseObjectsByType_) {
+	for(std::vector<GameObject*>& defenseObjects : defenseObjectData_.data) {
 		for(GameObject* defenseObject : defenseObjects) {
 			defenseObject->AttachTo(GetOwner());
 		}
@@ -73,15 +73,15 @@ void DefenseObjectSystem::Update() {
 //オブジェクトを設置
 void DefenseObjectSystem::PlaceDefenseObject(const std::string& modelName,GameObject* previewObject) {
 	//モデルタイプをモデル名から取得
-	DefenseModelType modelType = GetModelTypeByModelName(modelName);
+	DefenseObjectType modelType = GetModelTypeByModelName(modelName);
 	//モデルタイプが存在しないものを指していた場合
-	if(modelType == DefenseModelType::kCount) {
+	if(modelType == DefenseObjectType::kCount) {
 		return;
 	}
 
 	//使用できるゲームオブジェクトのインデックスを設定
 	uint32_t defenseObjectIndex = 0;
-	std::vector<GameObject*>& defenseObjects = defenseObjectsByType_[static_cast<uint32_t>(modelType)];
+	std::vector<GameObject*>& defenseObjects = defenseObjectData_.data[static_cast<uint32_t>(modelType)];
 	for(uint32_t i = 0; i < defenseObjects.size(); i++) {
 		if(!defenseObjects[i]->IsActive()) {
 			defenseObjectIndex = i;
@@ -112,7 +112,7 @@ void DefenseObjectSystem::PlaceDefenseObject(const std::string& modelName,GameOb
 	health->Reset();
 
 	//弓のモデルの場合
-	if(modelType == DefenseModelType::kBow) {
+	if(modelType == DefenseObjectType::kBow) {
 		BowTower* bowTower = defenseObject->GetComponent<BowTower>();
 		if(!bowTower) {
 			Logger::OutputLog("BowTowerの取得ができませんでした");
@@ -130,10 +130,10 @@ void DefenseObjectSystem::SwitchDefenseObjectCollider(const std::string& modelNa
 	boxCollider->SetOffset(Vector3::GetZero());
 
 	//モデル名によってコライダー形や位置を変更
-	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
+	if(modelName == GetModelNameByModelType(DefenseObjectType::kWall)) {
 		boxCollider->SetSize({2.9f,1.0f,0.95f});
 		boxCollider->SetOffset({0.0f,0.0f,0.0f});
-	} else if(modelName != GetModelNameByModelType(DefenseModelType::kGameMine)) {
+	} else if(modelName != GetModelNameByModelType(DefenseObjectType::kGameMine)) {
 		boxCollider->SetSize({0.95f,2.0f,0.95f});
 		boxCollider->SetOffset({0.0f,0.5f,0.0f});
 	} else {
@@ -181,6 +181,22 @@ float DefenseObjectSystem::GetGameMineTriggerRadius() const {
 	return gameMineTriggerRadius_;
 }
 
+//防衛オブジェクトの配列の取得
+const DefenseObjectData& DefenseObjectSystem::GetDefenseObjectData() const {
+	return defenseObjectData_;
+}
+
+//防衛オブジェクトのパラメータを取得
+DefenseObjectParam DefenseObjectSystem::GetDefenseObjectParam() {
+	DefenseObjectParam result = {};
+	result.bow = bowParam_;
+	result.thunder = thunderParam_;
+	result.freeze = freezeParam_;
+	result.gameMine = gameMineParam_;
+	result.wall = wallParam_;
+	return result;
+}
+
 //ディフェンス用のオブジェクトの生成
 GameObject* DefenseObjectSystem::CreateDefenseObject(const std::string& modelName) {
 	//ゲームオブジェクトの生成
@@ -215,43 +231,52 @@ GameObject* DefenseObjectSystem::CreateDefenseObject(const std::string& modelNam
 
 //防衛オブジェクトをまとめて生成
 void DefenseObjectSystem::CrateDefenseObjects() {
-	for(uint32_t i = 0; i < static_cast<uint32_t>(DefenseModelType::kCount); i++) {
+	for(uint32_t i = 0; i < static_cast<uint32_t>(DefenseObjectType::kCount); i++) {
 		//メモリを確保
-		defenseObjectsByType_[i].reserve(kDefenseObjectMaxCount);
+		defenseObjectData_.data[i].reserve(kDefenseObjectMaxCount);
 		//モデル名を設定
-		std::string modelName = GetModelNameByModelType(static_cast<DefenseModelType>(i));
+		std::string modelName = GetModelNameByModelType(static_cast<DefenseObjectType>(i));
 		for(uint32_t j = 0; j < kDefenseObjectMaxCount; j++) {
 			//各オブジェクトを生成
-			defenseObjectsByType_[i].push_back(CreateDefenseObject(modelName));
+			defenseObjectData_.data[i].push_back(CreateDefenseObject(modelName));
 		}
 	}
 }
 
 //モデル名からモデルタイプを取得
-DefenseModelType DefenseObjectSystem::GetModelTypeByModelName(const std::string& modelName) {
-	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
-		return DefenseModelType::kWall;
-	} else if(modelName == GetModelNameByModelType(DefenseModelType::kBow)) {
-		return DefenseModelType::kBow;
-	} else if(modelName == GetModelNameByModelType(DefenseModelType::kFreeze)) {
-		return DefenseModelType::kFreeze;
-	} else if(modelName == GetModelNameByModelType(DefenseModelType::kThunder)) {
-		return DefenseModelType::kThunder;
-	} else if(modelName == GetModelNameByModelType(DefenseModelType::kGameMine)) {
-		return DefenseModelType::kGameMine;
+DefenseObjectType DefenseObjectSystem::GetModelTypeByModelName(const std::string& modelName) {
+	if(modelName == GetModelNameByModelType(DefenseObjectType::kWall)) {
+		return DefenseObjectType::kWall;
+	} else if(modelName == GetModelNameByModelType(DefenseObjectType::kBow)) {
+		return DefenseObjectType::kBow;
+	} else if(modelName == GetModelNameByModelType(DefenseObjectType::kFreeze)) {
+		return DefenseObjectType::kFreeze;
+	} else if(modelName == GetModelNameByModelType(DefenseObjectType::kThunder)) {
+		return DefenseObjectType::kThunder;
+	} else if(modelName == GetModelNameByModelType(DefenseObjectType::kGameMine)) {
+		return DefenseObjectType::kGameMine;
 	}
 
-	return DefenseModelType::kCount;
+	return DefenseObjectType::kCount;
 }
 
 //モデル名をモデルタイプから取得
-std::string DefenseObjectSystem::GetModelNameByModelType(DefenseModelType modelType) {
+std::string DefenseObjectSystem::GetModelNameByModelType(DefenseObjectType modelType) {
 	return kDefenseObjectModelNameList[static_cast<uint32_t>(modelType)];
 }
 
 //攻撃対象を設定
 void DefenseObjectSystem::SetTargets(const std::vector<GameObject*>& targets) {
 	targetObjects_ = targets;
+}
+
+//防衛オブジェクトのパラメータを設定
+void DefenseObjectSystem::SetDefenseObjectParam(const DefenseObjectParam& param) {
+	bowParam_ = param.bow;
+	thunderParam_ = param.thunder;
+	freezeParam_ = param.freeze;
+	gameMineParam_ = param.gameMine;
+	wallParam_ = param.wall;
 }
 
 //弓の探索範囲を取得
@@ -262,19 +287,19 @@ float DefenseObjectSystem::GetBowScanRadius() const {
 //モデル名によって追加するコンポーネントを変える
 void DefenseObjectSystem::AddComponentsByModelName(const std::string& modelName,GameObject* gameObject) {
 	//モデルが壁なら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
+	if(modelName == GetModelNameByModelType(DefenseObjectType::kWall)) {
 		Wall* wall = gameObject->AddComponent<Wall>();
-		wall->SetParameter(wallParameter_);
+		wall->SetParameter(wallParam_);
 	}
 	//モデルが弓タワーなら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kBow)) {
+	if(modelName == GetModelNameByModelType(DefenseObjectType::kBow)) {
 		BowTower* bowTower = gameObject->AddComponent<BowTower>();
 		bowTower->Setup(arrowSystem_,bowScanRadius_);
-		bowTower->SetAttackInterval(bowParameter_.fireInterval);
+		bowTower->SetAttackInterval(bowParam_.fireInterval);
 		bowTower->SetTargets(targetObjects_);
 	}
 	//モデルが氷結タワーなら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kFreeze)) {
+	if(modelName == GetModelNameByModelType(DefenseObjectType::kFreeze)) {
 		FreezeTower* freezeTower = gameObject->AddComponent<FreezeTower>();
 		freezeTower->Setup(iceRingSystem_);
 		freezeTower->SetAttackRange(freezeAttackRadius_);
@@ -284,7 +309,7 @@ void DefenseObjectSystem::AddComponentsByModelName(const std::string& modelName,
 		sphereCollider->SetIsTrigger(true);
 	}
 	//モデルが雷タワーなら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kThunder)) {
+	if(modelName == GetModelNameByModelType(DefenseObjectType::kThunder)) {
 		ThunderTower* thunderTower = gameObject->AddComponent<ThunderTower>();
 		thunderTower->Setup(lightningStrikeSystem_);
 		//衝突判定の追加
@@ -293,7 +318,7 @@ void DefenseObjectSystem::AddComponentsByModelName(const std::string& modelName,
 		sphereCollider->SetIsTrigger(true);
 	}
 	//モデルが地雷なら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kGameMine)) {
+	if(modelName == GetModelNameByModelType(DefenseObjectType::kGameMine)) {
 		GameMine* gameMine = gameObject->AddComponent<GameMine>();
 		gameMine->Setup(explosionSystem_);
 		//衝突判定の追加
@@ -306,7 +331,7 @@ void DefenseObjectSystem::AddComponentsByModelName(const std::string& modelName,
 //ディフェンスオブジェクトごとにインジケーターの生成
 void DefenseObjectSystem::CreateRangeIndicator(const std::string& modelName,GameObject* defenseObject) {
 	//壁なら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
+	if(modelName == GetModelNameByModelType(DefenseObjectType::kWall)) {
 		return;
 	}
 	//インジケータのオブジェクトを追加
@@ -321,7 +346,7 @@ void DefenseObjectSystem::CreateRangeIndicator(const std::string& modelName,Game
 	sphereCollider->SetRadius(3.0f);
 
 	//各モデルのインジケータを生成
-	if(modelName == GetModelNameByModelType(DefenseModelType::kBow)) {
+	if(modelName == GetModelNameByModelType(DefenseObjectType::kBow)) {
 		//弓モデルの場合
 		//扇形の表示だけを拡縮する
 		GameObject* visual = scene_->CreateGameObject();
@@ -344,7 +369,7 @@ void DefenseObjectSystem::CreateRangeIndicator(const std::string& modelName,Game
 		indicator->SetVisualObject(visual);
 		//表示する半径を設定
 		indicator->SetShowTargetRadius(bowScanRadius_);
-	} else if(modelName == GetModelNameByModelType(DefenseModelType::kThunder)) {
+	} else if(modelName == GetModelNameByModelType(DefenseObjectType::kThunder)) {
 		//雷のタワーの場合
 		//円形の表示だけを拡縮する
 		GameObject* visual = scene_->CreateGameObject();
@@ -366,7 +391,7 @@ void DefenseObjectSystem::CreateRangeIndicator(const std::string& modelName,Game
 		indicator->SetVisualObject(visual);
 		//表示する半径を設定
 		indicator->SetShowTargetRadius(thunderAttackRadius_);
-	} else if(modelName == GetModelNameByModelType(DefenseModelType::kFreeze)) {
+	} else if(modelName == GetModelNameByModelType(DefenseObjectType::kFreeze)) {
 		//氷結のタワーの場合
 		//円形の表示だけを拡縮する
 		GameObject* visual = scene_->CreateGameObject();
@@ -388,7 +413,7 @@ void DefenseObjectSystem::CreateRangeIndicator(const std::string& modelName,Game
 		indicator->SetVisualObject(visual);
 		//表示する半径を設定
 		indicator->SetShowTargetRadius(freezeAttackRadius_);
-	} else if(modelName == GetModelNameByModelType(DefenseModelType::kGameMine)) {
+	} else if(modelName == GetModelNameByModelType(DefenseObjectType::kGameMine)) {
 		//地雷の場合
 		//円形の表示だけを拡縮する
 		GameObject* visual = scene_->CreateGameObject();
@@ -439,7 +464,7 @@ void DefenseObjectSystem::SetHPByModelName(const std::string& modelName,Health* 
 	//他はHPを統一
 	health->SetMaxHp(defenseObjectHP_);
 	//壁なら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
+	if(modelName == GetModelNameByModelType(DefenseObjectType::kWall)) {
 		Wall* wall = health->GetOwner()->GetComponent<Wall>();
 		if(!wall) {
 			Logger::OutputLog("Wallが取得できませんでした");

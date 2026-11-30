@@ -204,7 +204,7 @@ bool DefensePlacementSystem::TryGetPlacementIndex(const Vector3& position,Vector
 
 	//現在のモデルが壁だった場合
 	std::string modelName = placementSwitchComponent_->GetCurrentModelName();
-	if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseModelType::kWall)) {
+	if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kWall)) {
 		//モデルの向きを取得
 		DefenseOrientation orientation = defenseRotationComponent_->GetDefenseOrientation();
 		//横回転の場合
@@ -368,13 +368,13 @@ void DefensePlacementSystem::SwitchPlacementIndicator(const std::string& modelNa
 	//インジケータを非表示
 	placementPreviewIndicatorObject3d_->SetEnabled(false);
 	//壁なら
-	if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseModelType::kWall)) {
+	if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kWall)) {
 		return;
 	}
 
 	//インジケーターのTransform
 	Transform& indicatorTransform = placementPreviewIndicatorObject_->GetTransform();
-	if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseModelType::kBow)) {
+	if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kBow)) {
 		//弓のタワーなら
 		//インジケータを表示
 		placementPreviewIndicatorObject3d_->SetEnabled(true);
@@ -391,7 +391,7 @@ void DefensePlacementSystem::SwitchPlacementIndicator(const std::string& modelNa
 		//モデルとマテリアルの設定
 		placementPreviewIndicatorObject3d_->SetModel("scanRange");
 		placementPreviewIndicatorObject3d_->SetMaterialInstance(0,materialInstance);
-	} else if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseModelType::kThunder)) {
+	} else if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kThunder)) {
 		//雷のタワーなら
 		//インジケータを表示
 		placementPreviewIndicatorObject3d_->SetEnabled(true);
@@ -406,7 +406,7 @@ void DefensePlacementSystem::SwitchPlacementIndicator(const std::string& modelNa
 		//モデルとマテリアルの設定
 		placementPreviewIndicatorObject3d_->SetModel("attackRange");
 		placementPreviewIndicatorObject3d_->SetMaterialInstance(0,materialInstance);
-	} else if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseModelType::kFreeze)) {
+	} else if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kFreeze)) {
 		//氷結のタワーなら
 		//インジケータを表示
 		placementPreviewIndicatorObject3d_->SetEnabled(true);
@@ -421,7 +421,7 @@ void DefensePlacementSystem::SwitchPlacementIndicator(const std::string& modelNa
 		//モデルとマテリアルの設定
 		placementPreviewIndicatorObject3d_->SetModel("attackRange");
 		placementPreviewIndicatorObject3d_->SetMaterialInstance(0,materialInstance);
-	} else if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseModelType::kGameMine)) {
+	} else if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kGameMine)) {
 		//地雷なら
 		//インジケータを表示
 		placementPreviewIndicatorObject3d_->SetEnabled(true);

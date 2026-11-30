@@ -83,13 +83,13 @@ std::string ExplosionSystem::GetTypeName() const {
 }
 
 //爆発のパラメータを設定
-void ExplosionSystem::SetExplosionParameter(const ExplosionParameter& parameter) {
+void ExplosionSystem::SetExplosionParameter(const GameMineParam& parameter) {
 	parameter_ = parameter;
 }
 
 //爆発範囲を取得
 float ExplosionSystem::GetExplosionRange() const {
-	return parameter_.explosionRange_;
+	return parameter_.explosionRange;
 }
 
 //爆発を生成

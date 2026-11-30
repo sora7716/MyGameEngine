@@ -50,7 +50,7 @@ public://メンバ関数
 	/// パラメータの設定
 	/// </summary>
 	/// <param name="parameter">パラメータ</param>
-	void SetParameter(const WallParameter& parameter);
+	void SetParameter(const WallParam& parameter);
 
 	/// <summary>
 	/// HPの取得
@@ -71,7 +71,7 @@ private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
 	//壁のパラメータ
-	WallParameter parameter_ = {};
+	WallParam parameter_ = {};
 	//回復間隔(秒)
 	float healInterval_ = 2.0f;
 	//回復までの時間(秒)

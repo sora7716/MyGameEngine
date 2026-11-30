@@ -2,10 +2,7 @@
 #include "Component.h"
 #include "DefenseObjectData.h"
 #include <cstdint>
-#include <string>
-#include <vector>
 #include <memory>
-#include <array>
 
 //前方宣言
 class Health;
@@ -81,13 +78,19 @@ public://メンバ関数
 	/// </summary>
 	/// <param name="modelType">モデルタイプ</param>
 	/// <returns>モデル名</returns>
-	std::string GetModelNameByModelType(DefenseModelType modelType);
+	std::string GetModelNameByModelType(DefenseObjectType modelType);
 
 	/// <summary>
 	/// 攻撃対象を設定
 	/// </summary>
 	/// <param name="targets">攻撃対象</param>
 	void SetTargets(const std::vector<GameObject*>& targets);
+
+	/// <summary>
+	/// 防衛オブジェクトのパラメータを設定
+	/// </summary>
+	/// <param name="param">パラメータ</param>
+	void SetDefenseObjectParam(const DefenseObjectParam& param);
 
 	/// <summary>
 	/// 弓の探索範囲を取得
@@ -112,6 +115,18 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>地雷の起爆範囲</returns>
 	float GetGameMineTriggerRadius()const;
+
+	/// <summary>
+	/// 防衛オブジェクトの配列の取得
+	/// </summary>
+	/// <returns>防衛オブジェクト</returns>
+	const DefenseObjectData& GetDefenseObjectData()const;
+
+	/// <summary>
+	/// 防衛オブジェクトのパラメータを取得
+	/// </summary>
+	/// <returns>パラメータ</returns>
+	DefenseObjectParam GetDefenseObjectParam();
 private://メンバ関数
 	/// <summary>
 	/// 防衛オブジェクトの生成
@@ -130,7 +145,7 @@ private://メンバ関数
 	/// </summary>
 	/// <param name="modelName">モデル名</param>
 	/// <returns>モデルタイプ</returns>
-	DefenseModelType GetModelTypeByModelName(const std::string& modelName);
+	DefenseObjectType GetModelTypeByModelName(const std::string& modelName);
 
 	/// <summary>
 	/// モデル名によって追加するコンポーネントを変える
@@ -175,15 +190,15 @@ private://メンバ変数
 	float gameMineTriggerRadius_ = 0.75f;
 
 	//壁のパラメータ
-	WallParameter wallParameter_ = {200.0f,20.0f};
+	WallParam wallParam_ = {200.0f,20.0f};
 	//ショックのパラメータ
-	ShockParameter shockParameter_ = {2.0f,5.0f};
+	ThunderParam thunderParam_ = {2.0f,5.0f};
 	//寒気のパラメータ
-	ChillParameter chillParameter_ = {1.2f,0.3f};
+	FreezeParam freezeParam_ = {1.2f,0.3f};
 	//爆発のパラメータ
-	ExplosionParameter explosionParameter_ = {3.0f,50.0f};
+	GameMineParam gameMineParam_ = {3.0f,50.0f};
 	//弓のパラメータ
-	BowParameter bowParameter_ = {20.0f,1.0f};
+	BowParam bowParam_ = {20.0f,1.0f};
 
 	//矢のシステム
 	ArrowSystem* arrowSystem_ = nullptr;
@@ -198,7 +213,7 @@ private://メンバ変数
 	std::vector<GameObject*>targetObjects_;
 
 	//防衛オブジェクト
-	std::array<std::vector<GameObject*>,static_cast<uint32_t>(DefenseModelType::kCount)>defenseObjectsByType_;
+	DefenseObjectData defenseObjectData_;
 	//防衛オブジェクトのHP
 	float defenseObjectHP_ = 10.0f;
 };

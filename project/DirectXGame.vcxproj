@@ -63,6 +63,7 @@
     <ClCompile Include="application\actor\system\ExplosionSystem.cpp" />
     <ClCompile Include="application\actor\system\IceRingSystem.cpp" />
     <ClCompile Include="application\actor\system\LightningStrikeSystem.cpp" />
+    <ClCompile Include="application\actor\system\PatchSystem.cpp" />
     <ClCompile Include="application\scene\GameScene.cpp" />
     <ClCompile Include="application\scene\TestPlayScene.cpp" />
     <ClCompile Include="engine\2d\Sprite.cpp">
@@ -520,6 +521,7 @@
     <ClInclude Include="application\actor\system\ExplosionSystem.h" />
     <ClInclude Include="application\actor\system\IceRingSystem.h" />
     <ClInclude Include="application\actor\system\LightningStrikeSystem.h" />
+    <ClInclude Include="application\actor\system\PatchSystem.h" />
     <ClInclude Include="application\scene\GameScene.h" />
     <ClInclude Include="application\scene\TestPlayScene.h" />
     <ClInclude Include="engine\2d\Sprite.h" />

@@ -73,7 +73,7 @@ void IceRingSystem::Pulse(const Vector3& position,float attackRange,float cooldo
 }
 
 //寒気のパラメータの設定
-void IceRingSystem::SetChillParameter(const ChillParameter& parameter) {
+void IceRingSystem::SetChillParameter(const FreezeParam& parameter) {
 	parameter_ = parameter;
 }
 

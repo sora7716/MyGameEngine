@@ -101,7 +101,7 @@ std::string IceRing::GetTypeName() const {
 }
 
 //寒気のパラメータを設定
-void IceRing::SetChillParameter(const ChillParameter& parameter) {
+void IceRing::SetChillParameter(const FreezeParam& parameter) {
 	parameter_ = parameter;
 }
 

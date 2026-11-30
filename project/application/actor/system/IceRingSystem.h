@@ -55,7 +55,7 @@ public://メンバ関数
 	/// 寒気のパラメータの設定
 	/// </summary>
 	/// <param name="parameter">パラメータ</param>
-	void SetChillParameter(const ChillParameter& parameter);
+	void SetChillParameter(const FreezeParam& parameter);
 private://メンバ関数
 	/// <summary>
 	/// 氷のリングを生成
@@ -71,6 +71,6 @@ private://メンバ変数
 	//シーン
 	BaseScene* scene_ = nullptr;
 	//寒気のパラメータ
-	ChillParameter parameter_ = {};
+	FreezeParam parameter_ = {};
 };
 

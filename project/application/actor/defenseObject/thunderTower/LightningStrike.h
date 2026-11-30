@@ -61,13 +61,13 @@ public://メンバ関数
 	/// ショックのパラメータを取得
 	/// </summary>
 	/// <returns>ショックのパラメータ</returns>
-	const ShockParameter& GetShockParameter()const;
+	const ThunderParam& GetShockParameter()const;
 
 	/// <summary>
 	/// ショックパラメータを設定
 	/// </summary>
 	/// <param name="parameter">ショックパラメータ</param>
-	void SetShockParameter(const ShockParameter& parameter);
+	void SetShockParameter(const ThunderParam& parameter);
 private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
@@ -84,6 +84,6 @@ private://メンバ変数
 	//最終的なカラー
 	Color targetColor_ = {};
 	//ショックステート
-	ShockParameter parameter_ = {};
+	ThunderParam parameter_ = {};
 };
 

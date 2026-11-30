@@ -138,12 +138,12 @@ std::string Enemy::GetTypeName() const {
 }
 
 //ショックパラメータを設定
-void Enemy::SetShockParameter(const ShockParameter& parameter) {
+void Enemy::SetShockParameter(const ThunderParam& parameter) {
 	shockParameter_ = parameter;
 }
 
 //寒気パラメータを設定
-void Enemy::SetChillParameter(const ChillParameter& parameter) {
+void Enemy::SetChillParameter(const FreezeParam& parameter) {
 	chillParameter_ = parameter;
 }
 

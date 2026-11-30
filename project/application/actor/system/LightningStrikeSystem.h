@@ -53,7 +53,7 @@ public://メンバ関数
 	/// ショックパラメータを設定
 	/// </summary>
 	/// <param name="parameter">ショックパラメータ</param>
-	void SetShockParameter(const ShockParameter& parameter);
+	void SetShockParameter(const ThunderParam& parameter);
 private://メンバ関数
 	/// <summary>
 	/// 落雷の生成
@@ -69,6 +69,6 @@ private://メンバ変数
 	//落雷の配列
 	std::vector<GameObject*>lightningStrikeObjects_;
 	//ショックパラメータ
-	ShockParameter parameter_ = {};
+	ThunderParam parameter_ = {};
 };
 

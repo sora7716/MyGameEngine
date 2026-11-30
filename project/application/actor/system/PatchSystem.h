@@ -1,0 +1,194 @@
+#pragma once
+#include "Component.h"
+#include "DefenseObjectData.h"
+#include <cstdint>
+#include <array>
+#include <memory>
+
+//前方宣言
+class DefenseObjectSystem;
+class RandomUtility;
+
+/// <summary>
+/// パッチシステム
+/// </summary>
+class PatchSystem :public Component {
+private://構造体・列挙型
+	//防衛オブジェクトのカウンター
+	struct DefenseObjectCounter {
+		uint32_t wall;
+		uint32_t thunder;
+		uint32_t freeze;
+		uint32_t bow;
+		uint32_t gameMine;
+	};
+
+	//オブジェクトのタイプと配置数
+	struct DefenseObjectEntry {
+		DefenseObjectType type;
+		uint32_t count;
+	};
+
+	//パッチの種類
+	enum class PatchType :uint32_t {
+		kBuff,
+		kDeBuff,
+		kNoChange
+	};
+
+	//バフ率とナーフ率の保持
+	struct BuffDeBuffRate {
+		float buffRate = 0.0f;
+		float deBuffRate = 0.0f;
+	};
+
+	//抽選結果と防衛オブジェクトの種類をリンクさせる
+	struct LinkedRollResult {
+		PatchType patchType;
+		DefenseObjectType defenseType;
+	};
+public://メンバ関数
+	/// <summary>
+	/// コンストラクタ
+	/// </summary>
+	/// <param name="gameObject">ゲームオブジェクト</param>
+	explicit PatchSystem(GameObject* gameObject);
+
+	/// <summary>
+	/// デストラクタ
+	/// </summary>
+	~PatchSystem()override;
+
+	/// <summary>
+	/// セットアップ
+	/// </summary>
+	/// <param name="defenseObjectSystem">防衛オブジェクト</param>
+	void Setup(DefenseObjectSystem* defenseObjectSystem);
+
+	/// <summary>
+	/// 初期化
+	/// </summary>
+	void Initialize()override;
+
+	/// <summary>
+	/// 更新
+	/// </summary>
+	void Update()override;
+
+	/// <summary>
+	/// デバッグでImGuiを使えるようにする
+	/// </summary>
+	void DebugImGui()override;
+
+	/// <summary>
+	/// プロパティ一覧を登録
+	/// </summary>
+	/// <param name="registry">レジストリ</param>
+	void RegisterProperties(PropertyRegistry* registry)override;
+
+	/// <summary>
+	/// 複製
+	/// </summary>
+	/// <param name="gameObject">ゲームオブジェクト</param>
+	/// <returns>コピーしたインスタンス</returns>
+	std::unique_ptr<Component> Clone(GameObject* gameObject)const override;
+
+	/// <summary>
+	/// コンポーネントのタイプ名を返す
+	/// </summary>
+	/// <returns>コンポーネントのタイプ名</returns>
+	std::string GetTypeName()const;
+
+	/// <summary>
+	/// ウェーブの終了を通知を設定
+	/// </summary>
+	/// <param name="isWaveEnd">ウェーブの終了を通知</param>
+	void SetIsWaveEnd(bool isWaveEnd);
+
+	/// <summary>
+	/// 設置フェーズの終了を通知を設定
+	/// </summary>
+	/// <param name="isPlacementPhaseEnd">設置フェーズの終了を通知</param>
+	void SetIsPlacementPhaseEnd(bool isPlacementPhaseEnd);
+private://メンバ関数
+	/// <summary>
+	/// パッチの処理
+	/// </summary>
+	void ProcessPatch();
+
+	/// <summary>
+	/// オブジェクトのタイプからシーンに出ている数を取得
+	/// </summary>
+	/// <param name="data">防衛オブジェクトのデータ</param>
+	/// <param name="type">防衛オブジェクトのタイプ</param>
+	uint32_t GetCountActiveDefenseObjectsByType(const DefenseObjectData& data,DefenseObjectType type);
+
+	/// <summary>
+	/// 各防衛オブジェクトの数をカウント
+	/// </summary>
+	void CountActiveDefenseObject();
+
+	/// <summary>
+	/// バフかデバフか何もしないかを抽選
+	/// </summary>
+	/// <param name="rate">確率</param>
+	/// <returns>抽選結果</returns>
+	PatchType RollBuffDeBuffRate(BuffDeBuffRate rate)const;
+
+	/// <summary>
+	/// ランキングから抽選結果と防衛オブジェクトの種類をリンクづける
+	/// </summary>
+	/// <param name="rankings">ランキング</param>
+	/// <returns>リンクづけた結果</returns>
+	std::array<LinkedRollResult,kDefenseObjectTypeCount> RollPatchResults(const std::array<DefenseObjectEntry,kDefenseObjectTypeCount>& rankings);
+
+	/// <summary>
+	/// パッチの抽選
+	/// </summary>
+	/// <param name="rollPatchResults">抽選結果</param>
+	void ApplyPatch(const std::array<PatchSystem::LinkedRollResult,kDefenseObjectTypeCount>& rollPatchResults);
+
+	/// <summary>
+	/// バフを行う
+	/// </summary>
+	/// <param name="baseValue">現状の値</param>
+	/// <returns>結果</returns>
+	float ApplyBuff(float baseValue);
+
+	/// <summary>
+	/// デバフを行う
+	/// </summary>
+	/// <param name="baseValue">現状の値</param>
+	/// <returns>結果</returns>
+	float ApplyDeBuff(float baseValue);
+
+	/// <summary>
+	/// バフまたはデバフを行う
+	/// </summary>
+	/// <param name="patchType">パッチするタイプ</param>
+	/// <param name="baseValue">現状の値</param>
+	/// <returns>結果</returns>
+	float ApplyBuffOrDeBuff(PatchType patchType,float baseValue);
+private://メンバ変数
+	//防衛オブジェクトのシステムを取得
+	DefenseObjectSystem* defenseObjectSystem_ = nullptr;
+	//ウェーブの終了を通知
+	bool isWaveEnd_ = false;
+	//設置フェーズの終了を通知
+	bool isPlacementPhaseEnd_ = false;
+	//防衛オブジェクトのカウンター
+	DefenseObjectCounter defenseObjectCounter_ = {};
+	//前の防衛オブジェクトパラメータ
+	DefenseObjectParam prevPram_ = {};
+	//新しい防衛オブジェクトのパラメータ
+	DefenseObjectParam newPram_ = {};
+	//バフ率とナーフ率をランキングごとの対応表
+	std::array<BuffDeBuffRate,kDefenseObjectTypeCount>rankRateTable_ = {};
+	//ランダムユーティリティ
+	std::unique_ptr<RandomUtility>randomUtility_ = nullptr;
+
+	//確率の上がり幅(%)
+	float minChanceIncrease_ = 5.0f;
+	float maxChanceIncrease_ = 15.0f;
+};
+

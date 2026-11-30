@@ -74,7 +74,7 @@ void LightningStrikeSystem::Strike(const Vector3& targetPos) {
 }
 
 //ショックパラメータを設定
-void LightningStrikeSystem::SetShockParameter(const ShockParameter& parameter) {
+void LightningStrikeSystem::SetShockParameter(const ThunderParam& parameter) {
 	parameter_ = parameter;
 }
 

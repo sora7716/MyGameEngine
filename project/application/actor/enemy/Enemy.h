@@ -77,13 +77,13 @@ public://メンバ関数
 	/// ショックパラメータを設定
 	/// </summary>
 	/// <param name="parameter">パラメータ</param>
-	void SetShockParameter(const ShockParameter& parameter);
+	void SetShockParameter(const ThunderParam& parameter);
 
 	/// <summary>
 	/// 寒気パラメータを設定
 	/// </summary>
 	/// <param name="parameter">パラメータ</param>
-	void SetChillParameter(const ChillParameter& parameter);
+	void SetChillParameter(const FreezeParam& parameter);
 
 	/// <summary>
 	/// ステータスが存在しいるか取得
@@ -132,13 +132,13 @@ private://メンバ変数
 	EnemyStatus status_ = EnemyStatus::kNone;
 
 	//ショックパラメータ
-	ShockParameter shockParameter_ = {};
+	ThunderParam shockParameter_ = {};
 	float shockMaxDuration_ = 10.0f;
 	//ショックステート
 	ShockState shockState_ = {};
 
 	//寒気パラメータ
-	ChillParameter chillParameter_ = {};
+	FreezeParam chillParameter_ = {};
 	//寒気ステートの継続時間
 	float chillStateTimer_ = {};
 };

@@ -73,7 +73,7 @@ void Explosion::Update() {
 		//初期のスケール
 		Vector3 beginScale = Vector3::GetZero();
 		//目標位置
-		float explosionRange = parameter_.explosionRange_;
+		float explosionRange = parameter_.explosionRange;
 		Vector3 targetScale = {explosionRange,explosionRange,explosionRange};
 
 		float t = std::clamp(attackTimer_ / attackInterval_,0.0f,1.0f);
@@ -149,7 +149,7 @@ std::string Explosion::GetTypeName() const {
 }
 
 //パラメータの設定
-void Explosion::SetGameMineParameter(const ExplosionParameter& parameter) {
+void Explosion::SetGameMineParameter(const GameMineParam& parameter) {
 	parameter_ = parameter;
 }
 
@@ -181,7 +181,7 @@ void Explosion::ApplyDamage() {
 			return;
 		}
 		//ダメージを受ける
-		health->ApplyDamage(parameter_.explosionPower_);
+		health->ApplyDamage(parameter_.explosionPower);
 	}
 
 	//攻撃対象をクリア

@@ -56,7 +56,7 @@ std::string Wall::GetTypeName() const {
 }
 
 //パラメータの設定
-void Wall::SetParameter(const WallParameter& parameter) {
+void Wall::SetParameter(const WallParam& parameter) {
 	parameter_ = parameter;
 }
 

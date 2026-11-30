@@ -1,4 +1,6 @@
 #pragma once
+#include <string>
+#include <vector>
 //ショック状態のパラメータ
 struct ShockParameter {
 	//スタンやダメージの行う間隔
@@ -21,8 +23,33 @@ struct WallParameter {
 	float healAmount = 0.0f;
 };
 
-//地雷のパラメータ
-struct GameMineParameter {
+//爆発のパラメータ
+struct ExplosionParameter {
 	float explosionRange_ = 0.0f;
 	float explosionPower_ = 0.0f;
+};
+
+//弓のパラメータ
+struct BowParameter {
+	float arrowPower = 0.0f;
+	float fireInterval = 0.0f;
+};
+
+//ディフェンスモデルタイプ
+enum class DefenseModelType :uint32_t {
+	kWall,
+	kThunder,
+	kFreeze,
+	kBow,
+	kGameMine,
+	kCount
+};
+
+//守るオブジェクトのモデル名の一覧
+const std::vector<std::string>kDefenseObjectModelNameList = {
+	"wall",
+	"thunderTower",
+	"freezeTower",
+	"bowTower",
+	"gameMine"
 };

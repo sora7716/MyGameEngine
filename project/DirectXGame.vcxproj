@@ -57,6 +57,7 @@
     <ClCompile Include="application\actor\player\PlayerMovementState.cpp" />
     <ClCompile Include="application\actor\player\PlayerNormalState.cpp" />
     <ClCompile Include="application\actor\system\ArrowSystem.cpp" />
+    <ClCompile Include="application\actor\system\DefenseObjectSystem.cpp" />
     <ClCompile Include="application\actor\system\DefensePlacementSystem.cpp" />
     <ClCompile Include="application\actor\system\CreateFieldSystem.cpp" />
     <ClCompile Include="application\actor\system\ExplosionSystem.cpp" />
@@ -513,6 +514,7 @@
     <ClInclude Include="application\actor\player\PlayerMovementState.h" />
     <ClInclude Include="application\actor\player\PlayerNormalState.h" />
     <ClInclude Include="application\actor\system\ArrowSystem.h" />
+    <ClInclude Include="application\actor\system\DefenseObjectSystem.h" />
     <ClInclude Include="application\actor\system\DefensePlacementSystem.h" />
     <ClInclude Include="application\actor\system\CreateFieldSystem.h" />
     <ClInclude Include="application\actor\system\ExplosionSystem.h" />

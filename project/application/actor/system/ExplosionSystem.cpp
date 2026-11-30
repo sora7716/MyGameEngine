@@ -82,8 +82,8 @@ std::string ExplosionSystem::GetTypeName() const {
 	return "ExplosionSystem";
 }
 
-//地雷のパラメータを設定
-void ExplosionSystem::SetGameMineParameter(const GameMineParameter& parameter) {
+//爆発のパラメータを設定
+void ExplosionSystem::SetExplosionParameter(const ExplosionParameter& parameter) {
 	parameter_ = parameter;
 }
 

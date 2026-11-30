@@ -58,10 +58,10 @@ public://メンバ関数
 	std::string GetTypeName()const;
 
 	/// <summary>
-	/// 地雷のパラメータを設定
+	/// 爆発のパラメータを設定
 	/// </summary>
 	/// <param name="parameter">パラメータ</param>
-	void SetGameMineParameter(const GameMineParameter& parameter);
+	void SetExplosionParameter(const ExplosionParameter& parameter);
 
 	/// <summary>
 	/// 爆発範囲を取得
@@ -83,6 +83,6 @@ private://メンバ変数
 	//シーン
 	BaseScene* scene_ = nullptr;
 	//地雷のパラメータ
-	GameMineParameter parameter_ = {};
+	ExplosionParameter parameter_ = {};
 };
 

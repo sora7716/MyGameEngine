@@ -35,6 +35,11 @@ public://メンバ関数
 	void Heal(float heal);
 
 	/// <summary>
+	/// HPをリセット
+	/// </summary>
+	void Reset();
+
+	/// <summary>
 	/// プロパティ一覧を登録
 	/// </summary>
 	/// <param name="registry">レジストリ</param>

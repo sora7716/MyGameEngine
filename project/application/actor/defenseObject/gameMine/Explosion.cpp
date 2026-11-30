@@ -146,7 +146,7 @@ std::string Explosion::GetTypeName() const {
 }
 
 //パラメータの設定
-void Explosion::SetGameMineParameter(const GameMineParameter& parameter) {
+void Explosion::SetGameMineParameter(const ExplosionParameter& parameter) {
 	parameter_ = parameter;
 }
 

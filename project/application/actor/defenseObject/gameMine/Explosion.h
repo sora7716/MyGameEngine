@@ -68,7 +68,7 @@ public://メンバ関数
 	/// パラメータの設定
 	/// </summary>
 	/// <param name="parameter">パラメータ</param>
-	void SetGameMineParameter(const GameMineParameter& parameter);
+	void SetGameMineParameter(const ExplosionParameter& parameter);
 private://メンバ関数
 	/// <summary>
 	/// 色のブレンド
@@ -85,7 +85,7 @@ private://メンバ変数
 	//デフォルトマテリアル
 	std::shared_ptr<MaterialInstance>defaultMat_ = nullptr;
 	//爆発のパラメータ
-	GameMineParameter parameter_ = {};
+	ExplosionParameter parameter_ = {};
 	//攻撃のタイマー
 	float attackTimer_ = 0.0f;
 	//攻撃のインターバル

@@ -81,6 +81,12 @@ public://メンバ関数
 	void SetFireRequest(bool request);
 
 	/// <summary>
+	/// 攻撃のインターバルを設定
+	/// </summary>
+	/// <param name="interval">インターバル</param>
+	void SetAttackInterval(float interval);
+
+	/// <summary>
 	/// スキャンする半径の取得
 	/// </summary>
 	/// <returns>スキャンする半径</returns>
@@ -109,6 +115,12 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>攻撃対象</returns>
 	GameObject* GetAttackTarget()const;
+
+	/// <summary>
+	/// 攻撃のインターバルを取得
+	/// </summary>
+	/// <returns>攻撃のインターバル</returns>
+	float GetAttackInterval()const;
 private://メンバ関数
 	/// <summary>
 	/// 攻撃範囲を設定
@@ -162,4 +174,7 @@ private://メンバ変数
 	float scanRadius_ = 0.0f;
 	//頭の行列
 	Matrix4x4 headModelMatrix_ = {};
+
+	//攻撃のインターバル
+	float attackInterval_ = 0.0f;
 };

@@ -1,0 +1,477 @@
+#include "DefenseObjectSystem.h"
+#include "BoxCollider.h"
+#include "SphereCollider.h"
+#include "Wall.h"
+#include "BowTower.h"
+#include "FreezeTower.h"
+#include "ThunderTower.h"
+#include "GameMine.h"
+#include "ArrowSystem.h"
+#include "LightningStrikeSystem.h"
+#include "IceRingSystem.h"
+#include "ExplosionSystem.h"
+#include "BaseScene.h"
+#include "Object3d.h"
+#include "Indicator.h"
+#include "Health.h"
+#include "HealthBar.h"
+#include "Logger.h"
+#include "MatrixUtility.h"
+
+//コンストラクタ
+DefenseObjectSystem::DefenseObjectSystem(GameObject* gameObject) :Component(gameObject) {
+}
+
+//デストラクタ
+DefenseObjectSystem::~DefenseObjectSystem() {
+}
+
+//初期化
+void DefenseObjectSystem::Initialize() {
+	//シーンを取得
+	scene_ = GetOwner()->GetCurrentScene();
+	//矢のシステムの生成
+	GameObject* arrowSystemObject = scene_->CreateGameObject();
+	arrowSystem_ = arrowSystemObject->AddComponent<ArrowSystem>();
+	arrowSystem_->SetAttackPower(bowParameter_.arrowPower);
+	//落雷のシステムの生成
+	GameObject* lightningStrikeSystemObject = scene_->CreateGameObject();
+	lightningStrikeSystem_ = lightningStrikeSystemObject->AddComponent<LightningStrikeSystem>();
+	lightningStrikeSystem_->SetShockParameter(shockParameter_);
+	//氷のリングのシステムを生成
+	GameObject* iceRingSystemObject = scene_->CreateGameObject();
+	iceRingSystem_ = iceRingSystemObject->AddComponent<IceRingSystem>();
+	iceRingSystem_->SetChillParameter(chillParameter_);
+	//爆発のシステムを生成
+	GameObject* explosionSystemObject = scene_->CreateGameObject();
+	explosionSystem_ = explosionSystemObject->AddComponent<ExplosionSystem>();
+	explosionSystem_->SetExplosionParameter(explosionParameter_);
+
+	//防衛オブジェクトを生成
+	CrateDefenseObjects();
+}
+
+//更新
+void DefenseObjectSystem::Update() {
+}
+
+//オブジェクトを設置
+void DefenseObjectSystem::PlaceDefenseObject(const std::string& modelName,GameObject* previewObject) {
+	//モデルタイプをモデル名から取得
+	DefenseModelType modelType = GetModelTypeByModelName(modelName);
+	//モデルタイプが存在しないものを指していた場合
+	if(modelType == DefenseModelType::kCount) {
+		return;
+	}
+
+	//使用できるゲームオブジェクトのインデックスを設定
+	uint32_t defenseObjectIndex = 0;
+	std::vector<GameObject*>& defenseObjects = defenseObjectsByType_[static_cast<uint32_t>(modelType)];
+	for(uint32_t i = 0; i < defenseObjects.size(); i++) {
+		if(!defenseObjects[i]->IsActive()) {
+			defenseObjectIndex = i;
+			break;
+		}
+
+		//見つからなかった場合
+		if(i == defenseObjects.size() - 1) {
+			return;
+		}
+	}
+
+	//防衛オブジェクトを取得
+	GameObject* defenseObject = defenseObjects[defenseObjectIndex];
+	//位置を設定
+	Transform worldTransform = matrixUtility::DecomposeMatrix(previewObject->GetWorldMatrix(),previewObject->GetTransform().scale);
+	defenseObject->GetTransform().rotate = worldTransform.rotate;
+	defenseObject->GetTransform().translate = worldTransform.translate;
+	defenseObject->SetIsActive(true);
+
+	//HPのリセット
+	Health* health = defenseObject->GetComponent<Health>();
+	if(!health) {
+		Logger::OutputLog("Healthが取得できませんでした");
+		assert(false);
+		return;
+	}
+	health->Reset();
+
+	//弓のモデルの場合
+	//if(mo)
+}
+
+//ディフェンス用のオブジェクトのタイプによってコライダーの形や位置を切り替え
+void DefenseObjectSystem::SwitchDefenseObjectCollider(const std::string& modelName,BoxCollider* boxCollider) {
+	//サイズのリセット
+	boxCollider->SetSize(Vector3::GetOne() / 2.0f);
+	boxCollider->SetOffset(Vector3::GetZero());
+
+	//モデル名によってコライダー形や位置を変更
+	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
+		boxCollider->SetSize({2.9f,1.0f,0.95f});
+		boxCollider->SetOffset({0.0f,0.0f,0.0f});
+	} else if(modelName != GetModelNameByModelType(DefenseModelType::kGameMine)) {
+		boxCollider->SetSize({0.95f,2.0f,0.95f});
+		boxCollider->SetOffset({0.0f,0.5f,0.0f});
+	} else {
+		boxCollider->SetIsTrigger(true);
+		boxCollider->SetSize({0.95f,0.3f,0.95f});
+		boxCollider->SetOffset({0.0f,-0.4f,0.0f});
+	}
+}
+
+//プロパティ一覧を登録
+void DefenseObjectSystem::RegisterProperties(PropertyRegistry* registry) {
+	Component::RegisterProperties(registry);
+}
+
+//複製
+std::unique_ptr<Component> DefenseObjectSystem::Clone(GameObject* gameObject) const {
+	std::unique_ptr<DefenseObjectSystem>cloneInstance = std::make_unique<DefenseObjectSystem>(gameObject);
+
+	//初期化
+	cloneInstance->Initialize();
+
+	//設定の複製
+	cloneInstance->SetEnabled(this->IsEnabled());
+
+	return cloneInstance;
+}
+
+//コンポーネントのタイプ名を返す
+std::string DefenseObjectSystem::GetTypeName() const {
+	return "DefenseObjectSystem";
+}
+
+//雷の攻撃範囲
+float DefenseObjectSystem::GetThunderAttackRadius() const {
+	return thunderAttackRadius_;
+}
+
+//氷結の攻撃範囲の取得
+float DefenseObjectSystem::GetFreezeAttackRadius() const {
+	return freezeAttackRadius_;
+}
+
+//地雷の起爆範囲の取得
+float DefenseObjectSystem::GetGameMineTriggerRadius() const {
+	return gameMineTriggerRadius_;
+}
+
+//ディフェンス用のオブジェクトの生成
+GameObject* DefenseObjectSystem::CreateDefenseObject(const std::string& modelName) {
+	//ゲームオブジェクトの生成
+	GameObject* gameObject = scene_->CreateGameObject();
+	gameObject->SetIsActive(false);
+	gameObject->SetName(modelName);
+	//タグを設定
+	gameObject->SetTag("DefenseObject");
+
+	//Object3dを追加
+	Object3d* object3d = gameObject->AddComponent<Object3d>();
+	//モデルの設定
+	object3d->SetModel(modelName);
+	//LODの設定
+	object3d->SetLODDistances({5.0f,8.0f,15.0f});
+
+	//モデルごとにコンポーネントを変更
+	AddComponentsByModelName(modelName,gameObject);
+	//インジケータの追加
+	CreateRangeIndicator(modelName,gameObject);
+
+	//HPの管理を追加
+	Health* health = gameObject->AddComponent<Health>();
+	SetHPByModelName(modelName,health);
+
+	//衝突判定を設定
+	BoxCollider* boxCollider = gameObject->AddComponent<BoxCollider>();
+	SwitchDefenseObjectCollider(modelName,boxCollider);
+
+	return gameObject;
+}
+
+//防衛オブジェクトをまとめて生成
+void DefenseObjectSystem::CrateDefenseObjects() {
+	for(uint32_t i = 0; i < static_cast<uint32_t>(DefenseModelType::kCount); i++) {
+		//メモリを確保
+		defenseObjectsByType_[i].reserve(kDefenseObjectMaxCount);
+		//モデル名を設定
+		std::string modelName = GetModelNameByModelType(static_cast<DefenseModelType>(i));
+		for(uint32_t j = 0; j < kDefenseObjectMaxCount; j++) {
+			//各オブジェクトを生成
+			defenseObjectsByType_[i].push_back(CreateDefenseObject(modelName));
+		}
+	}
+}
+
+//モデル名からモデルタイプを取得
+DefenseModelType DefenseObjectSystem::GetModelTypeByModelName(const std::string& modelName) {
+	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
+		return DefenseModelType::kWall;
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kBow)) {
+		return DefenseModelType::kBow;
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kFreeze)) {
+		return DefenseModelType::kFreeze;
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kThunder)) {
+		return DefenseModelType::kThunder;
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kGameMine)) {
+		return DefenseModelType::kGameMine;
+	}
+
+	return DefenseModelType::kCount;
+}
+
+//モデル名をモデルタイプから取得
+std::string DefenseObjectSystem::GetModelNameByModelType(DefenseModelType modelType) {
+	return kDefenseObjectModelNameList[static_cast<uint32_t>(modelType)];
+}
+
+//攻撃対象を設定
+void DefenseObjectSystem::SetTargets(const std::vector<GameObject*>& targets) {
+	targetObjects_ = targets;
+}
+
+//弓の探索範囲を取得
+float DefenseObjectSystem::GetBowScanRadius() const {
+	return bowScanRadius_;
+}
+
+//モデル名によって追加するコンポーネントを変える
+void DefenseObjectSystem::AddComponentsByModelName(const std::string& modelName,GameObject* gameObject) {
+	//モデルが壁なら
+	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
+		Wall* wall = gameObject->AddComponent<Wall>();
+		wall->SetParameter(wallParameter_);
+	}
+	//モデルが弓タワーなら
+	if(modelName == GetModelNameByModelType(DefenseModelType::kBow)) {
+		BowTower* bowTower = gameObject->AddComponent<BowTower>();
+		bowTower->Setup(arrowSystem_,bowScanRadius_);
+		bowTower->SetAttackInterval(bowParameter_.fireInterval);
+		bowTower->SetTargets(targetObjects_);
+	}
+	//モデルが氷結タワーなら
+	if(modelName == GetModelNameByModelType(DefenseModelType::kFreeze)) {
+		FreezeTower* freezeTower = gameObject->AddComponent<FreezeTower>();
+		freezeTower->Setup(iceRingSystem_);
+		freezeTower->SetAttackRange(freezeAttackRadius_);
+		//衝突判定の追加
+		SphereCollider* sphereCollider = gameObject->AddComponent<SphereCollider>();
+		sphereCollider->SetRadius(freezeAttackRadius_);
+		sphereCollider->SetIsTrigger(true);
+	}
+	//モデルが雷タワーなら
+	if(modelName == GetModelNameByModelType(DefenseModelType::kThunder)) {
+		ThunderTower* thunderTower = gameObject->AddComponent<ThunderTower>();
+		thunderTower->Setup(lightningStrikeSystem_);
+		//衝突判定の追加
+		SphereCollider* sphereCollider = gameObject->AddComponent<SphereCollider>();
+		sphereCollider->SetRadius(thunderAttackRadius_);
+		sphereCollider->SetIsTrigger(true);
+	}
+	//モデルが地雷なら
+	if(modelName == GetModelNameByModelType(DefenseModelType::kGameMine)) {
+		GameMine* gameMine = gameObject->AddComponent<GameMine>();
+		gameMine->Setup(explosionSystem_);
+		//衝突判定の追加
+		SphereCollider* sphereCollider = gameObject->AddComponent<SphereCollider>();
+		sphereCollider->SetRadius(gameMineTriggerRadius_);
+		sphereCollider->SetIsTrigger(true);
+	}
+}
+
+//ディフェンスオブジェクトごとにインジケーターの生成
+void DefenseObjectSystem::CreateRangeIndicator(const std::string& modelName,GameObject* defenseObject) {
+	//壁なら
+	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
+		return;
+	}
+	//インジケータのオブジェクトを追加
+	GameObject* sensor = scene_->CreateGameObject();
+	sensor->SetName("探索範囲");
+	//親子付け
+	sensor->AttachTo(defenseObject,false);
+	//球のコライダーを追加
+	SphereCollider* sphereCollider = sensor->AddComponent<SphereCollider>();
+	sphereCollider->SetBodyType(BodyType::kDynamic);
+	sphereCollider->SetIsTrigger(true);
+	sphereCollider->SetRadius(3.0f);
+
+	//各モデルのインジケータを生成
+	if(modelName == GetModelNameByModelType(DefenseModelType::kBow)) {
+		//弓モデルの場合
+		//扇形の表示だけを拡縮する
+		GameObject* visual = scene_->CreateGameObject();
+		visual->SetName("visual");
+		visual->AttachTo(sensor,false);
+
+		//インジケーターのTransform
+		Transform& indicatorTransform = visual->GetTransform();
+		indicatorTransform.translate.y = -0.45f;
+		indicatorTransform.SetEulerAngleDegrees({0.0f,180.0f,0.0f});
+
+		//モデルを設定
+		Object3d* object3d = visual->AddComponent<Object3d>();
+		object3d->SetModel("scanRange");
+		object3d->SetMaterialInstance(0,scene_->GetMaterialInstance("bowIndicatorMat"));
+
+		//インジケータの設定
+		Indicator* indicator = sensor->AddComponent<Indicator>();
+		//見た目だけのオブジェクトを設定
+		indicator->SetVisualObject(visual);
+		//表示する半径を設定
+		indicator->SetShowTargetRadius(bowScanRadius_);
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kThunder)) {
+		//雷のタワーの場合
+		//円形の表示だけを拡縮する
+		GameObject* visual = scene_->CreateGameObject();
+		visual->SetName("visual");
+		visual->AttachTo(sensor,false);
+
+		//インジケーターのTransform
+		Transform& indicatorTransform = visual->GetTransform();
+		indicatorTransform.translate.y = -0.45f;
+
+		//モデルを設定
+		Object3d* object3d = visual->AddComponent<Object3d>();
+		object3d->SetModel("attackRange");
+		object3d->SetMaterialInstance(0,scene_->GetMaterialInstance("thunderIndicatorMat"));
+
+		//インジケータの設定
+		Indicator* indicator = sensor->AddComponent<Indicator>();
+		//見た目だけのオブジェクトを設定
+		indicator->SetVisualObject(visual);
+		//表示する半径を設定
+		indicator->SetShowTargetRadius(thunderAttackRadius_);
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kFreeze)) {
+		//氷結のタワーの場合
+		//円形の表示だけを拡縮する
+		GameObject* visual = scene_->CreateGameObject();
+		visual->SetName("visual");
+		visual->AttachTo(sensor,false);
+
+		//インジケーターのTransform
+		Transform& indicatorTransform = visual->GetTransform();
+		indicatorTransform.translate.y = -0.45f;
+
+		//モデルを設定
+		Object3d* object3d = visual->AddComponent<Object3d>();
+		object3d->SetModel("attackRange");
+		object3d->SetMaterialInstance(0,scene_->GetMaterialInstance("freezeIndicatorMat"));
+
+		//インジケータの設定
+		Indicator* indicator = sensor->AddComponent<Indicator>();
+		//見た目だけのオブジェクトを設定
+		indicator->SetVisualObject(visual);
+		//表示する半径を設定
+		indicator->SetShowTargetRadius(freezeAttackRadius_);
+	} else if(modelName == GetModelNameByModelType(DefenseModelType::kGameMine)) {
+		//地雷の場合
+		//円形の表示だけを拡縮する
+		GameObject* visual = scene_->CreateGameObject();
+		visual->SetName("visual");
+		visual->AttachTo(sensor,false);
+
+		//インジケーターのTransform
+		Transform& indicatorTransform = visual->GetTransform();
+		indicatorTransform.translate.y = -0.4f;
+
+		//モデルを設定
+		Object3d* object3d = visual->AddComponent<Object3d>();
+		object3d->SetModel("attackRange");
+		object3d->SetMaterialInstance(0,scene_->GetMaterialInstance("gameMineIndicatorMat"));
+
+		//インジケータの設定
+		Indicator* indicator = sensor->AddComponent<Indicator>();
+		//見た目だけのオブジェクトを設定
+		indicator->SetVisualObject(visual);
+		//表示する半径を設定
+		indicator->SetShowTargetRadius(gameMineTriggerRadius_);
+
+		//爆発範囲を表示用
+		GameObject* explosionRangeObject = scene_->CreateGameObject();
+		explosionRangeObject->SetName("explosionRange");
+		explosionRangeObject->AttachTo(sensor,false);
+
+		//インジケーターのTransform
+		Transform& explosionIndicatorTransform = explosionRangeObject->GetTransform();
+		explosionIndicatorTransform.translate.y = -0.45f;
+
+		//モデルを設定
+		Object3d* explosionIndicatorObject3d = explosionRangeObject->AddComponent<Object3d>();
+		explosionIndicatorObject3d->SetModel("attackRange");
+		explosionIndicatorObject3d->SetMaterialInstance(0,scene_->GetMaterialInstance("explosionIndicatorMat"));
+
+		//インジケータの設定
+		Indicator* explosionIndicator = sensor->AddComponent<Indicator>();
+		//見た目だけのオブジェクトを設定
+		explosionIndicator->SetVisualObject(explosionRangeObject);
+		//表示する半径を設定
+		explosionIndicator->SetShowTargetRadius(explosionSystem_->GetExplosionRange());
+	}
+}
+
+//モデル名ごとにHPを設定
+void DefenseObjectSystem::SetHPByModelName(const std::string& modelName,Health* health) {
+	//他はHPを統一
+	health->SetMaxHp(defenseObjectHP_);
+	//壁なら
+	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
+		Wall* wall = health->GetOwner()->GetComponent<Wall>();
+		if(!wall) {
+			Logger::OutputLog("Wallが取得できませんでした");
+			assert(false);
+			return;
+		}
+		health->SetMaxHp(wall->GetHp());
+	}
+	//HPバーの生成
+	CreateHealthBar(health,scene_->GetMaterialInstance("defenseHPBarMat"));
+}
+
+//HPバーの生成
+void DefenseObjectSystem::CreateHealthBar(Health* health,const std::shared_ptr<MaterialInstance>& materialInstance) {
+	//接続されているGameObjectを取得
+	GameObject* gameObject = health->GetOwner();
+
+	//HPバーの子オブジェクトを作成
+	GameObject* healthObject = scene_->CreateGameObject();
+	healthObject->SetName("HPバー");
+	//親子付け
+	healthObject->AttachTo(gameObject,false);
+
+	//Object3dの追加
+	Object3d* healthBarObject3d = healthObject->AddComponent<Object3d>();
+	healthBarObject3d->SetModel("healthBar");
+	healthBarObject3d->SetRenderTransformMode(RenderTransformMode::kScreenAlignedBillboard);
+	healthBarObject3d->SetMaterialInstance(0,materialInstance);
+	//HealthBarを追加
+	HealthBar* healthBar = healthObject->AddComponent<HealthBar>();
+	healthBar->Setup(health);
+
+	//HPが満タンのときの半分の横幅を取得
+	constexpr float kBarMeshWidth = 0.5f;
+	const float halfFullWidth = kBarMeshWidth * healthBar->GetFullBarScale() / 2.0f;
+	healthBarObject3d->SetBillboardHorizontalOffset(-halfFullWidth);
+
+	//HealthBarの後ろ背景
+	GameObject* healthBarBgObject = scene_->CreateGameObject();
+	//Transformの調整
+	Transform& bgTransform = healthBarBgObject->GetTransform();
+	const Transform& barTransform = healthObject->GetTransform();
+	bgTransform.translate = barTransform.translate;
+	bgTransform.scale.x = healthBar->GetFullBarScale();
+	bgTransform.scale.y = barTransform.scale.y;
+	healthBarBgObject->SetName("HPバーの背景");
+
+	//親子付け
+	healthBarBgObject->AttachTo(gameObject,false);
+
+	//Object3dの追加
+	Object3d* healthBarBgObject3d = healthBarBgObject->AddComponent<Object3d>();
+	healthBarBgObject3d->SetModel("healthBar");
+	healthBarBgObject3d->SetRenderTransformMode(RenderTransformMode::kScreenAlignedBillboard);
+	healthBarBgObject3d->SetMaterialInstance(0,scene_->GetMaterialInstance("hpBarBgMat"));
+	healthBarBgObject3d->SetBillboardDepthOffset(0.01f);
+	healthBarBgObject3d->SetBillboardHorizontalOffset(-halfFullWidth);
+}

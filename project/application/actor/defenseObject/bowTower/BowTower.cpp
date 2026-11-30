@@ -180,6 +180,11 @@ void BowTower::SetFireRequest(bool request) {
 	fireRequest_ = request;
 }
 
+//攻撃のインターバルを設定
+void BowTower::SetAttackInterval(float interval) {
+	attackInterval_ = interval;
+}
+
 //スキャンする半径の取得
 float BowTower::GetScanRadius() const {
 	return scanRadius_;
@@ -203,6 +208,11 @@ const primitiveData::Sector& BowTower::GetAttackRange() const {
 //攻撃対象の取得
 GameObject* BowTower::GetAttackTarget() const {
 	return attackTarget_;
+}
+
+//攻撃のインターバルを取得
+float BowTower::GetAttackInterval() const {
+	return attackInterval_;
 }
 
 //攻撃範囲を設定

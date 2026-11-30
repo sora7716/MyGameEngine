@@ -32,6 +32,7 @@
 #include "LightningStrikeSystem.h"
 #include "IceRingSystem.h"
 #include "ExplosionSystem.h"
+#include "DefenseObjectSystem.h"
 #include <array>
 using namespace mapChipDesc;
 
@@ -84,30 +85,6 @@ void GameScene::Initialize() {
 	//プレイヤーのゲームオブジェクトを生成
 	playerObject_ = CreateGameObject();
 
-	//矢の管理すステムの生成
-	GameObject* arrowSystemObject = CreateGameObject();
-	ArrowSystem* arrowSystem = arrowSystemObject->AddComponent<ArrowSystem>();
-	//矢の攻撃力を設定
-	arrowSystem->SetAttackPower(20.0f);
-
-	//落雷のシステムを生成
-	GameObject* lightningStrikeSystemObject = CreateGameObject();
-	LightningStrikeSystem* lightningStrikeSystem = lightningStrikeSystemObject->AddComponent<LightningStrikeSystem>();
-	ShockParameter shockParameter = {2.0f,5.0f};
-	lightningStrikeSystem->SetShockParameter(shockParameter);
-
-	//氷のリングのシステムを生成
-	GameObject* iceRingSystemObject = CreateGameObject();
-	IceRingSystem* iceRingSystem = iceRingSystemObject->AddComponent<IceRingSystem>();
-	ChillParameter chillParameter = {1.2f,0.3f};
-	iceRingSystem->SetChillParameter(chillParameter);
-
-	//爆発のシステムを姿勢
-	GameObject* explosionSystemObject = CreateGameObject();
-	ExplosionSystem* explosionSystem = explosionSystemObject->AddComponent<ExplosionSystem>();
-	GameMineParameter gameMineParameter_ = {3.0f,50.0f};
-	explosionSystem->SetGameMineParameter(gameMineParameter_);
-
 	//敵のHPバーのマテリアルを作成
 	MaterialTexturePaths enemyHpBarMatTexPaths = {
 		.textureFilePath = "textures/white1x1.png",
@@ -129,10 +106,15 @@ void GameScene::Initialize() {
 	enemyObjects_.push_back(CreateEnemy({1.0f,2.0f,0.0f}));
 	enemyObjects_.push_back(CreateEnemy({2.0f,2.0f,0.0f}));
 
+	//防衛オブジェクトの管理システムの生成
+	GameObject* defenseObjectSystemObject = CreateGameObject();
+	DefenseObjectSystem* defenseObjectSysmte = defenseObjectSystemObject->AddComponent<DefenseObjectSystem>();
+	defenseObjectSysmte->SetTargets(enemyObjects_);
+
 	//防衛オブジェクトの設置システムの生成
 	GameObject* defensePlacementSystemObject = CreateGameObject();
 	defensePlacementSystem_ = defensePlacementSystemObject->AddComponent<DefensePlacementSystem>();
-	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,arrowSystem,lightningStrikeSystem,iceRingSystem,explosionSystem);
+	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,defenseObjectSysmte);
 	//敵の設定
 	defensePlacementSystem_->SetEnemies(enemyObjects_);
 

@@ -37,6 +37,14 @@ void Health::Heal(float heal) {
 	targetHp_ = std::min(targetHp_,maxHp_);
 }
 
+//HPをリセット
+void Health::Reset() {
+	//現在のHPを満タンにする
+	currentHp_ = maxHp_;
+	//最終的はHPも満タンにする
+	targetHp_ = maxHp_;
+}
+
 //プロパティ一覧を登録
 void Health::RegisterProperties(PropertyRegistry* registry) {
 	Component::RegisterProperties(registry);

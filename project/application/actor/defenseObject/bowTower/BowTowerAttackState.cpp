@@ -43,6 +43,8 @@ std::unique_ptr<IState> BowTowerAttackState::Clone() {
 
 //攻撃するときのアニメーションの初期化
 void BowTowerAttackState::InitializeAttackAnimation() {
+	//攻撃のインターバルを設定
+	attackInterval_ = bowTower_->GetAttackInterval();
 	//タイマーをリセット
 	attackTimer_ = attackInterval_;
 	recoilTimer_ = kRecoilMaxSecond;

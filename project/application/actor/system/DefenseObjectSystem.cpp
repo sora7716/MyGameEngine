@@ -30,6 +30,13 @@ DefenseObjectSystem::~DefenseObjectSystem() {
 void DefenseObjectSystem::Initialize() {
 	//シーンを取得
 	scene_ = GetOwner()->GetCurrentScene();
+
+	//防衛オブジェクトのHPのマテリアル
+	scene_->AddMaterialInstance("defenseHPBarMat");
+	MaterialInstance* defenseHPBarMat = scene_->FindMaterialInstance("defenseHPBarMat");
+	defenseHPBarMat->SetParameter("color",Color::ColorCodeTransform("#0D7A1AFF"));
+	defenseHPBarMat->SetParameter("enabledLighting",uint32_t{0});
+
 	//矢のシステムの生成
 	GameObject* arrowSystemObject = scene_->CreateGameObject();
 	arrowSystem_ = arrowSystemObject->AddComponent<ArrowSystem>();
@@ -49,6 +56,14 @@ void DefenseObjectSystem::Initialize() {
 
 	//防衛オブジェクトを生成
 	CrateDefenseObjects();
+
+	//まとめる
+	GetOwner()->SetName("防衛オブジェクトの塊");
+	for(std::vector<GameObject*>& defenseObjects : defenseObjectsByType_) {
+		for(GameObject* defenseObject : defenseObjects) {
+			defenseObject->AttachTo(GetOwner());
+		}
+	}
 }
 
 //更新
@@ -445,6 +460,7 @@ void DefenseObjectSystem::CreateHealthBar(Health* health,const std::shared_ptr<M
 	//HPバーの子オブジェクトを作成
 	GameObject* healthObject = scene_->CreateGameObject();
 	healthObject->SetName("HPバー");
+	healthObject->GetTransform().translate.y = 2.0f;
 	//親子付け
 	healthObject->AttachTo(gameObject,false);
 

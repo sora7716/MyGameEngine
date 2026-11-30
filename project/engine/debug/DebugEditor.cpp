@@ -354,74 +354,13 @@ void DebugEditor::DrawHierarchy() {
 
 			//ノードを作成
 			if(isOpen) {
-				//表示するゲームオブジェクトを探す
-				for(const std::unique_ptr<GameObject>& candidate : *gameObjects_) {
-					//表示する候補がNullだった場合
-					if(!candidate) {
-						continue;
-					}
+				//元の子を描く
+				DrawGameObjectChildren(currentGameObjectPtr);
 
-					//今の候補の親オブジェクトを取得
-					const GameObject* candidateParent = candidate->GetParentObject();
-
-					//今のオブジェクトと候補の親オブジェクトが一致したら
-					if(currentGameObjectPtr == candidateParent) {
-						//矢印で開く(選択ハイライトの幅を行の右端まで伸ばす)
-						ImGuiTreeNodeFlags nodeFlags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
-
-						//Object3dを持っている場合
-						Object3d* candidateObject3d = candidate->GetComponent<Object3d>();
-						//ノード
-						Node candidateNode = {};
-						if(candidateObject3d) {
-							//接続するパスが空じゃないか
-							if(!candidateObject3d->GetAttachedNodePath().empty()) {
-								continue;
-							}
-							//ノードの取得
-							candidateNode = candidateObject3d->GetNode();
-						}
-
-						//今描画しているGameObjetの子オブジェクト
-						bool isChildOpen = ImGui::TreeNodeEx(candidate->GetName().c_str(),nodeFlags);
-
-						//インスペクターに表示
-						SelectGameObjectOperation(candidate.get());
-
-						//接続や順番入れ替え
-						if(ImGui::BeginDragDropTarget()) {
-							//順番変更の操作
-							bool isReorder = IsReorderObjectOperation(i,{rowMin.x,rowMin.y},{rowMax.x,rowMax.y},{mousePos.x,mousePos.y});
-
-							//接続の操作
-							AttachToOperation(candidate.get(),isReorder);
-
-							ImGui::EndDragDropTarget();
-						}
-
-						//親子付け解除用のドラッグ元
-						if(ImGui::BeginDragDropSource()) {
-							DetachToOperation(candidate.get());
-							ImGui::EndDragDropSource();
-						}
-
-						//子オブジェクトのツリーが開いたら
-						if(isChildOpen) {
-							//Object3dがあった場合
-							if(candidateObject3d) {
-								//ノードの描画
-								DrawNodeTree(candidateNode,candidateObject3d->GetNode().name,candidate.get());
-							}
-							ImGui::TreePop();
-						}
-
-					}
-				}
-
-				//ノードの描画
 				Object3d* object3d = currentGameObjectPtr->GetComponent<Object3d>();
 				if(object3d) {
-					DrawNodeTree(object3d->GetNode(),object3d->GetNode().name,currentGameObjectPtr);
+					const Node& node = object3d->GetNode();
+					DrawNodeTree(node,node.name,currentGameObjectPtr);
 				}
 				ImGui::TreePop();
 			}
@@ -1235,13 +1174,17 @@ bool DebugEditor::SelectGameObjectOperation([[maybe_unused]] GameObject* selectG
 #ifdef USE_IMGUI
 	if(ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen()) {
 		SelectGameObject(selectGameObject);
-		//表示した子オブジェクトの行のクリックを確認
-			//Gizmoシステムにゲームオブジェクトを設定
+
+		// ギズモの操作対象を、クリックしたGameObjectに切り替える
 		gizmoSystem_->SetSelectedGameObject(selectGameObject);
+
+		// 前に選んだモデルノードのパスを解除する
+		gizmoSystem_->SetSelectedNodePath("");
+
 		return true;
 	}
+#endif
 	return false;
-#endif // USE_IMGUI
 }
 
 //パフォーマンスの描画
@@ -1251,4 +1194,65 @@ void DebugEditor::DrawPerformance() {
 	ImGui::Text("FPS:%.3f",FixFPS::GetInstance()->GetFPS());
 	ImGui::End();
 #endif // USE_IMGUI
+}
+
+//子オブジェクトを表示
+void DebugEditor::DrawGameObjectChildren([[maybe_unused]] GameObject* parent) {
+#ifdef USE_IMGUI
+	for(uint32_t i = 0; i < gameObjects_->size(); i++) {
+		GameObject* child = (*gameObjects_)[i].get();
+		//子オブジェクトがない場合
+		if(!child) {
+			continue;
+		}
+
+		//親が一致しない場合
+		if(child->GetParentObject() != parent) {
+			continue;
+		}
+
+		Object3d* childObject3d = child->GetComponent<Object3d>();
+		//Object3dが存在した場合
+		if(childObject3d) {
+			//ノードがあった場合
+			if(!childObject3d->GetAttachedNodePath().empty()) {
+				continue;
+			}
+		}
+
+		const ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
+		const bool isOpen = ImGui::TreeNodeEx(static_cast<const void*>(child),flags,"%s",child->GetName().c_str());
+		const ImVec2 rowMin = ImGui::GetItemRectMin();
+		const ImVec2 rowMax = ImGui::GetItemRectMax();
+
+		SelectGameObjectOperation(child);
+
+		if(ImGui::BeginDragDropTarget()) {
+			const ImVec2 mousePos = ImGui::GetMousePos();
+			const bool isReorder = IsReorderObjectOperation(
+				i,{rowMin.x,rowMin.y},{rowMax.x,rowMax.y},
+				{mousePos.x,mousePos.y});
+
+			AttachToOperation(child,isReorder);
+			ImGui::EndDragDropTarget();
+		}
+
+		if(ImGui::BeginDragDropSource()) {
+			DetachToOperation(child);
+			ImGui::EndDragDropSource();
+		}
+
+		if(isOpen) {
+			DrawGameObjectChildren(child);
+
+			if(childObject3d) {
+				const Node& node = childObject3d->GetNode();
+				DrawNodeTree(node,node.name,child);
+			}
+
+			ImGui::TreePop();
+		}
+	}
+#endif // USE_IMGUI
+
 }

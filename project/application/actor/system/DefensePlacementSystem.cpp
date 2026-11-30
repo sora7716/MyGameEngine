@@ -82,12 +82,6 @@ void DefensePlacementSystem::Initialize() {
 	MaterialInstance* explosionIndicatorMat = scene_->FindMaterialInstance("explosionIndicatorMat");
 	explosionIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#D8231159"));
 	explosionIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
-
-	//防衛オブジェクトのHPのマテリアル
-	scene_->AddMaterialInstance("defenseHPBarMat");
-	MaterialInstance* defenseHPBarMat = scene_->FindMaterialInstance("defenseHPBarMat");
-	defenseHPBarMat->SetParameter("color",Color::ColorCodeTransform("#0D7A1AFF"));
-	defenseHPBarMat->SetParameter("enabledLighting",uint32_t{0});
 }
 
 //更新

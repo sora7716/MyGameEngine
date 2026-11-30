@@ -207,6 +207,14 @@ void BaseScene::ReplaceGameObjectTag(const std::string& oldTag,const std::string
 	}
 }
 
+//実際に使う名前に変換
+std::string BaseScene::ResolveGameObjectName(const std::string& name) const {
+	if(ContainsGameObjectName(gameObjects_,name) || ContainsGameObjectName(pendingGameObjects_,name)) {
+		return CreateUniqueGameObjectName(name,"_");
+	}
+	return name;
+}
+
 //空のゲームオブジェクトを生成
 GameObject* BaseScene::CreateGameObject() {
 	//重複してない名前を生成

@@ -105,20 +105,23 @@ void Explosion::Update() {
 
 	//色のブレンド
 	ColorBlend(peakColor_,fadeColor_,blend);
+
+	//ダメージを与える
+	ApplyDamage();
 }
 
 //接触した瞬間
 void Explosion::OnTriggerEnter(BaseCollider* other) {
 	GameObject* otherObject = other->GetOwner();
 	if(otherObject->GetTag() == "Enemy") {
-		Health* health = otherObject->GetComponent<Health>();
-		if(!health) {
-			Logger::OutputLog("Healthが取得できませんでした");
-			assert(false);
-			return;
+		//攻撃対象と名前が一致しているか確認
+		for(GameObject* attackTarget : attackTargets_) {
+			if(attackTarget->GetName() == otherObject->GetName()) {
+				return;
+			}
 		}
-		//ダメージを受ける
-		health->ApplyDamage(parameter_.explosionPower_);
+		//攻撃対象に追加
+		attackTargets_.push_back(otherObject);
 	}
 }
 
@@ -160,4 +163,27 @@ void Explosion::ColorBlend(Color& beginColor,Color& targetColor,float t) {
 		object3d_->SetMaterialParameter(i,"color",currentColor);
 		object3d_->SetMaterialParameter(i,"enabledLighting",uint32_t{0});
 	}
+}
+
+//ダメージを与える
+void Explosion::ApplyDamage() {
+	//攻撃対象画からなら
+	if(attackTargets_.empty()) {
+		return;
+	}
+
+	//核攻撃対象にアクセス
+	for(GameObject* attackTarget : attackTargets_) {
+		Health* health = attackTarget->GetComponent<Health>();
+		if(!health) {
+			Logger::OutputLog("Healthが取得できませんでした");
+			assert(false);
+			return;
+		}
+		//ダメージを受ける
+		health->ApplyDamage(parameter_.explosionPower_);
+	}
+
+	//攻撃対象をクリア
+	attackTargets_.clear();
 }

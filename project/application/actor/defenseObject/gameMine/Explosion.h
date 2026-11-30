@@ -77,6 +77,11 @@ private://メンバ関数
 	/// <param name="targetColor">終了の色</param>
 	/// <param name="t">係数</param>
 	void ColorBlend(Color& beginColor,Color& targetColor,float t);
+
+	/// <summary>
+	/// ダメージを与える
+	/// </summary>
+	void ApplyDamage();
 private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
@@ -84,6 +89,8 @@ private://メンバ変数
 	Object3d* object3d_ = nullptr;
 	//デフォルトマテリアル
 	std::shared_ptr<MaterialInstance>defaultMat_ = nullptr;
+	//攻撃対象を保持
+	std::vector<GameObject*>attackTargets_;
 	//爆発のパラメータ
 	ExplosionParameter parameter_ = {};
 	//攻撃のタイマー

@@ -63,6 +63,7 @@ std::unique_ptr<Component> Health::Clone(GameObject* gameObject) const {
 	cloneInstance->SetEnabled(this->IsEnabled());
 	cloneInstance->maxHp_ = this->maxHp_;
 	cloneInstance->currentHp_ = this->currentHp_;
+	cloneInstance->targetHp_ = this->targetHp_;
 
 	return cloneInstance;
 }

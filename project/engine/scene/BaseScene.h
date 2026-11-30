@@ -90,6 +90,13 @@ public://メンバ関数
 	void ReplaceGameObjectTag(const std::string& oldTag,const std::string& newTag);
 
 	/// <summary>
+	/// 実際に使う名前に変換
+	/// </summary>
+	/// <param name="name">使用したい名前の候補</param>
+	/// <returns>実際に使用する名前</returns>
+	std::string ResolveGameObjectName(const std::string& name)const;
+
+	/// <summary>
 	/// 空のゲームオブジェクトを生成
 	/// </summary>
 	/// <returns>空のゲームオブジェクト</returns>

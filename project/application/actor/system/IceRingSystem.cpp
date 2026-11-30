@@ -85,6 +85,8 @@ GameObject* IceRingSystem::CreateIceRing() {
 	gameObject->SetIsActive(false);
 	//ゼロでスケールを初期化
 	gameObject->GetTransform().scale = Vector3::GetZero();
+	//名前を設定
+	gameObject->SetName("氷のリング");
 	//タグを設定
 	gameObject->SetTag("IceRing");
 

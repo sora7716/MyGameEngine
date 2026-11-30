@@ -1,4 +1,5 @@
 #pragma once
+#include "Component.h"
 #include "Matrix4x4.h"
 #include "Vector3.h"
 #include <vector>
@@ -11,30 +12,36 @@ class GameObject;
 /// <summary>
 /// 矢の管理システム
 /// </summary>
-class ArrowSystem {
-public://静的メンバ関数
-	/// <summary>
-	/// 生成
-	/// </summary>
-	/// <param name="scene">シーン</param>
-	/// <returns>インスタンス</returns>
-	static std::unique_ptr<ArrowSystem>Create(BaseScene* scene);
+class ArrowSystem :public Component {
 public://メンバ関数
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
-	ArrowSystem();
+	/// <param name="gameObject">ゲームオブジェクト</param>
+	explicit ArrowSystem(GameObject* gameObject);
 
 	/// <summary>
 	/// デストラクタ
 	/// </summary>
-	~ArrowSystem();
+	~ArrowSystem()override;
 
 	/// <summary>
 	/// 初期化
 	/// </summary>
-	/// <param name="scene">シーン</param>
-	void Initialize(BaseScene* scene);
+	void Initialize()override;
+
+	/// <summary>
+	/// 複製
+	/// </summary>
+	/// <param name="gameObject">ゲームオブジェクト</param>
+	/// <returns>コピーしたインスタンス</returns>
+	std::unique_ptr<Component> Clone(GameObject* gameObject)const;
+
+	/// <summary>
+	/// コンポーネントのタイプ名を返す
+	/// </summary>
+	/// <returns>コンポーネントのタイプ名</returns>
+	std::string GetTypeName()const;
 
 	/// <summary>
 	/// 撃つ
@@ -56,7 +63,7 @@ private://メンバ関数
 	GameObject* CreateArrow();
 private://定数
 	//矢の最大数
-	static inline const uint32_t kArrowMaxCount = 1024;
+	static inline const uint32_t kArrowMaxCount = 32;
 private://メンバ変数
 	//シーン
 	BaseScene* scene_ = nullptr;

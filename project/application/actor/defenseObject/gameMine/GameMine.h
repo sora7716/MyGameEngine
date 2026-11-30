@@ -1,6 +1,9 @@
 #pragma once
 #include "BaseDefenseObject.h"
 
+//前方宣言
+class ExplosionSystem;
+
 /// <summary>
 /// 地雷
 /// </summary>
@@ -18,6 +21,12 @@ public://メンバ関数
 	~GameMine()override;
 
 	/// <summary>
+	/// セットアップ
+	/// </summary>
+	/// <param name="explosionSystem">爆発の管理システム</param>
+	void Setup(ExplosionSystem* explosionSystem);
+
+	/// <summary>
 	/// 初期化
 	/// </summary>
 	void Initialize()override;
@@ -26,6 +35,11 @@ public://メンバ関数
 	/// 更新
 	/// </summary>
 	void Update()override;
+
+	/// <summary>
+	/// デバッグでImGuiを使えるようにする
+	/// </summary>
+	void DebugImGui()override;
 
 	/// <summary>
 	/// 接触した瞬間
@@ -45,20 +59,9 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>コンポーネントのタイプ名</returns>
 	std::string GetTypeName()const;
-
-	/// <summary>
-	/// パラメータの設定
-	/// </summary>
-	/// <param name="parameter">パラメータの設定</param>
-	void SetParameter(const GameMineParameter& parameter);
-private://メンバ関数
-	/// <summary>
-	/// 爆発の生成
-	/// </summary>
-	void CrateExplosion();
 private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
-	//地雷のパラメータ
-	GameMineParameter parameter_ = {};
+	//爆発の管理システム
+	ExplosionSystem* explosionSystem_ = nullptr;
 };

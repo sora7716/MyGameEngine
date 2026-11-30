@@ -31,6 +31,7 @@
 #include "ArrowSystem.h"
 #include "LightningStrikeSystem.h"
 #include "IceRingSystem.h"
+#include "ExplosionSystem.h"
 #include <array>
 using namespace mapChipDesc;
 
@@ -76,33 +77,36 @@ void GameScene::Initialize() {
 	CreateSkyBox();
 
 	//フィールド生成システムの生成
-	createFieldSystem_ = CreateFieldSystem::Create(this,"map_04.csv");
+	GameObject* createFieldSystemObject = CreateGameObject();
+	createFieldSystem_ = createFieldSystemObject->AddComponent<CreateFieldSystem>();
+	createFieldSystem_->Setup("map_04.csv");
 
 	//プレイヤーのゲームオブジェクトを生成
 	playerObject_ = CreateGameObject();
 
 	//矢の管理すステムの生成
-	arrowSystem_ = ArrowSystem::Create(this);
+	GameObject* arrowSystemObject = CreateGameObject();
+	ArrowSystem* arrowSystem = arrowSystemObject->AddComponent<ArrowSystem>();
 	//矢の攻撃力を設定
-	arrowSystem_->SetAttackPower(20.0f);
+	arrowSystem->SetAttackPower(20.0f);
 
 	//落雷のシステムを生成
-	lightningStrikeSystem_ = LightningStrikeSystem::Create(this);
+	GameObject* lightningStrikeSystemObject = CreateGameObject();
+	LightningStrikeSystem* lightningStrikeSystem = lightningStrikeSystemObject->AddComponent<LightningStrikeSystem>();
 	ShockParameter shockParameter = {2.0f,5.0f};
-	lightningStrikeSystem_->SetShockParameter(shockParameter);
+	lightningStrikeSystem->SetShockParameter(shockParameter);
 
 	//氷のリングのシステムを生成
-	iceRingSystem_ = IceRingSystem::Create(this);
+	GameObject* iceRingSystemObject = CreateGameObject();
+	IceRingSystem* iceRingSystem = iceRingSystemObject->AddComponent<IceRingSystem>();
 	ChillParameter chillParameter = {1.2f,0.3f};
-	iceRingSystem_->SetChillParameter(chillParameter);
+	iceRingSystem->SetChillParameter(chillParameter);
 
-	//防衛オブジェクトの設置システムの生成
-	defensePlacementSystem_ = DefensePlacementSystem::Create(this,createFieldSystem_->GetMapChipField(),playerObject_,arrowSystem_.get(),lightningStrikeSystem_.get(),iceRingSystem_.get());
-
-	//プレイヤーの作成
-	CreatePlayer();
-	//カメラのターゲットを追加
-	followCamera_->SetTarget(playerObject_);
+	//爆発のシステムを姿勢
+	GameObject* explosionSystemObject = CreateGameObject();
+	ExplosionSystem* explosionSystem = explosionSystemObject->AddComponent<ExplosionSystem>();
+	GameMineParameter gameMineParameter_ = {3.0f,50.0f};
+	explosionSystem->SetGameMineParameter(gameMineParameter_);
 
 	//敵のHPバーのマテリアルを作成
 	MaterialTexturePaths enemyHpBarMatTexPaths = {
@@ -124,14 +128,22 @@ void GameScene::Initialize() {
 	enemyObjects_.push_back(CreateEnemy({0.0f,2.0f,0.0f}));
 	enemyObjects_.push_back(CreateEnemy({1.0f,2.0f,0.0f}));
 	enemyObjects_.push_back(CreateEnemy({2.0f,2.0f,0.0f}));
+
+	//防衛オブジェクトの設置システムの生成
+	GameObject* defensePlacementSystemObject = CreateGameObject();
+	defensePlacementSystem_ = defensePlacementSystemObject->AddComponent<DefensePlacementSystem>();
+	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,arrowSystem,lightningStrikeSystem,iceRingSystem,explosionSystem);
+	//敵の設定
+	defensePlacementSystem_->SetEnemies(enemyObjects_);
+
+	//プレイヤーの作成
+	CreatePlayer();
+	//カメラのターゲットを追加
+	followCamera_->SetTarget(playerObject_);
 }
 
 //更新のステート
 void GameScene::UpdateState() {
-	//防衛オブジェクトの設置システムの更新
-	defensePlacementSystem_->Update();
-	//敵の設定
-	defensePlacementSystem_->SetEnemies(enemyObjects_);
 }
 
 //デバッグ

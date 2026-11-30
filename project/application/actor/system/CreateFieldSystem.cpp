@@ -6,33 +6,45 @@
 #include <cassert>
 using namespace mapChipDesc;
 
-//生成
-std::unique_ptr<CreateFieldSystem> CreateFieldSystem::Create(BaseScene* scene,const std::string& mapChipCsvName) {
-	std::unique_ptr<CreateFieldSystem>instance = std::make_unique<CreateFieldSystem>();
-	instance->Initialize(scene,mapChipCsvName);
-	return instance;
-}
-
 //コンストラクタ
-CreateFieldSystem::CreateFieldSystem() {
+CreateFieldSystem::CreateFieldSystem(GameObject* gameObject) :Component(gameObject) {
 }
 
 //デストラクタ
 CreateFieldSystem::~CreateFieldSystem() {
 }
 
-//初期化
-void CreateFieldSystem::Initialize(BaseScene* scene,const std::string& mapChipCsvName) {
-	//シーンの記録
-	assert(scene);
-	scene_ = scene;
+//セットアップ
+void CreateFieldSystem::Setup(const std::string& mapChipCsvName) {
 	//マップチップのCSVファイルの記録
 	mapChipCsvName_ = mapChipCsvName;
 	//マップチップフィールドの生成
 	mapChipField_ = MapChipField::Create(mapChipCsvName_);
 	//マップの生成
 	CreateField();
+}
 
+//初期化
+void CreateFieldSystem::Initialize() {
+	//シーンの取得
+	scene_ = GetOwner()->GetCurrentScene();
+}
+
+//複製
+std::unique_ptr<Component> CreateFieldSystem::Clone(GameObject* gameObject) const {
+	std::unique_ptr<CreateFieldSystem>cloneInstance = std::make_unique<CreateFieldSystem>(gameObject);
+
+	cloneInstance->SetEnabled(this->IsEnabled());
+
+	cloneInstance->mapChipCsvName_ = this->mapChipCsvName_;
+	cloneInstance->fieldBlockData_ = this->fieldBlockData_;
+
+	return cloneInstance;
+}
+
+//コンポーネントのタイプ名を返す
+std::string CreateFieldSystem::GetTypeName() const {
+	return "CreateFieldSystem";
 }
 
 //マップチップフィールドの取得
@@ -51,7 +63,7 @@ void CreateFieldSystem::CreateField() {
 	MapChipData mapChipData = mapChipField_->GetMapChipData();
 
 	//フィールド
-	GameObject* field = scene_->CreateGameObject();
+	GameObject* field = GetOwner();
 	field->SetName("フィールド");
 	//フィールドブロックの配列サイズを設定
 	fieldBlockData_.data.resize(mapChipData.data.size());

@@ -1,4 +1,5 @@
 #pragma once
+#include "Component.h"
 #include "Vector3.h"
 #include "DefenseObjectData.h"
 #include <string>
@@ -20,6 +21,7 @@ class DefensePlaceComponent;
 class ArrowSystem;
 class LightningStrikeSystem;
 class IceRingSystem;
+class ExplosionSystem;
 class Indicator;
 class MaterialInstance;
 class Health;
@@ -43,45 +45,52 @@ enum class DefenseModelType :uint32_t {
 /// <summary>
 /// 防衛オブジェクトの設置システム
 /// </summary>
-class DefensePlacementSystem {
-public://静的メンバ変数
-	/// <summary>
-	/// 生成
-	/// </summary>
-	/// <param name="scene">シーン</param>
-	/// <param name="mapChipField">マップチップフィールド</param>
-	/// <param name="playerObject">プレイヤーのゲームオブジェクト</param>
-	/// <param name="arrowSystem">矢の管理システム</param>
-	/// <param name="lightningStrikeSystem">落雷の管理システム</param>
-	/// <param name="iceRingSystem">氷のリングの管理システム</param>
-	/// <returns>インスタンス</returns>
-	static std::unique_ptr<DefensePlacementSystem>Create(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem,IceRingSystem* iceRingSystem);
-public:
+class DefensePlacementSystem :public Component {
+public://メンバ関数
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
-	DefensePlacementSystem();
+	/// <param name="gameObject">ゲームオブジェクト</param>
+	explicit DefensePlacementSystem(GameObject* gameObject);
 
 	/// <summary>
 	/// デストラクタ
 	/// </summary>
-	~DefensePlacementSystem();
+	~DefensePlacementSystem()override;
 
 	/// <summary>
-	/// 初期化
+	/// セットアップ
 	/// </summary>
-	/// <param name="scene">シーン</param>
 	/// <param name="mapChipField">マップチップフィールド</param>
 	/// <param name="playerObject">プレイヤーのゲームオブジェクト</param>
 	/// <param name="arrowSystem">矢の管理システム</param>
 	/// <param name="lightningStrikeSystem">落雷の管理システム</param>
 	/// <param name="iceRingSystem">氷のリングの管理システム</param>
-	void Initialize(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem,IceRingSystem* iceRingSystem);
+	/// <param name="explosionSystem">爆発の管理システム</param>
+	void Setup(MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem,IceRingSystem* iceRingSystem,ExplosionSystem* explosionSystem);
+
+	/// <summary>
+	/// 初期化
+	/// </summary>
+	void Initialize()override;
 
 	/// <summary>
 	/// 更新
 	/// </summary>
-	void Update();
+	void Update()override;
+
+	/// <summary>
+	/// 複製
+	/// </summary>
+	/// <param name="gameObject">ゲームオブジェクト</param>
+	/// <returns>コピーしたインスタンス</returns>
+	std::unique_ptr<Component> Clone(GameObject* gameObject)const;
+
+	/// <summary>
+	/// コンポーネントのタイプ名を返す
+	/// </summary>
+	/// <returns>コンポーネントのタイプ名</returns>
+	std::string GetTypeName()const;
 
 	/// <summary>
 	/// 敵の設定
@@ -203,6 +212,8 @@ private://メンバ変数
 	LightningStrikeSystem* lightningStrikeSystem_ = nullptr;
 	//氷のリングの管理システム
 	IceRingSystem* iceRingSystem_ = nullptr;
+	//爆発の管理システム
+	ExplosionSystem* explosionSystem_ = nullptr;
 
 	//守るオブジェクトのモデル名の一覧
 	std::vector<std::string>defenseObjectModelNameList_;
@@ -242,8 +253,5 @@ private://メンバ変数
 
 	//壁のパラメータ
 	WallParameter wallParameter_ = {200.0f,20.0f};
-
-	//地雷のパラメータ
-	GameMineParameter gameMineParameter_ = {3.0f,50.0f};
 };
 

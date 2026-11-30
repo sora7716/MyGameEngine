@@ -1,4 +1,5 @@
 #pragma once
+#include "Component.h"
 #include <string>
 #include <vector>
 #include <memory>
@@ -18,32 +19,42 @@ struct FieldBlockData {
 /// <summary>
 /// フィールド生成のシステム
 /// </summary>
-class CreateFieldSystem {
-public://静的メンバ関数
-	/// <summary>
-	/// 生成
-	/// </summary>
-	/// <param name="scene">シーン</param>
-	/// <param name="mapChipCsvName">マップチップのCSVファイル名</param>
-	/// <returns>インスタンス</returns>
-	static std::unique_ptr<CreateFieldSystem>Create(BaseScene* scene,const std::string& mapChipCsvName);
+class CreateFieldSystem :public Component{
 public://メンバ関数
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
-	CreateFieldSystem();
+	/// <param name="gameObject">ゲームオブジェクト</param>
+	explicit CreateFieldSystem(GameObject* gameObject);
 
 	/// <summary>
 	/// デストラクタ
 	/// </summary>
-	~CreateFieldSystem();
+	~CreateFieldSystem()override;
+
+	/// <summary>
+	/// セットアップ
+	/// </summary>
+	/// <param name="mapChipCsvName">マップチップのCSVファイル名</param>
+	void Setup(const std::string& mapChipCsvName);
 
 	/// <summary>
 	/// 初期化
 	/// </summary>
-	/// <param name="scene">シーン</param>
-	/// <param name="mapChipCsvName">マップチップのCSVファイル名</param>
-	void Initialize(BaseScene* scene,const std::string& mapChipCsvName);
+	void Initialize()override;
+
+	/// <summary>
+	/// 複製
+	/// </summary>
+	/// <param name="gameObject">ゲームオブジェクト</param>
+	/// <returns>コピーしたインスタンス</returns>
+	std::unique_ptr<Component> Clone(GameObject* gameObject)const;
+
+	/// <summary>
+	/// コンポーネントのタイプ名を返す
+	/// </summary>
+	/// <returns>コンポーネントのタイプ名</returns>
+	std::string GetTypeName()const;
 
 	/// <summary>
 	/// マップチップフィールドの取得

@@ -158,6 +158,14 @@ public://メンバ関数
 	Camera* GetDebugCamera()const;
 private://メンバ関数
 	/// <summary>
+	/// 指定したリストに同じ名前のゲームオブジェクトが存在するか
+	/// </summary>
+	/// <param name="gameObjects">調べるリスト</param>
+	/// <param name="name">名前</param>
+	/// <returns>存在するか</returns>
+	bool ContainsGameObjectName(const std::vector<std::unique_ptr<GameObject>>& gameObjects,const std::string& name)const;
+
+	/// <summary>
 	/// 名前を重複しないようにする
 	/// </summary>
 	/// <param name="baseName">元の名前</param>
@@ -174,6 +182,8 @@ private://メンバ変数
 	std::unique_ptr<AbstractSceneFactory> sceneFactory_ = nullptr;
 	//ゲームオブジェクトの一覧
 	std::vector<std::unique_ptr<GameObject>> gameObjects_;
+	//ゲームオブジェクトの待ちリスト
+	std::vector<std::unique_ptr<GameObject>> pendingGameObjects_;
 	//マテリアルインスタンスの一覧
 	std::unordered_map<std::string,std::shared_ptr<MaterialInstance>>materialInstances_;
 	//シーンで必要なもの

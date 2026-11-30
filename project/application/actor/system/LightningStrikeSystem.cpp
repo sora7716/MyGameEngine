@@ -5,16 +5,8 @@
 #include "LightningStrike.h"
 #include "BoxCollider.h"
 #include <cassert>
-
-//生成
-std::unique_ptr<LightningStrikeSystem> LightningStrikeSystem::Create(BaseScene* scene) {
-	std::unique_ptr<LightningStrikeSystem>instance = std::make_unique<LightningStrikeSystem>();
-	instance->Initialize(scene);
-	return instance;
-}
-
 //コンストラクタ
-LightningStrikeSystem::LightningStrikeSystem() {
+LightningStrikeSystem::LightningStrikeSystem(GameObject* gameObject) :Component(gameObject) {
 }
 
 //デストラクタ
@@ -22,13 +14,11 @@ LightningStrikeSystem::~LightningStrikeSystem() {
 }
 
 //初期化
-void LightningStrikeSystem::Initialize(BaseScene* scene) {
-	//シーンを記録
-	assert(scene);
-	scene_ = scene;
+void LightningStrikeSystem::Initialize() {
+	scene_ = GetOwner()->GetCurrentScene();
 
 	//落雷をまとめる
-	GameObject* lightningStrikes = scene_->CreateGameObject();
+	GameObject* lightningStrikes = GetOwner();
 	lightningStrikes->SetName("落雷の塊");
 	//落雷を生成
 	lightningStrikeObjects_.reserve(kLightningStrikeMaxCount);
@@ -36,6 +26,23 @@ void LightningStrikeSystem::Initialize(BaseScene* scene) {
 		lightningStrikeObjects_.push_back(CreateLightningStrike());
 		lightningStrikeObjects_[i]->AttachTo(lightningStrikes);
 	}
+}
+
+//複製
+std::unique_ptr<Component> LightningStrikeSystem::Clone(GameObject* gameObject) const {
+	std::unique_ptr<LightningStrikeSystem>cloneInstance = std::make_unique<LightningStrikeSystem>(gameObject);
+
+	cloneInstance->SetEnabled(this->IsEnabled());
+
+	cloneInstance->lightningStrikeObjects_ = this->lightningStrikeObjects_;
+	cloneInstance->parameter_ = this->parameter_;
+
+	return cloneInstance;
+}
+
+//コンポーネントのタイプ名を返す
+std::string LightningStrikeSystem::GetTypeName() const {
+	return "LightningStrikeSystem";
 }
 
 //落雷する

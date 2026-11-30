@@ -646,7 +646,10 @@
       <Filter>application\actor\system</Filter>
     </ClCompile>
     <ClCompile Include="application\actor\defenseObject\gameMine\Explosion.cpp">
-      <Filter>ソース ファイル</Filter>
+      <Filter>application\actor\defenseObject\gameMine</Filter>
+    </ClCompile>
+    <ClCompile Include="application\actor\system\ExplosionSystem.cpp">
+      <Filter>application\actor\system</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1143,10 +1146,13 @@
       <Filter>application\actor\system</Filter>
     </ClInclude>
     <ClInclude Include="application\actor\defenseObject\gameMine\Explosion.h">
-      <Filter>ヘッダー ファイル</Filter>
+      <Filter>application\actor\defenseObject\gameMine</Filter>
     </ClInclude>
     <ClInclude Include="application\actor\defenseObject\DefenseObjectData.h">
-      <Filter>ヘッダー ファイル</Filter>
+      <Filter>application\actor\defenseObject</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\system\ExplosionSystem.h">
+      <Filter>application\actor\system</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

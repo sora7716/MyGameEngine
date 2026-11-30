@@ -20,29 +20,20 @@
 #include "Health.h"
 #include "HealthBar.h"
 #include "Logger.h"
+#include "ExplosionSystem.h"
 #include <cassert>
 using namespace mapChipDesc;
 
-//生成
-std::unique_ptr<DefensePlacementSystem> DefensePlacementSystem::Create(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem,IceRingSystem* iceRingSystem) {
-	std::unique_ptr<DefensePlacementSystem>instance = std::make_unique<DefensePlacementSystem>();
-	instance->Initialize(scene,mapChipField,playerObject,arrowSystem,lightningStrikeSystem,iceRingSystem);
-	return instance;
-}
-
 //コンストラクタ
-DefensePlacementSystem::DefensePlacementSystem() {
+DefensePlacementSystem::DefensePlacementSystem(GameObject* gameObject) :Component(gameObject) {
 }
 
 //デストラクタ
 DefensePlacementSystem::~DefensePlacementSystem() {
 }
 
-//初期化
-void DefensePlacementSystem::Initialize(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem,IceRingSystem* iceRingSystem) {
-	//シーンの記録
-	assert(scene);
-	scene_ = scene;
+//セットアップ
+void DefensePlacementSystem::Setup(MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem,LightningStrikeSystem* lightningStrikeSystem,IceRingSystem* iceRingSystem,ExplosionSystem* explosionSystem) {
 	//マップチップフィールドの記録
 	assert(mapChipField);
 	mapChipField_ = mapChipField;
@@ -58,6 +49,14 @@ void DefensePlacementSystem::Initialize(BaseScene* scene,MapChipField* mapChipFi
 	//氷のリングの管理システムを記録
 	assert(iceRingSystem);
 	iceRingSystem_ = iceRingSystem;
+	//爆発の管理システムを記録
+	assert(explosionSystem);
+	explosionSystem_ = explosionSystem;
+}
+
+//初期化
+void DefensePlacementSystem::Initialize() {
+	scene_ = GetOwner()->GetCurrentScene();
 
 	//モデル一覧を登録
 	defenseObjectModelNameList_.push_back("wall");
@@ -120,6 +119,33 @@ void DefensePlacementSystem::Update() {
 
 	//オブジェクトの設置予定地の更新
 	UpdatePlacementPreviewObject();
+}
+
+//複製
+std::unique_ptr<Component> DefensePlacementSystem::Clone(GameObject* gameObject) const {
+	std::unique_ptr<DefensePlacementSystem>cloneInstance = std::make_unique<DefensePlacementSystem>(gameObject);
+
+	cloneInstance->SetEnabled(this->IsEnabled());
+
+	cloneInstance->mapChipField_ = this->mapChipField_;
+	cloneInstance->playerObject_ = this->playerObject_;
+	cloneInstance->enemyObjects_ = this->enemyObjects_;
+	cloneInstance->arrowSystem_ = this->arrowSystem_;
+	cloneInstance->lightningStrikeSystem_ = this->lightningStrikeSystem_;
+	cloneInstance->iceRingSystem_ = this->iceRingSystem_;
+	cloneInstance->defenseObjectModelNameList_ = this->defenseObjectModelNameList_;
+	cloneInstance->isPlacementEnabled_ = this->isPlacementEnabled_;
+	cloneInstance->bowScanRadius_ = this->bowScanRadius_;
+	cloneInstance->thunderAttackRadius_ = this->thunderAttackRadius_;
+	cloneInstance->freezeAttackRadius_ = this->freezeAttackRadius_;
+	cloneInstance->gameMineAttackRange_ = this->gameMineAttackRange_;
+	cloneInstance->wallParameter_ = this->wallParameter_;
+	return cloneInstance;
+}
+
+//コンポーネントのタイプ名を返す
+std::string DefensePlacementSystem::GetTypeName() const {
+	return "DefensePlacementSystem";
 }
 
 //敵の設定
@@ -304,14 +330,14 @@ void DefensePlacementSystem::CreateDefenseObject() {
 	//LODの設定
 	object3d->SetLODDistances({5.0f,8.0f,15.0f});
 
+	//モデルによってコンポーネントを変更する
+	AddComponentsByModelName(modelName,gameObject);
+
 	//HPの管理を追加
 	Health* health = gameObject->AddComponent<Health>();
 
 	//モデルごとにHPを設定
 	SetHPByModelName(modelName,health);
-
-	//モデルによってコンポーネントを変更する
-	AddComponentsByModelName(modelName,gameObject);
 
 	//モデルごとにインジケーターを生成する
 	CreateRangeIndicator(modelName,gameObject);
@@ -453,7 +479,7 @@ void DefensePlacementSystem::AddComponentsByModelName(const std::string& modelNa
 	//モデルが地雷なら
 	if(modelName == GetModelNameByModelType(DefenseModelType::kGameMine)) {
 		GameMine* gameMine = gameObject->AddComponent<GameMine>();
-		gameMine->SetParameter(gameMineParameter_);
+		gameMine->Setup(explosionSystem_);
 		//衝突判定の追加
 		SphereCollider* sphereCollider = gameObject->AddComponent<SphereCollider>();
 		sphereCollider->SetRadius(gameMineAttackRange_);
@@ -588,7 +614,7 @@ void DefensePlacementSystem::CreateRangeIndicator(const std::string& modelName,G
 		//見た目だけのオブジェクトを設定
 		explosionIndicator->SetVisualObject(explosionRangeObject);
 		//表示する半径を設定
-		explosionIndicator->SetShowTargetRadius(gameMineParameter_.explosionRange_);
+		explosionIndicator->SetShowTargetRadius(explosionSystem_->GetExplosionRange());
 	}
 }
 

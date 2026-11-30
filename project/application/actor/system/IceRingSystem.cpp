@@ -4,16 +4,8 @@
 #include "Object3d.h"
 #include "IceRing.h"
 #include <cassert>
-
-//生成
-std::unique_ptr<IceRingSystem> IceRingSystem::Create(BaseScene* scene) {
-	std::unique_ptr<IceRingSystem>instance = std::make_unique<IceRingSystem>();
-	instance->Initialize(scene);
-	return instance;
-}
-
 //コンストラクタ
-IceRingSystem::IceRingSystem() {
+IceRingSystem::IceRingSystem(GameObject* gameObject) :Component(gameObject) {
 }
 
 //デストラクタ
@@ -21,12 +13,10 @@ IceRingSystem::~IceRingSystem() {
 }
 
 //初期化
-void IceRingSystem::Initialize(BaseScene* scene) {
-	//シーンの記録
-	assert(scene);
-	scene_ = scene;
+void IceRingSystem::Initialize() {
+	scene_ = GetOwner()->GetCurrentScene();
 	//氷のリングをまとめる
-	GameObject* iceRings = scene_->CreateGameObject();
+	GameObject* iceRings = GetOwner();
 	iceRings->SetName("氷のリングの塊");
 	//氷のリングのサイズを確保
 	iceRingObjects_.reserve(kIceRingMaxCount);
@@ -36,8 +26,25 @@ void IceRingSystem::Initialize(BaseScene* scene) {
 	}
 }
 
+//複製
+std::unique_ptr<Component> IceRingSystem::Clone(GameObject* gameObject) const {
+	std::unique_ptr<IceRingSystem>cloneInstance = std::make_unique<IceRingSystem>(gameObject);
+
+	cloneInstance->SetEnabled(this->IsEnabled());
+
+	cloneInstance->iceRingObjects_ = this->iceRingObjects_;
+	cloneInstance->parameter_ = this->parameter_;
+
+	return cloneInstance;
+}
+
+//コンポーネントのタイプ名を返す
+std::string IceRingSystem::GetTypeName() const {
+	return "IceRingSystem";
+}
+
 //波紋を広げる
-void IceRingSystem::Pulse(const Vector3& targetPos,float attackRange,float cooldownDuration) {
+void IceRingSystem::Pulse(const Vector3& position,float attackRange,float cooldownDuration) {
 	//使用できるゲームオブジェクトのインデックスを設定
 	uint32_t iceRingIndex = 0;
 	for(uint32_t i = 0; i < iceRingObjects_.size(); i++) {
@@ -56,7 +63,7 @@ void IceRingSystem::Pulse(const Vector3& targetPos,float attackRange,float coold
 	GameObject* iceRingObject = iceRingObjects_[iceRingIndex];
 	iceRingObject->SetIsActive(true);
 	//位置を設定
-	iceRingObject->GetTransform().translate = {targetPos.x,0.0f,targetPos.z};
+	iceRingObject->GetTransform().translate = {position.x,0.0f,position.z};
 
 	//氷のリングを取得
 	IceRing* iceRing = iceRingObject->GetComponent<IceRing>();

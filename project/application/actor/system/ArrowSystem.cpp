@@ -4,17 +4,8 @@
 #include "Object3d.h"
 #include "Arrow.h"
 #include "BoxCollider.h"
-#include <cassert>
-
-//生成
-std::unique_ptr<ArrowSystem> ArrowSystem::Create(BaseScene* scene) {
-	std::unique_ptr<ArrowSystem>instance = std::make_unique<ArrowSystem>();
-	instance->Initialize(scene);
-	return instance;
-}
-
 //コンストラクタ
-ArrowSystem::ArrowSystem() {
+ArrowSystem::ArrowSystem(GameObject* gameObject) :Component(gameObject) {
 }
 
 //デストラクタ
@@ -22,19 +13,32 @@ ArrowSystem::~ArrowSystem() {
 }
 
 //初期化
-void ArrowSystem::Initialize(BaseScene* scene) {
-	//シーンを記録
-	assert(scene);
-	scene_ = scene;
-	//弓をまとめる
-	GameObject* arrows = scene_->CreateGameObject();
-	arrows->SetName("矢の塊");
+void ArrowSystem::Initialize() {
+	scene_ = GetOwner()->GetCurrentScene();
+	GetOwner()->SetName("矢の塊");
 	//弓を生成
 	arrowObjects_.reserve(kArrowMaxCount);
 	for(uint32_t i = 0; i < kArrowMaxCount; i++) {
 		arrowObjects_.push_back(CreateArrow());
-		arrowObjects_[i]->AttachTo(arrows);
+		arrowObjects_[i]->AttachTo(GetOwner());
 	}
+}
+
+//複製
+std::unique_ptr<Component> ArrowSystem::Clone(GameObject* gameObject) const {
+	std::unique_ptr<ArrowSystem>cloneInstance = std::make_unique<ArrowSystem>(gameObject);
+
+	cloneInstance->SetEnabled(this->IsEnabled());
+
+	cloneInstance->arrowObjects_ = this->arrowObjects_;
+	cloneInstance->attackPower_ = this->attackPower_;
+
+	return cloneInstance;
+}
+
+//コンポーネントのタイプ名を返す
+std::string ArrowSystem::GetTypeName() const {
+	return "ArrowSystem";
 }
 
 //撃つ

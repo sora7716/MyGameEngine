@@ -3,6 +3,7 @@
 
 //前方宣言
 class ExplosionSystem;
+class Indicator;
 
 /// <summary>
 /// 地雷
@@ -61,6 +62,12 @@ public://メンバ関数
 	std::string GetTypeName()const;
 
 	/// <summary>
+	/// 爆発範囲のインジケータを登録
+	/// </summary>
+	/// <param name="indicator">インジケータ</param>
+	void RegisterExplosionIndicator(Indicator* indicator);
+
+	/// <summary>
 	/// リセット
 	/// </summary>
 	void Reset()override;
@@ -69,6 +76,8 @@ private://メンバ変数
 	GameObject* gameObject_ = nullptr;
 	//爆発の管理システム
 	ExplosionSystem* explosionSystem_ = nullptr;
+	//爆発範囲のインジケータ
+	Indicator* explosionIndicator_ = nullptr;
 	//起爆したか
 	bool isDetonated_ = false;
 };

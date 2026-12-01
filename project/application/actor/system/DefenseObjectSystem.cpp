@@ -521,6 +521,15 @@ void DefenseObjectSystem::CreateRangeIndicator(const std::string& modelName,Game
 		explosionIndicator->SetVisualObject(explosionRangeObject);
 		//表示する半径を設定
 		explosionIndicator->SetShowTargetRadius(explosionSystem_->GetExplosionRange());
+
+		//BaseDefenseObjectの取得
+		GameMine* gameMine = defenseObject->GetComponent<GameMine>();
+		if(!gameMine) {
+			Logger::OutputLog("GameMineが取得できませんでした");
+			assert(false);
+			return;
+		}
+		gameMine->RegisterExplosionIndicator(explosionIndicator);
 	}
 }
 

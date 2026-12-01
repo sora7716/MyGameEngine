@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "BaseCollider.h"
 #include "ExplosionSystem.h"
+#include "Indicator.h"
 #include <cassert>
 
 //コンストラクタ
@@ -26,6 +27,7 @@ void GameMine::Initialize() {
 
 //更新
 void GameMine::Update() {
+	explosionIndicator_->SetShowTargetRadius(explosionSystem_->GetExplosionRange());
 }
 
 //デバッグでImGuiを使えるようにする
@@ -65,6 +67,11 @@ std::unique_ptr<Component> GameMine::Clone(GameObject* gameObject) const {
 //コンポーネントのタイプ名を返す
 std::string GameMine::GetTypeName() const {
 	return "GameMine";
+}
+
+//爆発範囲のインジケータを登録
+void GameMine::RegisterExplosionIndicator(Indicator* indicator) {
+	explosionIndicator_ = indicator;
 }
 
 //リセット

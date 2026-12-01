@@ -205,7 +205,7 @@ std::array<PatchSystem::PairRateAndObjectType,kDefenseObjectTypeCount> PatchSyst
 		//末尾
 		uint32_t end = start;
 
-		//次の場所が範囲内、かつ配置数が同じ間
+		//次の場所が範囲内、かつ配置数が同じ間 
 		while(end + 1 < kDefenseObjectTypeCount && rankings[end + 1].count == rankings[start].count) {
 			end = end + 1;
 		}

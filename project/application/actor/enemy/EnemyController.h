@@ -6,6 +6,7 @@
 class MovementCommand;
 class JumpCommand;
 class Enemy;
+class MapChipField;
 
 /// <summary>
 /// 敵の操作
@@ -30,6 +31,13 @@ public://メンバ関数
 	/// デストラクタ
 	/// </summary>
 	~EnemyController()override;
+
+	/// <summary>
+	/// セットアップ
+	/// </summary>
+	/// <param name="target">目標</param>
+	/// <param name="mapChipField">マップチップフィールド</param>
+	void Setup(GameObject* target,MapChipField* mapChipField);
 
 	/// <summary>
 	/// 初期化
@@ -59,12 +67,6 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>コンポーネントのタイプ名</returns>
 	std::string GetTypeName()const;
-
-	/// <summary>
-	/// 目標を設定
-	/// </summary>
-	/// <param name="target">目標</param>
-	void SetTarget(GameObject* target);
 private://メンバ関数
 	/// <summary>
 	/// 移動の初期化
@@ -90,5 +92,7 @@ private://メンバ変数
 	Behavior behavior_ = Behavior::kCount;
 	//目標
 	GameObject* target_ = nullptr;
+	//マップチップフィールド
+	MapChipField* mapChipField_ = nullptr;
 };
 

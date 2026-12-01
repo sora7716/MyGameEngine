@@ -43,6 +43,8 @@ void JumpComponent::Update() {
 
 	//ジャンプする初速を設定
 	rigidBody_->GetVelocity().y = jumpSpeed_;
+	//ジャンプに成功したらその場で要求を消す
+	jumpRequest_ = false;
 }
 
 //プロパティ一覧

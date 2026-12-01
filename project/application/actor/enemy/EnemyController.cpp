@@ -6,6 +6,8 @@
 #include "JumpComponent.h"
 #include "Logger.h"
 #include "Enemy.h"
+#include "MapChipField.h"
+#include "MathUtility.h"
 #include <cassert>
 
 //コンストラクタ
@@ -14,6 +16,16 @@ EnemyController::EnemyController(GameObject* gameObject) :Component(gameObject) 
 
 //デストラクタ
 EnemyController::~EnemyController() {
+}
+
+//セットアップ
+void EnemyController::Setup(GameObject* target,MapChipField* mapChipField) {
+	//目標を記録
+	assert(target);
+	target_ = target;
+	//マップチップフィールドを記録
+	assert(mapChipField);
+	mapChipField_ = mapChipField;
 }
 
 //初期化
@@ -113,11 +125,6 @@ std::string EnemyController::GetTypeName() const {
 	return "EnemyController";
 }
 
-//目標を設定
-void EnemyController::SetTarget(GameObject* target) {
-	target_ = target;
-}
-
 //移動の初期化
 void EnemyController::InitializeMove() {
 }
@@ -126,8 +133,56 @@ void EnemyController::InitializeMove() {
 void EnemyController::UpdateMove() {
 	//今のいる位置から目標の位置まで
 	Vector3 toTarget = target_->GetWorldPos() - gameObject_->GetWorldPos();
+	//Y軸方向は考えないので0にする
+	toTarget.y = 0.0f;
 	//進む方向
 	Vector3 moveDir = toTarget.Normalize();
 	//移動用に設定
 	movementCommand_->Setup(moveDir);
+
+	//移動先の位置を取得
+	constexpr float kJumpLookAheadDistance = 0.55f;
+	//ブロックの大きさの半分
+	constexpr float kHalfBlockSize = 0.5f;
+	//サイドの方向
+	Vector3 sideDir = {moveDir.z,0.0f,-moveDir.x};
+
+	//移動先のブロック
+	Vector3 newCenterPosition = gameObject_->GetWorldPos() + (moveDir * kJumpLookAheadDistance);
+	Vector3 newLeftPosition = newCenterPosition - sideDir * kHalfBlockSize;
+	Vector3 newRightPosition = newCenterPosition + sideDir * kHalfBlockSize;
+
+	//確認する用の位置をまとめる
+	std::vector<Vector3>checkPositions{
+		newCenterPosition,
+		newLeftPosition,
+		newRightPosition
+	};
+
+	//ブロックに飛び越えられそうなブロックがあるか
+	bool hasLowBlockAhead = false;
+
+	//各確認する位置にアクセス
+	for(const Vector3& position : checkPositions) {
+		//インデックスを求める
+		Vector3Int index = mapChipField_->GetMapChipIndexByPosition(position);
+
+		//目の前にあるブロックのステータスを見る
+		const mapChipDesc::MapChipStatus lowerBlockStatus = mapChipField_->GetMapChipStatusByIndex(index);
+		if(lowerBlockStatus.type != mapChipDesc::MapChipType::kBlank) {
+			hasLowBlockAhead = true;
+		}
+
+		//一つ上を見る
+		index.y++;
+		const mapChipDesc::MapChipStatus upperBlockStatus = mapChipField_->GetMapChipStatusByIndex(index);
+		if(upperBlockStatus.type != mapChipDesc::MapChipType::kBlank) {
+			return;
+		}
+	}
+	//飛び越えられそうなブロックがある場合
+	if(hasLowBlockAhead) {
+		jumpCommand_->Execute();
+	}
+
 }

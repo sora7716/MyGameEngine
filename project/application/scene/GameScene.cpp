@@ -369,7 +369,7 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 
 	//敵の操作を追加
 	EnemyController* controller = gameObject->AddComponent<EnemyController>();
-	controller->SetTarget(goolObject_);
+	controller->Setup(goolObject_,createFieldSystem_->GetMapChipField());
 
 	//マップチップのコライダーを追加
 	MapChipCollider* mapChipCollider = gameObject->AddComponent<MapChipCollider>();

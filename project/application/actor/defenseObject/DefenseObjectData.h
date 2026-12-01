@@ -74,4 +74,11 @@ const uint32_t kDefenseObjectTypeCount = static_cast<uint32_t>(DefenseObjectType
 //防衛オブジェクトのデータ
 struct DefenseObjectData {
 	std::array<std::vector<GameObject*>,kDefenseObjectTypeCount>data;
+
+	/// <summary>
+	/// データの取得
+	/// </summary>
+	/// <param name="type">防衛オブジェクトのタイプ</param>
+	/// <returns>タイプにあったデータを取得</returns>
+	const std::vector<GameObject*>& GetDataByType(DefenseObjectType type)const;
 };

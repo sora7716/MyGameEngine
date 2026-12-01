@@ -42,9 +42,9 @@ private://構造体・列挙型
 		float deBuffRate = 0.0f;
 	};
 
-	//抽選結果と防衛オブジェクトの種類をリンクさせる
-	struct LinkedRollResult {
-		PatchType patchType;
+	//確率とオブジェクトタイプのペア
+	struct PairRateAndObjectType {
+		BuffDeBuffRate rate;
 		DefenseObjectType defenseType;
 	};
 public://メンバ関数
@@ -136,39 +136,49 @@ private://メンバ関数
 	PatchType RollBuffDeBuffRate(BuffDeBuffRate rate)const;
 
 	/// <summary>
-	/// ランキングから抽選結果と防衛オブジェクトの種類をリンクづける
+	/// 確率と防衛オブジェクトをペアにする
 	/// </summary>
 	/// <param name="rankings">ランキング</param>
 	/// <returns>リンクづけた結果</returns>
-	std::array<LinkedRollResult,kDefenseObjectTypeCount> RollPatchResults(const std::array<DefenseObjectEntry,kDefenseObjectTypeCount>& rankings);
+	std::array<PairRateAndObjectType,kDefenseObjectTypeCount> MakePairRateAndObjectType(const std::array<DefenseObjectEntry,kDefenseObjectTypeCount>& rankings);
 
 	/// <summary>
-	/// パッチの抽選
+	/// 確率の平均を計算する
 	/// </summary>
-	/// <param name="rollPatchResults">抽選結果</param>
-	void ApplyPatch(const std::array<PatchSystem::LinkedRollResult,kDefenseObjectTypeCount>& rollPatchResults);
+	/// <param name="start">開始位置</param>
+	/// <param name="end">終了位置</param>
+	/// <returns>確率の平均</returns>
+	BuffDeBuffRate CalculateAverageRate(uint32_t start,uint32_t end)const;
 
 	/// <summary>
-	/// バフを行う
+	/// パッチを適用
+	/// </summary>
+	/// <param name="pairs">ペア</param>
+	void ApplyPatch(const std::array<PatchSystem::PairRateAndObjectType,kDefenseObjectTypeCount>& pairs);
+
+	/// <summary>
+	/// 値を増やす
 	/// </summary>
 	/// <param name="baseValue">現状の値</param>
 	/// <returns>結果</returns>
-	float ApplyBuff(float baseValue);
+	float IncreaseValue(float baseValue);
 
 	/// <summary>
-	/// デバフを行う
+	/// 値を減らす
 	/// </summary>
 	/// <param name="baseValue">現状の値</param>
 	/// <returns>結果</returns>
-	float ApplyDeBuff(float baseValue);
+	float DecreaseValue(float baseValue);
 
 	/// <summary>
-	/// バフまたはデバフを行う
+	/// パッチしたときの値を計算
 	/// </summary>
-	/// <param name="patchType">パッチするタイプ</param>
-	/// <param name="baseValue">現状の値</param>
-	/// <returns>結果</returns>
-	float ApplyBuffOrDeBuff(PatchType patchType,float baseValue);
+	/// <param name="rate">確率</param>
+	/// <param name="currentValue">現在の値</param>
+	/// <param name="beginValue">初期値</param>
+	/// <param name="isLowerBetter">減らすほうがバフなのか</param>
+	/// <returns>パッチしたときの値</returns>
+	float PatchValue(const BuffDeBuffRate& rate,float currentValue,float beginValue,bool isLowerBetter = false);
 private://メンバ変数
 	//防衛オブジェクトのシステムを取得
 	DefenseObjectSystem* defenseObjectSystem_ = nullptr;
@@ -178,17 +188,23 @@ private://メンバ変数
 	bool isPlacementPhaseEnd_ = false;
 	//防衛オブジェクトのカウンター
 	DefenseObjectCounter defenseObjectCounter_ = {};
+	//初期値
+	DefenseObjectParam beginParam_ = {};
 	//前の防衛オブジェクトパラメータ
-	DefenseObjectParam prevPram_ = {};
+	DefenseObjectParam prevParam_ = {};
 	//新しい防衛オブジェクトのパラメータ
-	DefenseObjectParam newPram_ = {};
+	DefenseObjectParam newParam_ = {};
 	//バフ率とナーフ率をランキングごとの対応表
 	std::array<BuffDeBuffRate,kDefenseObjectTypeCount>rankRateTable_ = {};
 	//ランダムユーティリティ
 	std::unique_ptr<RandomUtility>randomUtility_ = nullptr;
 
-	//確率の上がり幅(%)
-	float minChanceIncrease_ = 5.0f;
-	float maxChanceIncrease_ = 15.0f;
+	//1回の変化の幅(%)
+	float minChangeRate_ = 5.0f;
+	float maxChangeRate_ = 15.0f;
+
+	//下限と上限
+	float minChangeScale_ = 0.5f;
+	float maxChangeScale_ = 2.0f;
 };
 

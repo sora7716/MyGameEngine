@@ -52,6 +52,10 @@ std::string BaseDefenseObject::GetTypeName() const {
 	return "BaseDefenseObject";
 }
 
+//リセット
+void BaseDefenseObject::Reset() {
+}
+
 //設置物と重なっているを取得
 bool BaseDefenseObject::IsOverlappingDefense() const {
 	return overlapCount_ > 0;

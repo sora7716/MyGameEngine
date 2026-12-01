@@ -58,6 +58,14 @@ std::string Wall::GetTypeName() const {
 //パラメータの設定
 void Wall::SetParameter(const WallParam& parameter) {
 	parameter_ = parameter;
+	//HPの管理を取得
+	Health* health = gameObject_->GetComponent<Health>();
+	if(!health) {
+		Logger::OutputLog("Healthが取得できませんでした");
+		assert(false);
+		return;
+	}
+	health->SetMaxHp(parameter.hp);
 }
 
 //HPの取得

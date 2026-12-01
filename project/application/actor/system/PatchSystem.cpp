@@ -1,3 +1,4 @@
+#define NOMINMAX
 #include "PatchSystem.h"
 #include "RandomUtility.h"
 #include "DefenseObjectSystem.h"
@@ -21,6 +22,8 @@ void PatchSystem::Setup(DefenseObjectSystem* defenseObjectSystem) {
 	defenseObjectSystem_ = defenseObjectSystem;
 	//ランダムユーティリティの生成
 	randomUtility_ = RandomUtility::Create();
+	//初期のパラメータを取得
+	beginParam_ = defenseObjectSystem_->GetDefenseObjectParam();
 }
 
 //初期化
@@ -52,16 +55,16 @@ void PatchSystem::DebugImGui() {
 	ImGui::Text("弓のタワーの数:%d",defenseObjectCounter_.bow);
 	ImGui::Text("地雷の数:%d",defenseObjectCounter_.gameMine);
 	ImGui::Separator();
-	ImGui::Text("壁.hp:%.2f->%.2f",prevPram_.wall.hp,newPram_.wall.hp);
-	ImGui::Text("壁.healAmount:%.2f->%.2f",prevPram_.wall.healAmount,newPram_.wall.healAmount);
-	ImGui::Text("雷.damage:%.2f->%.2f",prevPram_.thunder.damage,newPram_.thunder.damage);
-	ImGui::Text("雷.tickInterval:%.2f->%.2f",prevPram_.thunder.tickInterval,newPram_.thunder.tickInterval);
-	ImGui::Text("氷.maxDuration:%.2f->%.2f",prevPram_.freeze.maxDuration,newPram_.freeze.maxDuration);
-	ImGui::Text("氷.slowRate:%.2f->%.2f",prevPram_.freeze.slowRate,newPram_.freeze.slowRate);
-	ImGui::Text("弓.arrowPower:%.2f->%.2f",prevPram_.bow.arrowPower,newPram_.bow.arrowPower);
-	ImGui::Text("弓.fireInterval:%.2f->%.2f",prevPram_.bow.fireInterval,newPram_.bow.fireInterval);
-	ImGui::Text("地雷.explosionPower:%.2f->%.2f",prevPram_.gameMine.explosionPower,newPram_.gameMine.explosionPower);
-	ImGui::Text("地雷.explosionRange:%.2f->%.2f",prevPram_.gameMine.explosionRange,newPram_.gameMine.explosionRange);
+	ImGui::Text("壁.hp:%.2f->%.2f",prevParam_.wall.hp,newParam_.wall.hp);
+	ImGui::Text("壁.healAmount:%.2f->%.2f",prevParam_.wall.healAmount,newParam_.wall.healAmount);
+	ImGui::Text("雷.damage:%.2f->%.2f",prevParam_.thunder.damage,newParam_.thunder.damage);
+	ImGui::Text("雷.tickInterval:%.2f->%.2f",prevParam_.thunder.tickInterval,newParam_.thunder.tickInterval);
+	ImGui::Text("氷.maxDuration:%.2f->%.2f",prevParam_.freeze.maxDuration,newParam_.freeze.maxDuration);
+	ImGui::Text("氷.slowRate:%.2f->%.2f",prevParam_.freeze.slowRate,newParam_.freeze.slowRate);
+	ImGui::Text("弓.arrowPower:%.2f->%.2f",prevParam_.bow.arrowPower,newParam_.bow.arrowPower);
+	ImGui::Text("弓.fireInterval:%.2f->%.2f",prevParam_.bow.fireInterval,newParam_.bow.fireInterval);
+	ImGui::Text("地雷.explosionPower:%.2f->%.2f",prevParam_.gameMine.explosionPower,newParam_.gameMine.explosionPower);
+	ImGui::Text("地雷.explosionRange:%.2f->%.2f",prevParam_.gameMine.explosionRange,newParam_.gameMine.explosionRange);
 	ImGui::End();
 #endif // USE_IMGUI
 }
@@ -71,8 +74,8 @@ void PatchSystem::RegisterProperties(PropertyRegistry* registry) {
 	Component::RegisterProperties(registry);
 	registry->Add("設置フェーズの終了を通知",isPlacementPhaseEnd_);
 	registry->Add("ウェーブの終了を通知",isWaveEnd_);
-	registry->Add("確率の上がり幅(最小)",minChanceIncrease_);
-	registry->Add("確率の上がり幅(最大)",maxChanceIncrease_);
+	registry->Add("確率の変動の幅(最小)",minChangeRate_);
+	registry->Add("確率の変動の幅(最大)",maxChangeRate_);
 }
 
 //複製
@@ -114,7 +117,7 @@ void PatchSystem::ProcessPatch() {
 	isWaveEnd_ = false;
 
 	//現在のパラメータを取得
-	prevPram_ = defenseObjectSystem_->GetDefenseObjectParam();
+	prevParam_ = defenseObjectSystem_->GetDefenseObjectParam();
 
 	//各オブジェクトのタイプと配置数をまとめた配列
 	std::array<DefenseObjectEntry,kDefenseObjectTypeCount>rankings = {{
@@ -129,13 +132,13 @@ void PatchSystem::ProcessPatch() {
 	std::sort(rankings.begin(),rankings.end(),[](const auto& left,const auto& right) {return left.count > right.count; });
 
 	//抽選結果を取得
-	const auto& linkRollResult = RollPatchResults(rankings);
+	const auto& pairs = MakePairRateAndObjectType(rankings);
 
 	//パッチを行う
-	ApplyPatch(linkRollResult);
+	ApplyPatch(pairs);
 
 	//パッチの結果を防衛オブジェクトのパラメータに反映
-	defenseObjectSystem_->SetDefenseObjectParam(newPram_);
+	defenseObjectSystem_->SetDefenseObjectParam(newParam_);
 }
 
 //オブジェクトのタイプからシーンに出ている数を取得
@@ -193,79 +196,141 @@ PatchSystem::PatchType PatchSystem::RollBuffDeBuffRate(BuffDeBuffRate rate)const
 	return PatchType::kNoChange;
 }
 
-//ランキングから抽選結果と防衛オブジェクトの種類をリンクづける
-std::array<PatchSystem::LinkedRollResult,kDefenseObjectTypeCount> PatchSystem::RollPatchResults(const std::array<DefenseObjectEntry,kDefenseObjectTypeCount>& rankings) {
-	std::array<PatchSystem::LinkedRollResult,kDefenseObjectTypeCount> result = {};
+//確率と防衛オブジェクトをペアにする
+std::array<PatchSystem::PairRateAndObjectType,kDefenseObjectTypeCount> PatchSystem::MakePairRateAndObjectType(const std::array<DefenseObjectEntry,kDefenseObjectTypeCount>& rankings) {
+	std::array<PatchSystem::PairRateAndObjectType,kDefenseObjectTypeCount> result = {};
 	//各ランキングにアクセス
-	for(uint32_t i = 0; i < kDefenseObjectTypeCount; i++) {
-		//ランキングの防衛オブジェクトの種類を取得
-		DefenseObjectType defenseType = rankings[i].type;
-		//ランクごとの倍率を取得
-		const auto& rate = rankRateTable_[i];
-		//抽選
-		PatchType patchType = RollBuffDeBuffRate(rate);
-		//リザルトに格納
-		result[i].patchType = patchType;
-		result[i].defenseType = defenseType;
+	uint32_t start = 0;
+	while(start < kDefenseObjectTypeCount) {
+		//末尾
+		uint32_t end = start;
+
+		//次の場所が範囲内、かつ配置数が同じ間
+		while(end + 1 < kDefenseObjectTypeCount && rankings[end + 1].count == rankings[start].count) {
+			end = end + 1;
+		}
+
+		//平均を出す
+		BuffDeBuffRate average = CalculateAverageRate(start,end);
+		for(uint32_t j = start; j <= end; j++) {
+			result[j].defenseType = rankings[j].type;
+			result[j].rate = average;
+		}
+
+		//次のまとまりへ
+		start = end + 1;
 	}
 
 	return result;
 }
 
-//パッチの抽選
-void PatchSystem::ApplyPatch(const std::array<PatchSystem::LinkedRollResult,kDefenseObjectTypeCount>& rollPatchResults) {
+//確率の平均を計算する
+PatchSystem::BuffDeBuffRate PatchSystem::CalculateAverageRate(uint32_t start,uint32_t end) const {
+	float buffSum = 0.0f;
+	float deBuffSum = 0.0f;
+
+	//スタートから末尾までバフとデバフの各項目の値を加算していく
+	for(uint32_t i = start; i <= end; i++) {
+		buffSum = buffSum + rankRateTable_[i].buffRate;
+		deBuffSum = deBuffSum + rankRateTable_[i].deBuffRate;
+	}
+
+	//全体の要素数
+	float count = static_cast<float>(end - start + 1);
+
+	//平均を求める
+	BuffDeBuffRate average = {};
+	average.buffRate = buffSum / count;
+	average.deBuffRate = deBuffSum / count;
+
+	return average;
+}
+
+//パッチを適用	
+void PatchSystem::ApplyPatch(const std::array<PatchSystem::PairRateAndObjectType,kDefenseObjectTypeCount>& pairs) {
+	//今のパラメータで上書き
+	newParam_ = prevParam_;
 	//各抽選結果にアクセス
-	for(const auto& rollPathResult : rollPatchResults) {
-		switch(rollPathResult.defenseType) {
+	for(const auto& pair : pairs) {
+		//確率を取得
+		const BuffDeBuffRate& rate = pair.rate;
+		//各オブジェクトごとに
+		switch(pair.defenseType) {
 			case DefenseObjectType::kWall:
-				newPram_.wall.hp = ApplyBuffOrDeBuff(rollPathResult.patchType,prevPram_.wall.hp);
-				newPram_.wall.healAmount = ApplyBuffOrDeBuff(rollPathResult.patchType,prevPram_.wall.healAmount);
+				newParam_.wall.hp = PatchValue(rate,prevParam_.wall.hp,beginParam_.wall.hp);
+				newParam_.wall.healAmount = PatchValue(rate,prevParam_.wall.healAmount,beginParam_.wall.healAmount);
 				break;
 			case DefenseObjectType::kThunder:
-				newPram_.thunder.damage = ApplyBuffOrDeBuff(rollPathResult.patchType,prevPram_.thunder.damage);
-				newPram_.thunder.tickInterval = ApplyBuffOrDeBuff(rollPathResult.patchType,prevPram_.thunder.tickInterval);
+				newParam_.thunder.damage = PatchValue(rate,prevParam_.thunder.damage,beginParam_.thunder.damage);
+				newParam_.thunder.tickInterval = PatchValue(rate,prevParam_.thunder.tickInterval,beginParam_.thunder.tickInterval,true);
 				break;
 			case DefenseObjectType::kFreeze:
-				newPram_.freeze.maxDuration = ApplyBuffOrDeBuff(rollPathResult.patchType,prevPram_.freeze.maxDuration);
-				newPram_.freeze.slowRate = ApplyBuffOrDeBuff(rollPathResult.patchType,prevPram_.freeze.slowRate);
+				newParam_.freeze.maxDuration = PatchValue(rate,prevParam_.freeze.maxDuration,beginParam_.freeze.maxDuration);
+				newParam_.freeze.slowRate = PatchValue(rate,prevParam_.freeze.slowRate,beginParam_.freeze.slowRate);
 				break;
 			case DefenseObjectType::kBow:
-				newPram_.bow.arrowPower = ApplyBuffOrDeBuff(rollPathResult.patchType,prevPram_.bow.arrowPower);
-				newPram_.bow.fireInterval = ApplyBuffOrDeBuff(rollPathResult.patchType,prevPram_.bow.fireInterval);
+				newParam_.bow.arrowPower = PatchValue(rate,prevParam_.bow.arrowPower,beginParam_.bow.arrowPower);
+				newParam_.bow.fireInterval = PatchValue(rate,prevParam_.bow.fireInterval,beginParam_.bow.fireInterval,true);
 				break;
 			case DefenseObjectType::kGameMine:
-				newPram_.gameMine.explosionPower = ApplyBuffOrDeBuff(rollPathResult.patchType,prevPram_.gameMine.explosionPower);
-				newPram_.gameMine.explosionRange = ApplyBuffOrDeBuff(rollPathResult.patchType,prevPram_.gameMine.explosionRange);
+				newParam_.gameMine.explosionPower = PatchValue(rate,prevParam_.gameMine.explosionPower,beginParam_.gameMine.explosionPower);
+				newParam_.gameMine.explosionRange = PatchValue(rate,prevParam_.gameMine.explosionRange,beginParam_.gameMine.explosionRange);
 				break;
 		}
 	}
 }
 
-//バフを行う
-float PatchSystem::ApplyBuff(float baseValue) {
+//値を増やす
+float PatchSystem::IncreaseValue(float baseValue) {
 	//割合を取得
-	const float increaseRate = randomUtility_->GetRandomValue(minChanceIncrease_,maxChanceIncrease_);
+	const float increaseRate = randomUtility_->GetRandomValue(minChangeRate_,maxChangeRate_) / 100.0f;
 
 	return baseValue * (1.0f + increaseRate);
 }
 
-//デバフを行う
-float PatchSystem::ApplyDeBuff(float baseValue) {
+//値を減らす
+float PatchSystem::DecreaseValue(float baseValue) {
 	//割合を取得
-	const float decreaseRate = randomUtility_->GetRandomValue(minChanceIncrease_,maxChanceIncrease_);
+	const float decreaseRate = randomUtility_->GetRandomValue(minChangeRate_,maxChangeRate_) / 100.0f;
 
 	return baseValue * (1.0f - decreaseRate);
 }
 
-//バフまたはデバフを行う
-float PatchSystem::ApplyBuffOrDeBuff(PatchType patchType,float baseValue) {
-	switch(patchType) {
-		case PatchSystem::PatchType::kBuff:
-			return ApplyBuff(baseValue);
-			break;
-		case PatchSystem::PatchType::kDeBuff:
-			return ApplyDeBuff(baseValue);
-			break;
+//パッチした時の値を計算
+float PatchSystem::PatchValue(const BuffDeBuffRate& rate,float currentValue,float beginValue,bool isLowerBetter) {
+	//パッチのタイプを取得
+	PatchType patchType = RollBuffDeBuffRate(rate);
+	//変化なしなら
+	if(patchType == PatchType::kNoChange) {
+		return currentValue;
 	}
-	return baseValue;
+
+	//減らしたほうがバフなのか見る
+	float resultValue = currentValue;
+	if(isLowerBetter) {
+		//減らしたほうが良い場合
+		switch(patchType) {
+			case PatchSystem::PatchType::kBuff:
+				resultValue = DecreaseValue(currentValue);
+				break;
+			case PatchSystem::PatchType::kDeBuff:
+				resultValue = IncreaseValue(currentValue);
+				break;
+		}
+	} else {
+		//減らさないほうが良い場合
+		switch(patchType) {
+			case PatchSystem::PatchType::kBuff:
+				resultValue = IncreaseValue(currentValue);
+				break;
+			case PatchSystem::PatchType::kDeBuff:
+				resultValue = DecreaseValue(currentValue);
+				break;
+		}
+	}
+
+	//上限と下限を設定
+	resultValue = std::clamp(resultValue,beginValue * minChangeScale_,beginValue * maxChangeScale_);
+
+	return resultValue;
 }

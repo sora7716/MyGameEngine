@@ -50,6 +50,11 @@ public://メンバ関数
 	std::string GetTypeName()const;
 
 	/// <summary>
+	/// リセット
+	/// </summary>
+	virtual void Reset();
+
+	/// <summary>
 	/// 設置物と重なっているを取得
 	/// </summary>
 	/// <returns>重なっていたら</returns>

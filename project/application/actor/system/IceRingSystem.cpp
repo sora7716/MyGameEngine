@@ -43,6 +43,13 @@ std::string IceRingSystem::GetTypeName() const {
 	return "IceRingSystem";
 }
 
+//プロパティ一覧
+void IceRingSystem::RegisterProperties(PropertyRegistry* registry) {
+	Component::RegisterProperties(registry);
+	registry->Add("継続時間",parameter_.maxDuration);
+	registry->Add("遅くなる割合",parameter_.slowRate);
+}
+
 //波紋を広げる
 void IceRingSystem::Pulse(const Vector3& position,float attackRange,float cooldownDuration) {
 	//使用できるゲームオブジェクトのインデックスを設定

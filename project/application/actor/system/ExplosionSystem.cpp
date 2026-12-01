@@ -34,6 +34,8 @@ void ExplosionSystem::Update() {
 //プロパティ一覧を登録
 void ExplosionSystem::RegisterProperties(PropertyRegistry* registry) {
 	Component::RegisterProperties(registry);
+	registry->Add("攻撃力",parameter_.explosionPower);
+	registry->Add("範囲",parameter_.explosionRange);
 }
 
 //爆発を起こす

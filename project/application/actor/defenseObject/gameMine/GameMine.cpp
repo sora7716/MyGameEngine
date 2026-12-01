@@ -36,6 +36,13 @@ void GameMine::DebugImGui() {
 void GameMine::OnTriggerEnter(BaseCollider* other) {
 	GameObject* otherObject = other->GetOwner();
 	if(otherObject->GetTag() == "Enemy") {
+		//すでに起爆していたら
+		if(isDetonated_) {
+			return;
+		}
+		//起爆したかを通知
+		isDetonated_ = true;
+		//起爆していなかったら
 		explosionSystem_->Explode(gameObject_->GetWorldPos());
 		//地雷を削除
 		gameObject_->SetIsActive(false);
@@ -58,4 +65,9 @@ std::unique_ptr<Component> GameMine::Clone(GameObject* gameObject) const {
 //コンポーネントのタイプ名を返す
 std::string GameMine::GetTypeName() const {
 	return "GameMine";
+}
+
+//リセット
+void GameMine::Reset() {
+	isDetonated_ = false;
 }

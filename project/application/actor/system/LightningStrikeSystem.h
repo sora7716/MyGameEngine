@@ -35,13 +35,19 @@ public://メンバ関数
 	/// </summary>
 	/// <param name="gameObject">ゲームオブジェクト</param>
 	/// <returns>コピーしたインスタンス</returns>
-	std::unique_ptr<Component> Clone(GameObject* gameObject)const;
+	std::unique_ptr<Component> Clone(GameObject* gameObject)const override;
 
 	/// <summary>
 	/// コンポーネントのタイプ名を返す
 	/// </summary>
 	/// <returns>コンポーネントのタイプ名</returns>
-	std::string GetTypeName()const;
+	std::string GetTypeName()const override;
+
+	/// <summary>
+	/// プロパティ一覧を登録
+	/// </summary>
+	/// <param name="registry">レジストリ</param>
+	void RegisterProperties(PropertyRegistry* registry) override;
 
 	/// <summary>
 	/// 落雷する

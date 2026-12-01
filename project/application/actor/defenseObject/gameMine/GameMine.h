@@ -59,9 +59,16 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>コンポーネントのタイプ名</returns>
 	std::string GetTypeName()const;
+
+	/// <summary>
+	/// リセット
+	/// </summary>
+	void Reset()override;
 private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
 	//爆発の管理システム
 	ExplosionSystem* explosionSystem_ = nullptr;
+	//起爆したか
+	bool isDetonated_ = false;
 };

@@ -41,6 +41,12 @@ std::string ArrowSystem::GetTypeName() const {
 	return "ArrowSystem";
 }
 
+//プロパティ一覧
+void ArrowSystem::RegisterProperties(PropertyRegistry* registry) {
+	Component::RegisterProperties(registry);
+	registry->Add("攻撃力",attackPower_);
+}
+
 //撃つ
 void ArrowSystem::Fire(const Vector3& targetPos,const Matrix4x4& headWorldMatrix) {
 	//使用できるゲームオブジェクトのインデックスを設定

@@ -52,36 +52,6 @@ void DefensePlacementSystem::Initialize() {
 
 	//オブジェクトの設置予定地の生成
 	CreatePlacementPreview();
-
-	//弓のインジケータのマテリアルを作成
-	scene_->AddMaterialInstance("bowIndicatorMat");
-	MaterialInstance* bowIndicatorMat = scene_->FindMaterialInstance("bowIndicatorMat");
-	bowIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#F5AD5580"));
-	bowIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
-
-	//雷のインジケータのマテリアルを作成
-	scene_->AddMaterialInstance("thunderIndicatorMat");
-	MaterialInstance* thunderIndicatorMat = scene_->FindMaterialInstance("thunderIndicatorMat");
-	thunderIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#AE79F273"));
-	thunderIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
-
-	//氷結のインジケータのマテリアルを作成
-	scene_->AddMaterialInstance("freezeIndicatorMat");
-	MaterialInstance* freezeIndicatorMat = scene_->FindMaterialInstance("freezeIndicatorMat");
-	freezeIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#23ADD673"));
-	freezeIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
-
-	//地雷のインジケータのマテリアルを作成
-	scene_->AddMaterialInstance("gameMineIndicatorMat");
-	MaterialInstance* gameMineIndicatorMat = scene_->FindMaterialInstance("gameMineIndicatorMat");
-	gameMineIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#FFE2A6D9"));
-	gameMineIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
-
-	//爆発範囲のインジケータのマテリアルを作成
-	scene_->AddMaterialInstance("explosionIndicatorMat");
-	MaterialInstance* explosionIndicatorMat = scene_->FindMaterialInstance("explosionIndicatorMat");
-	explosionIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#D8231159"));
-	explosionIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
 }
 
 //更新

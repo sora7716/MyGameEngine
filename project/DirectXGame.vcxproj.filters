@@ -657,6 +657,9 @@
     <ClCompile Include="application\actor\system\PatchSystem.cpp">
       <Filter>application\actor\system</Filter>
     </ClCompile>
+    <ClCompile Include="application\actor\defenseObject\DefenseObjectData.cpp">
+      <Filter>application\actor\defenseObject</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="application\scene\TestPlayScene.h">

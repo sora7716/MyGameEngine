@@ -36,6 +36,7 @@
     <ClCompile Include="application\actor\defenseObject\bowTower\BowTower.cpp" />
     <ClCompile Include="application\actor\defenseObject\bowTower\BowTowerAttackState.cpp" />
     <ClCompile Include="application\actor\defenseObject\bowTower\BowTowerScanState.cpp" />
+    <ClCompile Include="application\actor\defenseObject\DefenseObjectData.cpp" />
     <ClCompile Include="application\actor\defenseObject\freezeTower\FreezeTower.cpp" />
     <ClCompile Include="application\actor\defenseObject\freezeTower\IceRing.cpp" />
     <ClCompile Include="application\actor\defenseObject\gameMine\Explosion.cpp" />

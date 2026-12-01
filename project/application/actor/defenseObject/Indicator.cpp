@@ -107,6 +107,10 @@ void Indicator::SetVisualObject(GameObject* visual) {
 		Logger::OutputLog("IndicatorにObject3dが追加されていません");
 		assert(false);
 	}
+	//Object3dを非表示
+	object3d_->SetEnabled(false);
+	//スケールを0で初期化
+	visual_->GetTransform().scale = Vector3::GetZero();
 }
 
 //表示用のアニメーション
@@ -139,13 +143,13 @@ void Indicator::HiddenAnimation() {
 		//現在の時間を計測
 		currentSecond_ += mathUtility::GetDeltaTime();
 		//線形補間
-		transform.scale = Vector3::Lerp(scaleAtCollisionExit_,scaleAtCollision_,easing::EaseInOutQuart(currentSecond_ / endSecond_));
+		transform.scale = Vector3::Lerp(scaleAtCollisionExit_,Vector3::GetZero(),easing::EaseInOutQuart(currentSecond_ / endSecond_));
 	} else {
 		//現在の時間が終わる時間以上なら
 		//時間を固定
 		currentSecond_ = endSecond_;
 		//スケールも固定
-		transform.scale = scaleAtCollision_;
+		transform.scale = Vector3::GetZero();
 		//非表示にする
 		object3d_->SetEnabled(false);
 	}

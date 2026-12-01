@@ -45,6 +45,13 @@ std::string LightningStrikeSystem::GetTypeName() const {
 	return "LightningStrikeSystem";
 }
 
+//プロパティ一覧
+void LightningStrikeSystem::RegisterProperties(PropertyRegistry* registry) {
+	Component::RegisterProperties(registry);
+	registry->Add("スタンの間隔",parameter_.tickInterval);
+	registry->Add("ダメージ",parameter_.damage);
+}
+
 //落雷する
 void LightningStrikeSystem::Strike(const Vector3& targetPos) {
 	//使用できるゲームオブジェクトのインデックスを設定

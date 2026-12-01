@@ -37,6 +37,36 @@ void DefenseObjectSystem::Initialize() {
 	defenseHPBarMat->SetParameter("color",Color::ColorCodeTransform("#0D7A1AFF"));
 	defenseHPBarMat->SetParameter("enabledLighting",uint32_t{0});
 
+	//弓のインジケータのマテリアルを作成
+	scene_->AddMaterialInstance("bowIndicatorMat");
+	MaterialInstance* bowIndicatorMat = scene_->FindMaterialInstance("bowIndicatorMat");
+	bowIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#F5AD5580"));
+	bowIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
+
+	//雷のインジケータのマテリアルを作成
+	scene_->AddMaterialInstance("thunderIndicatorMat");
+	MaterialInstance* thunderIndicatorMat = scene_->FindMaterialInstance("thunderIndicatorMat");
+	thunderIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#AE79F273"));
+	thunderIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
+
+	//氷結のインジケータのマテリアルを作成
+	scene_->AddMaterialInstance("freezeIndicatorMat");
+	MaterialInstance* freezeIndicatorMat = scene_->FindMaterialInstance("freezeIndicatorMat");
+	freezeIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#23ADD673"));
+	freezeIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
+
+	//地雷のインジケータのマテリアルを作成
+	scene_->AddMaterialInstance("gameMineIndicatorMat");
+	MaterialInstance* gameMineIndicatorMat = scene_->FindMaterialInstance("gameMineIndicatorMat");
+	gameMineIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#FFE2A6D9"));
+	gameMineIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
+
+	//爆発範囲のインジケータのマテリアルを作成
+	scene_->AddMaterialInstance("explosionIndicatorMat");
+	MaterialInstance* explosionIndicatorMat = scene_->FindMaterialInstance("explosionIndicatorMat");
+	explosionIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#D8231159"));
+	explosionIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
+
 	//矢のシステムの生成
 	GameObject* arrowSystemObject = scene_->CreateGameObject();
 	arrowSystem_ = arrowSystemObject->AddComponent<ArrowSystem>();
@@ -102,6 +132,15 @@ void DefenseObjectSystem::PlaceDefenseObject(const std::string& modelName,GameOb
 	defenseObject->GetTransform().translate = worldTransform.translate;
 	defenseObject->SetIsActive(true);
 
+	//防衛オブジェクトのリセット
+	BaseDefenseObject* defense = defenseObject->GetComponent<BaseDefenseObject>();
+	if(!defense) {
+		Logger::OutputLog("BaseDefenseObjectが取得できませんでした");
+		assert(false);
+		return;
+	}
+	defense->Reset();
+
 	//HPのリセット
 	Health* health = defenseObject->GetComponent<Health>();
 	if(!health) {
@@ -137,15 +176,14 @@ void DefenseObjectSystem::SwitchDefenseObjectCollider(const std::string& modelNa
 		boxCollider->SetSize({0.95f,2.0f,0.95f});
 		boxCollider->SetOffset({0.0f,0.5f,0.0f});
 	} else {
-		boxCollider->SetIsTrigger(true);
-		boxCollider->SetSize({0.95f,0.3f,0.95f});
-		boxCollider->SetOffset({0.0f,-0.4f,0.0f});
+		boxCollider->SetEnabled(false);
 	}
 }
 
 //プロパティ一覧を登録
 void DefenseObjectSystem::RegisterProperties(PropertyRegistry* registry) {
 	Component::RegisterProperties(registry);
+	registry->Add("矢の連射速度",bowParam_.fireInterval);
 }
 
 //複製
@@ -213,14 +251,14 @@ GameObject* DefenseObjectSystem::CreateDefenseObject(const std::string& modelNam
 	//LODの設定
 	object3d->SetLODDistances({5.0f,8.0f,15.0f});
 
+	//HPの管理を追加
+	Health* health = gameObject->AddComponent<Health>();
+	SetHPByModelName(modelName,health);
+
 	//モデルごとにコンポーネントを変更
 	AddComponentsByModelName(modelName,gameObject);
 	//インジケータの追加
 	CreateRangeIndicator(modelName,gameObject);
-
-	//HPの管理を追加
-	Health* health = gameObject->AddComponent<Health>();
-	SetHPByModelName(modelName,health);
 
 	//衝突判定を設定
 	BoxCollider* boxCollider = gameObject->AddComponent<BoxCollider>();
@@ -277,6 +315,33 @@ void DefenseObjectSystem::SetDefenseObjectParam(const DefenseObjectParam& param)
 	freezeParam_ = param.freeze;
 	gameMineParam_ = param.gameMine;
 	wallParam_ = param.wall;
+
+	//パラメータの適応
+	//壁のパラメータ
+	for(GameObject* wallObject : defenseObjectData_.GetDataByType(DefenseObjectType::kWall)) {
+		Wall* wall = wallObject->GetComponent<Wall>();
+		if(!wall) {
+			continue;
+		}
+		wall->SetParameter(wallParam_);
+	}
+	//雷のパラメータ
+	lightningStrikeSystem_->SetShockParameter(thunderParam_);
+	//氷結のパラメータ
+	iceRingSystem_->SetChillParameter(freezeParam_);
+	//地雷のパラメータ
+	explosionSystem_->SetExplosionParameter(gameMineParam_);
+	//弓のパラメータ
+	for(GameObject* bowObject : defenseObjectData_.GetDataByType(DefenseObjectType::kBow)) {
+		BowTower* bow = bowObject->GetComponent<BowTower>();
+		if(!bow) {
+			continue;
+		}
+		bow->SetAttackInterval(bowParam_.fireInterval);
+		//弓に敵を設定
+		bow->SetTargets(targetObjects_);
+	}
+	arrowSystem_->SetAttackPower(bowParam_.arrowPower);
 }
 
 //弓の探索範囲を取得
@@ -465,13 +530,7 @@ void DefenseObjectSystem::SetHPByModelName(const std::string& modelName,Health* 
 	health->SetMaxHp(defenseObjectHP_);
 	//壁なら
 	if(modelName == GetModelNameByModelType(DefenseObjectType::kWall)) {
-		Wall* wall = health->GetOwner()->GetComponent<Wall>();
-		if(!wall) {
-			Logger::OutputLog("Wallが取得できませんでした");
-			assert(false);
-			return;
-		}
-		health->SetMaxHp(wall->GetHp());
+		health->SetMaxHp(wallParam_.hp);
 	}
 	//HPバーの生成
 	CreateHealthBar(health,scene_->GetMaterialInstance("defenseHPBarMat"));

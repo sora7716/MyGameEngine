@@ -22,6 +22,7 @@ namespace mapChipDesc {
 	struct MapChipData {
 		std::vector<std::vector<MapChipStatus>> data;
 		Vector3Int playerIndex;//プレイヤーの位置のマップ番号
+		Vector3Int goolIndex;//敵の目標位置のマップ番号
 	};
 
 	//範囲矩形

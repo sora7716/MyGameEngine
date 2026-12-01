@@ -3,6 +3,7 @@
 #include "GameObject.h"
 #include "Object3d.h"
 #include "IceRing.h"
+#include "SphereCollider.h"
 #include <cassert>
 //コンストラクタ
 IceRingSystem::IceRingSystem(GameObject* gameObject) :Component(gameObject) {
@@ -103,6 +104,12 @@ GameObject* IceRingSystem::CreateIceRing() {
 
 	//IceRingの追加
 	gameObject->AddComponent<IceRing>();
+	
+	//球のコライダーを追加
+	SphereCollider* sphereCollider = gameObject->AddComponent<SphereCollider>();
+	sphereCollider->SetRadius(1.0f);
+	sphereCollider->SetBodyType(BodyType::kDynamic);
+	sphereCollider->SetIsTrigger(true);
 
 	return gameObject;
 }

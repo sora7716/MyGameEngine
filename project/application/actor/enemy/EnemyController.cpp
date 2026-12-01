@@ -5,6 +5,7 @@
 #include "MovementComponent.h"
 #include "JumpComponent.h"
 #include "Logger.h"
+#include "Enemy.h"
 #include <cassert>
 
 //コンストラクタ
@@ -19,6 +20,13 @@ EnemyController::~EnemyController() {
 void EnemyController::Initialize() {
 	//ゲームオブジェクトの取得
 	gameObject_ = GetOwner();
+	//敵の取得
+	enemy_ = gameObject_->GetComponent<Enemy>();
+	if(!enemy_) {
+		Logger::OutputLog("Enemyが取得できませんでした");
+		assert(false);
+		return;
+	}
 	//移動コマンドの生成
 	movementCommand_ = std::make_unique<MovementCommand>();
 	//移動用コンポーネントを設定
@@ -52,15 +60,30 @@ void EnemyController::Update() {
 
 		//初期化
 		switch(behavior_) {
-			case EnemyController::kIdol:
-				
+			case Behavior::kMove:
+				InitializeMove();
 				break;
-			case EnemyController::kMove:
-				
-				break;
-			case EnemyController::kJump:
+		}
+	}
 
-				break;
+	//振る舞いが移動だったら
+	if(behavior_ == Behavior::kMove) {
+		//移動の更新
+		UpdateMove();
+		//移動コマンドを実行
+		movementCommand_->Execute();
+	}
+
+	//敵がスタン状態の通知をしたら
+	if(enemy_->IsStunned()) {
+		//現状スタン状態じゃなければ
+		if(behavior_ != Behavior::kStun) {
+			behaviorRequest_ = Behavior::kStun;
+		}
+	} else {
+		//現状移動状態じゃなければ
+		if(behavior_ != Behavior::kMove) {
+			behaviorRequest_ = Behavior::kMove;
 		}
 	}
 }
@@ -79,6 +102,8 @@ std::unique_ptr<Component> EnemyController::Clone(GameObject* gameObject) const 
 
 	//設定の複製
 	cloneInstance->SetEnabled(this->IsEnabled());
+	cloneInstance->behaviorRequest_ = this->behaviorRequest_;
+	cloneInstance->target_ = this->target_;
 
 	return cloneInstance;
 }
@@ -86,4 +111,23 @@ std::unique_ptr<Component> EnemyController::Clone(GameObject* gameObject) const 
 //コンポーネントのタイプ名を返す
 std::string EnemyController::GetTypeName() const {
 	return "EnemyController";
+}
+
+//目標を設定
+void EnemyController::SetTarget(GameObject* target) {
+	target_ = target;
+}
+
+//移動の初期化
+void EnemyController::InitializeMove() {
+}
+
+//移動の更新
+void EnemyController::UpdateMove() {
+	//今のいる位置から目標の位置まで
+	Vector3 toTarget = target_->GetWorldPos() - gameObject_->GetWorldPos();
+	//進む方向
+	Vector3 moveDir = toTarget.Normalize();
+	//移動用に設定
+	movementCommand_->Setup(moveDir);
 }

@@ -5,6 +5,7 @@
 #include "BaseCollider.h"
 #include "MathUtility.h"
 #include "ImGuiManager.h"
+#include "MovementComponent.h"
 #include <cassert>
 
 //コンストラクタ
@@ -25,57 +26,34 @@ void Enemy::Initialize() {
 void Enemy::Update() {
 	//死亡処理
 	OnDead();
-
-	//ショックのステータスが存在しているか
-	if(HasStatus(EnemyStatus::kShock)) {
-		if(behavior_ != Behavior::kShock) {
-			behaviorRequest_ = Behavior::kShock;
-		}
-	}
-
-	//寒気のステータスが存在しているか
-	if(HasStatus(EnemyStatus::kChill)) {
-		if(behavior_ != Behavior::kChill) {
-			behaviorRequest_ = Behavior::kChill;
-		}
-	}
-
 	//振る舞いの要求があった場合
 	if(behaviorRequest_ != Behavior::kCount) {
 		//要求をコピー
 		behavior_ = behaviorRequest_;
 		//要求をリセット
 		behaviorRequest_ = Behavior::kCount;
-		//振る舞いの初期化
-		switch(behavior_) {
-			case Behavior::kShock:
-				InitializeShockState();
-				break;
-			case Behavior::kChill:
-				InitializeChillState();
-				break;
-			case Behavior::kDead:
-				OnDead();
-				break;
-		}
 	}
 
-	//振る舞いの要求
-	switch(behavior_) {
-		case Behavior::kShock:
-			UpdateShockState();
-			break;
-		case Behavior::kChill:
-			UpdateChillState();
-			break;
+	//ショックのステータスが存在しているか
+	if(HasStatus(EnemyStatus::kShock)) {
+		UpdateShockState();
+	}
+
+	//寒気のステータスが存在しているか
+	if(HasStatus(EnemyStatus::kChill)) {
+		UpdateChillState();
 	}
 }
 
 //デバッグでImGuiを使えるようにする
 void Enemy::DebugImGui() {
 	ImGui::Begin("EnemyState");
-	ImGui::Text("敵のショック状態:%f",shockState_.elapsedTime_);
-	ImGui::Text("敵のダメージを受けるタイミング:%f",shockState_.tickTimer_);
+	ImGui::Text("敵のショック状態:%f",shockState_.elapsedTime);
+	ImGui::Text("敵のダメージを受けるタイミング:%f",shockState_.tickTimer);
+	ImGui::Text("スタンで止まっている時間:%f",stunRemainingInterval_);
+	ImGui::Separator();
+	ImGui::Text("寒気の状態:%f",chillStateTimer_);
+	ImGui::Text("インターバル:&f",chillParameter_.maxDuration);
 	ImGui::End();
 }
 
@@ -102,17 +80,20 @@ void Enemy::OnCollisionEnter(const CollisionInfo& info) {
 //接触した瞬間
 void Enemy::OnTriggerEnter(BaseCollider* other) {
 	//ゲームオブジェクト
-	GameObject* gameObject = other->GetOwner();
-	if(gameObject->GetTag() == "LightningStrike") {
-		//現在のステータスにショックを追加
-		status_ = status_ | EnemyStatus::kShock;
-		//ショックステートの継続時間をリセット
-		shockState_.elapsedTime_ = 0.0f;
-	} else if(gameObject->GetTag() == "IceRing") {
-		//現在のステータスに寒気を追加
-		status_ = status_ | EnemyStatus::kChill;
-		//寒気ステートの継続時間をリセット
-		chillStateTimer_ = 0.0f;
+	GameObject* otherObject = other->GetOwner();
+	if(otherObject->GetTag() == "LightningStrike") {
+		//ショックの処理の初期化
+		InitializeShockState();
+	}
+}
+
+//接触中
+void Enemy::OnTriggerStay(BaseCollider* other) {
+	//ゲームオブジェクト
+	GameObject* otherObject = other->GetOwner();
+	if(otherObject->GetTag() == "IceRing") {
+		//寒気の処理の初期化
+		InitializeChillState();
 	}
 }
 
@@ -152,6 +133,11 @@ bool Enemy::HasStatus(EnemyStatus status) {
 	return (status_ & status) == status;
 }
 
+//スタンを行うかを取得
+bool Enemy::IsStunned() const {
+	return shockState_.isStunned;
+}
+
 //死亡処理
 void Enemy::OnDead() {
 	//自分のHPの状態を取得
@@ -169,33 +155,58 @@ void Enemy::OnDead() {
 
 //ショック状態の初期化
 void Enemy::InitializeShockState() {
-	//ショックステータスの初期化
-	shockState_ = {};
+	//ショックがステータスにあるか
+	if(HasStatus(EnemyStatus::kShock)) {
+		//あった場合
+		shockState_.elapsedTime = 0.0f;
+	} else {
+		//現在のステータスにショックを追加
+		status_ = status_ | EnemyStatus::kShock;
+		//ない場合
+		shockState_ = {};
+	}
 }
 
 //ショック状態の更新
 void Enemy::UpdateShockState() {
 	//ショックの継続時間
-	shockState_.elapsedTime_ += mathUtility::GetDeltaTime();
+	shockState_.elapsedTime += mathUtility::GetDeltaTime();
 
 	//ショックの継続時間がなくなったら
-	if(shockState_.elapsedTime_ >= shockMaxDuration_) {
+	if(shockState_.elapsedTime >= shockMaxDuration_) {
 		behaviorRequest_ = Behavior::kRoot;
 		//ステータスからショックの状態を除去
 		status_ = status_ & ~EnemyStatus::kShock;
+		//スタン状態を解除
+		shockState_.isStunned = false;
 		return;
 	}
 
 	//スタンやダメージを受けるタイミングを計測
-	shockState_.tickTimer_ += mathUtility::GetDeltaTime();
+	shockState_.tickTimer += mathUtility::GetDeltaTime();
+	//スタンが行われていたら
+	if(shockState_.isStunned) {
+		//スタンの時間を計測
+		shockState_.stunRemainingTimer += mathUtility::GetDeltaTime();
+
+		//インターバルをまだすぎていなければ
+		if(shockState_.stunRemainingTimer < stunRemainingInterval_) {
+			return;
+		}
+		//スタンの時間リセット
+		shockState_.stunRemainingTimer = 0.0f;
+	}
+
 	//タイミングがまだ来てないなら
-	if(shockState_.tickTimer_ < shockParameter_.tickInterval) {
+	if(shockState_.tickTimer < shockParameter_.tickInterval) {
+		//スタン状態を解除
+		shockState_.isStunned = false;
 		return;
 	}
 
 	//タイミングが来たら
 	//タイミングをリセット
-	shockState_.tickTimer_ = 0.0f;
+	shockState_.tickTimer = 0.0f;
 	//ダメージを受ける
 	Health* health = gameObject_->GetComponent<Health>();
 	if(!health) {
@@ -211,6 +222,8 @@ void Enemy::UpdateShockState() {
 
 //寒気の初期化
 void Enemy::InitializeChillState() {
+	//現在のステータスに寒気を追加
+	status_ = status_ | EnemyStatus::kChill;
 	//ステートタイマーのリセット
 	chillStateTimer_ = 0.0f;
 }
@@ -220,14 +233,24 @@ void Enemy::UpdateChillState() {
 	//ステートタイマーを計測
 	chillStateTimer_ += mathUtility::GetDeltaTime();
 
+	//移動用を取得
+	MovementComponent* movement = gameObject_->GetComponent<MovementComponent>();
+	if(!movement) {
+		Logger::OutputLog("MovementComponentが取得できませんでした");
+		assert(false);
+		return;
+	}
+
 	//寒気の継続時間がなくなったら
 	if(chillStateTimer_ >= chillParameter_.maxDuration) {
 		behaviorRequest_ = Behavior::kRoot;
 		//ステータスから寒気の状態を除去
 		status_ = status_ & ~EnemyStatus::kChill;
+		//減速をなくす
+		movement->SetSpeedMultiplier(1.0f);
 		return;
 	}
 
-	// TODO: 敵の移動を実装したら、減速中は元の移動速度に
-	// (1.0f - slowRate) を掛けた値で移動する。
+	//減速する割合を設定
+	movement->SetSpeedMultiplier(1.0f - chillParameter_.slowRate);
 }

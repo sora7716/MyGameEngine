@@ -65,6 +65,9 @@ void GameScene::Initialize() {
 	//プレイヤーのゲームオブジェクトを生成
 	playerObject_ = CreateGameObject();
 
+	//ゴールの生成
+	goolObject_ = CreateGool();
+
 	//敵のHPバーのマテリアルを作成
 	MaterialTexturePaths enemyHpBarMatTexPaths = {
 		.textureFilePath = "textures/white1x1.png",
@@ -347,7 +350,7 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 	//移動用コンポーネントの追加
 	MovementComponent* movement = gameObject->AddComponent<MovementComponent>();
 	//移動用の機能のセットアップ
-	float moveSpeed = 7.5f;//移動速度
+	float moveSpeed = 2.5f;//移動速度
 	float moveResponse = 6.0f;//移動した際のレスポンス
 	movement->Setup(moveSpeed,moveResponse);
 	//ジャンプ用コンポーネントの追加
@@ -365,7 +368,8 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 	health->SetMaxHp(100.0f);
 
 	//敵の操作を追加
-	gameObject->AddComponent<EnemyController>();
+	EnemyController* controller = gameObject->AddComponent<EnemyController>();
+	controller->SetTarget(goolObject_);
 
 	//マップチップのコライダーを追加
 	MapChipCollider* mapChipCollider = gameObject->AddComponent<MapChipCollider>();
@@ -423,7 +427,17 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 	return gameObject;
 }
 
-//
+//ゴールの生成
 GameObject* GameScene::CreateGool() {
-	return nullptr;
+	//ゲームオブジェクトを生成
+	GameObject* gameObject = CreateGameObject();
+	Vector3Int goolIndex = createFieldSystem_->GetMapChipField()->GetMapChipData().goolIndex;
+	gameObject->GetTransform().translate = createFieldSystem_->GetMapChipField()->GetMapChipPositionByIndex(goolIndex);
+
+	gameObject->SetName("敵の目的地");
+
+	//Object3dの追加
+	Object3d* object3d = gameObject->AddComponent<Object3d>();
+	object3d->SetModel("stoneGate");
+	return gameObject;
 }

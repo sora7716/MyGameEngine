@@ -5,7 +5,7 @@
 //前方宣言
 class MovementCommand;
 class JumpCommand;
-class ICommand;
+class Enemy;
 
 /// <summary>
 /// 敵の操作
@@ -13,10 +13,10 @@ class ICommand;
 class EnemyController :public Component {
 private://列挙型
 	//振る舞い
-	enum Behavior {
+	enum class Behavior :uint32_t {
 		kIdol,
 		kMove,
-		kJump,
+		kStun,
 		kCount
 	};
 public://メンバ関数
@@ -59,16 +59,36 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>コンポーネントのタイプ名</returns>
 	std::string GetTypeName()const;
+
+	/// <summary>
+	/// 目標を設定
+	/// </summary>
+	/// <param name="target">目標</param>
+	void SetTarget(GameObject* target);
+private://メンバ関数
+	/// <summary>
+	/// 移動の初期化
+	/// </summary>
+	void InitializeMove();
+
+	/// <summary>
+	/// 移動の更新
+	/// </summary>
+	void UpdateMove();
 private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
+	//敵
+	Enemy* enemy_ = nullptr;
 	//移動コマンド
 	std::unique_ptr<MovementCommand>movementCommand_ = nullptr;
 	//ジャンプコマンド
 	std::unique_ptr<JumpCommand>jumpCommand_ = nullptr;
 	//振る舞いの要求
-	Behavior behaviorRequest_ = Behavior::kIdol;
+	Behavior behaviorRequest_ = Behavior::kMove;
 	//振る舞い
 	Behavior behavior_ = Behavior::kCount;
+	//目標
+	GameObject* target_ = nullptr;
 };
 

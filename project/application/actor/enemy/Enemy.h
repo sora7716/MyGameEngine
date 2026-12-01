@@ -10,8 +10,6 @@ private://列挙型
 	//振る舞い
 	enum class Behavior {
 		kRoot,
-		kShock,
-		kChill,
 		kDead,
 		kCount,
 	};
@@ -61,6 +59,12 @@ public://メンバ関数
 	void OnTriggerEnter(BaseCollider* other)override;
 
 	/// <summary>
+	/// 接触中
+	/// </summary>
+	/// <param name="other">コライダー</param>
+	void OnTriggerStay(BaseCollider* other)override;
+
+	/// <summary>
 	/// 複製
 	/// </summary>
 	/// <param name="gameObject">ゲームオブジェクト</param>
@@ -91,6 +95,12 @@ public://メンバ関数
 	/// <param name="status">存在してほしいステータス</param>
 	/// <returns>ステータスが存在するか</returns>
 	bool HasStatus(EnemyStatus status);
+
+	/// <summary>
+	/// スタンを行うかの取得
+	/// </summary>
+	/// <returns>スタンを行うか</returns>
+	bool IsStunned()const;
 private://メンバ変数
 	/// <summary>
 	/// 死亡処理
@@ -136,6 +146,8 @@ private://メンバ変数
 	float shockMaxDuration_ = 10.0f;
 	//ショックステート
 	ShockState shockState_ = {};
+	//スタンのインターバル
+	float stunRemainingInterval_ = 0.3f;
 
 	//寒気パラメータ
 	FreezeParam chillParameter_ = {};

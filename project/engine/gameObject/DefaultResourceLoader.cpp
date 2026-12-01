@@ -75,11 +75,14 @@ void DefaultResourceLoader::LoadModel() {
 	modelManager_->AddModel("enemy","enemy/enemy.gltf");
 	//ブロック
 	modelManager_->AddModel("block","block/block.gltf");
+	//防衛オブジェクト
 	modelManager_->AddModel("wall","wall/wall.gltf");
 	modelManager_->AddModel("thunderTower","thunderTower/thunderTower.gltf");
 	modelManager_->AddModel("freezeTower","freezeTower/freezeTower.gltf");
 	modelManager_->AddModel("bowTower","bowTower/bowTower.gltf");
 	modelManager_->AddModel("gameMine","gameMine/gameMine.gltf");
+	//石門
+	modelManager_->AddModel("stoneGate","stoneGate/stoneGate.gltf");
 	//矢
 	modelManager_->AddModel("arrow","arrow/arrow.gltf");
 	//落雷

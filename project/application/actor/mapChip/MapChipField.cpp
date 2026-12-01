@@ -201,7 +201,14 @@ void MapChipField::LoadMapChipCsv(const std::string& filePath) {
 				status.height = height;
 				//プレイヤーの位置を保存
 				mapChipData_.playerIndex = {xIndex,height + 1,zIndex};
-			} else {
+			} else if(head == "G") {
+				//敵の目標位置だった場合
+				status.type = MapChipType::kBlock;
+				status.height = height;
+				//プレイヤーの位置を保存
+				mapChipData_.goolIndex = {xIndex,height,zIndex};
+			}
+			else {
 				//空気の場合
 				status.type = MapChipType::kBlank;
 				status.height = 1;

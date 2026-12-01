@@ -55,7 +55,7 @@ void MovementComponent::Update() {
 		}
 
 		//目標速度を決定
-		targetVelocity = worldDirection * moveSpeed_;
+		targetVelocity = worldDirection * (moveSpeed_ * speedMultiplier_);
 
 		//方向ベクトルをリセット
 		direction_ = {};
@@ -117,4 +117,9 @@ const Vector3& MovementComponent::GetDirection() const {
 //リジッドボディの設定
 void MovementComponent::SetRigidBody(RigidBody* rigidBody) {
 	rigidBody_ = rigidBody;
+}
+
+//速度に掛ける倍率
+void MovementComponent::SetSpeedMultiplier(float speedMultiplier) {
+	speedMultiplier_ = speedMultiplier;
 }

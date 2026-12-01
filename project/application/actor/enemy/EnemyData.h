@@ -21,9 +21,11 @@ EnemyStatus operator~ (EnemyStatus status);
 //敵のショックのステート
 struct ShockState {
 	//ショックの経過時間
-	float elapsedTime_ = 0.0f;
+	float elapsedTime = 0.0f;
 	//スタンやダメージの起こる経過時間
-	float tickTimer_ = 0.0f;
+	float tickTimer = 0.0f;
+	//スタンの残り時間
+	float stunRemainingTimer = 0.0f;
 	//今スタン中か
 	bool isStunned = false;
 };

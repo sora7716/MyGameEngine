@@ -10,8 +10,6 @@ class FollowCameraController;
 class CameraControlComponent;
 class DefensePlacementSystem;
 class CreateFieldSystem;
-class MovementCommand;
-class JumpCommand;
 
 //移動用のコマンドモード
 enum class MovementCommandMode : uint32_t {
@@ -85,16 +83,18 @@ private://メンバ関数
 	/// <param name="position">位置</param>
 	/// <returns>敵</returns>
 	GameObject* CreateEnemy(const Vector3& position);
-private://メンバ変数
-	//移動用のコマンド
-#ifdef _DEBUG
-	std::vector<std::unique_ptr<MovementCommand>> movementCommands_;
-#endif // _DEBUG
-	//ジャンプ用のコマンド
-	std::unique_ptr<JumpCommand>jumpCommand_ = nullptr;
 
+	/// <summary>
+	/// ゴールの生成
+	/// </summary>
+	/// <returns>ゴール</returns>
+	GameObject* CreateGool();
+private://メンバ変数
 	//プレイヤーのオブジェクト
 	GameObject* playerObject_ = nullptr;
+
+	//ゴールオブジェクト
+	GameObject* goolObject_ = nullptr;
 
 	//敵のオブジェクト
 	std::vector<GameObject*>enemyObjects_;

@@ -660,6 +660,9 @@
     <ClCompile Include="application\actor\defenseObject\DefenseObjectData.cpp">
       <Filter>application\actor\defenseObject</Filter>
     </ClCompile>
+    <ClCompile Include="application\actor\enemy\EnemyController.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="application\scene\TestPlayScene.h">
@@ -1168,6 +1171,9 @@
     </ClInclude>
     <ClInclude Include="application\actor\system\PatchSystem.h">
       <Filter>application\actor\system</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\enemy\EnemyController.h">
+      <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

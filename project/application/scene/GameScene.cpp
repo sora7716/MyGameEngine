@@ -30,6 +30,7 @@
 #include "HealthBar.h"
 #include "DefenseObjectSystem.h"
 #include "PatchSystem.h"
+#include "EnemyController.h"
 #include <array>
 using namespace mapChipDesc;
 
@@ -45,25 +46,6 @@ GameScene::~GameScene() {
 void GameScene::Initialize() {
 	//基底クラスの初期化
 	BaseScene::Initialize();
-
-#ifdef _DEBUG
-	//移動用コマンドの生成
-	movementCommands_.resize(static_cast<uint32_t>(MovementCommandMode::kCount));
-	for(std::unique_ptr<MovementCommand>& movementCommand : movementCommands_) {
-		movementCommand = std::make_unique<MovementCommand>();
-	}
-	//前へ移動
-	movementCommands_[static_cast<uint32_t>(MovementCommandMode::kMoveFowerd)]->Setup({0.0f,0.0f,1.0f});
-	//後ろへ移動
-	movementCommands_[static_cast<uint32_t>(MovementCommandMode::kMoveBack)]->Setup({0.0f,0.0f,-1.0f});
-	//右へ移動
-	movementCommands_[static_cast<uint32_t>(MovementCommandMode::kMoveRight)]->Setup({1.0f,0.0f,0.0f});
-	//左へ移動
-	movementCommands_[static_cast<uint32_t>(MovementCommandMode::kMoveLeft)]->Setup({-1.0f,0.0f,0.0f});
-#endif // _DEBUG
-
-	//スティックの移動用コマンドを生成
-	jumpCommand_ = std::make_unique<JumpCommand>();
 
 	//カメラの生成
 	cameraObject_ = CreateCamera();
@@ -192,6 +174,24 @@ GameObject* GameScene::CreateSkyBox() {
 //プレイヤーの作成
 void GameScene::CreatePlayer() {
 	//コマンドの生成
+#ifdef _DEBUG
+//移動用コマンドの生成
+	std::vector<std::unique_ptr<MovementCommand>> movementCommands(static_cast<uint32_t>(MovementCommandMode::kCount));
+	for(std::unique_ptr<MovementCommand>& movementCommand : movementCommands) {
+		movementCommand = std::make_unique<MovementCommand>();
+	}
+	//前へ移動
+	movementCommands[static_cast<uint32_t>(MovementCommandMode::kMoveFowerd)]->Setup({0.0f,0.0f,1.0f});
+	//後ろへ移動
+	movementCommands[static_cast<uint32_t>(MovementCommandMode::kMoveBack)]->Setup({0.0f,0.0f,-1.0f});
+	//右へ移動
+	movementCommands[static_cast<uint32_t>(MovementCommandMode::kMoveRight)]->Setup({1.0f,0.0f,0.0f});
+	//左へ移動
+	movementCommands[static_cast<uint32_t>(MovementCommandMode::kMoveLeft)]->Setup({-1.0f,0.0f,0.0f});
+#endif // _DEBUG
+
+	//スティックの移動用コマンドを生成
+	std::unique_ptr<JumpCommand>jumpCommand = std::make_unique<JumpCommand>();
 	//カメラ操作用のコマンド
 	std::unique_ptr<StickCameraControlCommand>stickCameraControlCommand = std::make_unique<StickCameraControlCommand>();
 	//スティックの移動用コマンド
@@ -261,9 +261,9 @@ void GameScene::CreatePlayer() {
 	inputComponent->AddAxisInput(StickType::kRight,std::move(stickCameraControlCommand->Clone()));
 
 	//ジャンプコマンドを追加
-	jumpCommand_->SetJumpComponent(jumpComponent);
+	jumpCommand->SetJumpComponent(jumpComponent);
 	//ジャンプコマンドを追加
-	inputComponent->AddInputState(XboxInputType::kA,InputPhase::kPressed,std::move(jumpCommand_->Clone()));
+	inputComponent->AddInputState(XboxInputType::kA,InputPhase::kPressed,std::move(jumpCommand->Clone()));
 
 	//設置予定地の表示/非表示コマンドを追加
 	placementPreviewCommand->SetPlacementPreviewComponent(defensePlacementSystem_->GetPlacementPreview());
@@ -307,11 +307,11 @@ void GameScene::CreatePlayer() {
 		//入力キーを取得
 		char key = moveKeyList[i];
 		//移動用機能を追加
-		movementCommands_[i]->SetMovementComponent(movementComponent);
+		movementCommands[i]->SetMovementComponent(movementComponent);
 		//移動コマンドを追加
-		inputComponent->AddInputState(static_cast<BYTE>(key),InputPhase::kHeld,std::move(movementCommands_[i]->Clone()));
+		inputComponent->AddInputState(static_cast<BYTE>(key),InputPhase::kHeld,std::move(movementCommands[i]->Clone()));
 	}
-	inputComponent->AddInputState(static_cast<BYTE>(DIK_SPACE),InputPhase::kPressed,std::move(jumpCommand_->Clone()));
+	inputComponent->AddInputState(static_cast<BYTE>(DIK_SPACE),InputPhase::kPressed,std::move(jumpCommand->Clone()));
 #endif // _DEBUG
 
 	//プレイヤーの設定
@@ -344,12 +344,28 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 	//Enemyを追加
 	gameObject->AddComponent<Enemy>();
 
+	//移動用コンポーネントの追加
+	MovementComponent* movement = gameObject->AddComponent<MovementComponent>();
+	//移動用の機能のセットアップ
+	float moveSpeed = 7.5f;//移動速度
+	float moveResponse = 6.0f;//移動した際のレスポンス
+	movement->Setup(moveSpeed,moveResponse);
+	//ジャンプ用コンポーネントの追加
+	JumpComponent* jump = gameObject->AddComponent<JumpComponent>();
+	float jumpSpeed_ = 7.0f;
+	jump->Setup(jumpSpeed_);
+
 	//リジッドボディを追加
-	gameObject->AddComponent<RigidBody>();
+	RigidBody* rigidBody = gameObject->AddComponent<RigidBody>();
+	movement->SetRigidBody(rigidBody);
+	jump->SetRigidBody(rigidBody);
 
 	//HPを設定
 	Health* health = gameObject->AddComponent<Health>();
 	health->SetMaxHp(100.0f);
+
+	//敵の操作を追加
+	gameObject->AddComponent<EnemyController>();
 
 	//マップチップのコライダーを追加
 	MapChipCollider* mapChipCollider = gameObject->AddComponent<MapChipCollider>();
@@ -405,4 +421,9 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 	healthBarBgObject3d->SetBillboardHorizontalOffset(-halfFullWidth);
 
 	return gameObject;
+}
+
+//
+GameObject* GameScene::CreateGool() {
+	return nullptr;
 }

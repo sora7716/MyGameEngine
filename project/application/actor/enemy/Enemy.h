@@ -147,7 +147,7 @@ private://メンバ変数
 	//ショックステート
 	ShockState shockState_ = {};
 	//スタンのインターバル
-	float stunRemainingInterval_ = 0.3f;
+	float stunRemainingInterval_ = 0.5f;
 
 	//寒気パラメータ
 	FreezeParam chillParameter_ = {};

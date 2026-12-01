@@ -50,17 +50,14 @@ void Enemy::DebugImGui() {
 	ImGui::Begin("EnemyState");
 	ImGui::Text("敵のショック状態:%f",shockState_.elapsedTime);
 	ImGui::Text("敵のダメージを受けるタイミング:%f",shockState_.tickTimer);
-	ImGui::Text("スタンで止まっている時間:%f",stunRemainingInterval_);
-	ImGui::Separator();
-	ImGui::Text("寒気の状態:%f",chillStateTimer_);
-	ImGui::Text("インターバル:&f",chillParameter_.maxDuration);
 	ImGui::End();
 }
 
 //プロパティ一覧を登録
 void Enemy::RegisterProperties(PropertyRegistry* registry) {
 	Component::RegisterProperties(registry);
-	registry->Add("敵の攻撃力",attackPower_);
+	registry->Add("敵の攻撃力",attackPower_); 
+	registry->Add("スタンで止まている時間",stunRemainingInterval_); 
 }
 
 //接触した瞬間

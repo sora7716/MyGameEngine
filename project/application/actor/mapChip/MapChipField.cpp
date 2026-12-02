@@ -207,6 +207,10 @@ void MapChipField::LoadMapChipCsv(const std::string& filePath) {
 				status.height = height;
 				//プレイヤーの位置を保存
 				mapChipData_.goolIndex = {xIndex,height,zIndex};
+			} else if(head == "R") {
+				//敵の目標位置だった場合
+				status.type = MapChipType::kRoad;
+				status.height = height;
 			}
 			else {
 				//空気の場合

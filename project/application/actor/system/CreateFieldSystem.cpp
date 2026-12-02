@@ -96,9 +96,15 @@ void CreateFieldSystem::CreateField() {
 				};
 				gameObject->GetTransform().translate = mapChipField_->GetMapChipPositionByIndex(positionIndex);
 				Object3d* object3d = gameObject->AddComponent<Object3d>();
-				object3d->SetModel("block");
 
 				fieldBlockData_.data[z][x][y] = gameObject;
+
+				//モデルを切り替え
+				if(status.type == MapChipType::kBlock) {
+					object3d->SetModel("block");
+				} else {
+					object3d->SetModel("roadBlock");
+				}
 			}
 		}
 	}

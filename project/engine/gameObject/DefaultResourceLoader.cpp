@@ -75,6 +75,8 @@ void DefaultResourceLoader::LoadModel() {
 	modelManager_->AddModel("enemy","enemy/enemy.gltf");
 	//ブロック
 	modelManager_->AddModel("block","block/block.gltf");
+	//道用のブロック
+	modelManager_->AddModel("roadBlock","roadBlock/roadBlock.gltf");
 	//防衛オブジェクト
 	modelManager_->AddModel("wall","wall/wall.gltf");
 	modelManager_->AddModel("thunderTower","thunderTower/thunderTower.gltf");

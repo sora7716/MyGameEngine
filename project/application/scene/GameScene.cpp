@@ -374,7 +374,7 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 	//マップチップのコライダーを追加
 	MapChipCollider* mapChipCollider = gameObject->AddComponent<MapChipCollider>();
 	//マップチップコライダーのセットアップ
-	Vector3 hitBoxSize = {0.8f,0.8f,0.8f};
+	Vector3 hitBoxSize = {0.8f,1.5f,0.8f};
 	mapChipCollider->Setup(createFieldSystem_->GetMapChipField(),hitBoxSize);
 
 	//BoxColliderの追加

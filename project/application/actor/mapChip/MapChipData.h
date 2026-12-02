@@ -9,7 +9,7 @@ namespace mapChipDesc {
 	enum class MapChipType :uint32_t {
 		kBlank, // 空白
 		kBlock,  // ブロック
-		kPlayer,//プレイヤー
+		kRoad,//道
 	};
 
 	//マップチップの状態

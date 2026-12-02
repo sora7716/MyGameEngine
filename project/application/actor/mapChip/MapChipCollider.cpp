@@ -487,8 +487,8 @@ std::vector<Rect> MapChipCollider::GetCollisionRects(const Vector3& center,const
 		//真正面の当たり判定を行う
 		Vector3Int index = mapChipField_->GetMapChipIndexByPosition(cornerPositionNow);
 		MapChipType type = mapChipField_->GetMapChipTypeByIndex(index);
-		//ブロックがなければ次へ
-		if(type != MapChipType::kBlock) {
+		//空気なら
+		if(type == MapChipType::kBlank) {
 			continue;
 		}
 

@@ -46,6 +46,7 @@
     <ClCompile Include="application\actor\defenseObject\thunderTower\ThunderTower.cpp" />
     <ClCompile Include="application\actor\defenseObject\wall\Wall.cpp" />
     <ClCompile Include="application\actor\enemy\Enemy.cpp" />
+    <ClCompile Include="application\actor\enemy\EnemyAI.cpp" />
     <ClCompile Include="application\actor\enemy\EnemyController.cpp" />
     <ClCompile Include="application\actor\enemy\EnemyData.cpp" />
     <ClCompile Include="application\actor\enemy\HealthBar.cpp" />
@@ -504,6 +505,7 @@
     <ClInclude Include="application\actor\defenseObject\thunderTower\ThunderTower.h" />
     <ClInclude Include="application\actor\defenseObject\wall\Wall.h" />
     <ClInclude Include="application\actor\enemy\Enemy.h" />
+    <ClInclude Include="application\actor\enemy\EnemyAI.h" />
     <ClInclude Include="application\actor\enemy\EnemyController.h" />
     <ClInclude Include="application\actor\enemy\EnemyData.h" />
     <ClInclude Include="application\actor\enemy\HealthBar.h" />

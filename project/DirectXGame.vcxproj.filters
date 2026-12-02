@@ -663,6 +663,9 @@
     <ClCompile Include="application\actor\enemy\EnemyController.cpp">
       <Filter>application\actor\enemy</Filter>
     </ClCompile>
+    <ClCompile Include="application\actor\enemy\EnemyAI.cpp">
+      <Filter>application\actor\enemy</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="application\scene\TestPlayScene.h">
@@ -1173,6 +1176,9 @@
       <Filter>application\actor\system</Filter>
     </ClInclude>
     <ClInclude Include="application\actor\enemy\EnemyController.h">
+      <Filter>application\actor\enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\enemy\EnemyAI.h">
       <Filter>application\actor\enemy</Filter>
     </ClInclude>
   </ItemGroup>

@@ -66,7 +66,7 @@ void GameScene::Initialize() {
 	playerObject_ = CreateGameObject();
 
 	//ゴールの生成
-	goolObject_ = CreateGool();
+	goalObject_ = CreateGoal();
 
 	//敵のHPバーのマテリアルを作成
 	MaterialTexturePaths enemyHpBarMatTexPaths = {
@@ -369,7 +369,7 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 
 	//敵の操作を追加
 	EnemyController* controller = gameObject->AddComponent<EnemyController>();
-	controller->Setup(goolObject_,createFieldSystem_->GetMapChipField());
+	controller->Setup(goalObject_,createFieldSystem_->GetMapChipField());
 
 	//マップチップのコライダーを追加
 	MapChipCollider* mapChipCollider = gameObject->AddComponent<MapChipCollider>();
@@ -428,10 +428,10 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 }
 
 //ゴールの生成
-GameObject* GameScene::CreateGool() {
+GameObject* GameScene::CreateGoal() {
 	//ゲームオブジェクトを生成
 	GameObject* gameObject = CreateGameObject();
-	Vector3Int goolIndex = createFieldSystem_->GetMapChipField()->GetMapChipData().goolIndex;
+	Vector3Int goolIndex = createFieldSystem_->GetMapChipField()->GetMapChipData().goalIndex;
 	gameObject->GetTransform().translate = createFieldSystem_->GetMapChipField()->GetMapChipPositionByIndex(goolIndex);
 
 	gameObject->SetName("敵の目的地");

@@ -88,13 +88,13 @@ private://メンバ関数
 	/// ゴールの生成
 	/// </summary>
 	/// <returns>ゴール</returns>
-	GameObject* CreateGool();
+	GameObject* CreateGoal();
 private://メンバ変数
 	//プレイヤーのオブジェクト
 	GameObject* playerObject_ = nullptr;
 
 	//ゴールオブジェクト
-	GameObject* goolObject_ = nullptr;
+	GameObject* goalObject_ = nullptr;
 
 	//敵のオブジェクト
 	std::vector<GameObject*>enemyObjects_;

@@ -206,7 +206,7 @@ void MapChipField::LoadMapChipCsv(const std::string& filePath) {
 				status.type = MapChipType::kBlock;
 				status.height = height;
 				//プレイヤーの位置を保存
-				mapChipData_.goolIndex = {xIndex,height,zIndex};
+				mapChipData_.goalIndex = {xIndex,height,zIndex};
 			} else if(head == "R") {
 				//敵の目標位置だった場合
 				status.type = MapChipType::kRoad;

@@ -81,4 +81,11 @@ struct DefenseObjectData {
 	/// <param name="type">防衛オブジェクトのタイプ</param>
 	/// <returns>タイプにあったデータを取得</returns>
 	const std::vector<GameObject*>& GetDataByType(DefenseObjectType type)const;
+
+	/// <summary>
+	/// データの取得
+	/// </summary>
+	/// <param name="index">検索キー</param>
+	/// <returns>タイプにあったデータを取得</returns>
+	const std::vector<GameObject*>& GetDataByIndex(uint32_t index)const;
 };

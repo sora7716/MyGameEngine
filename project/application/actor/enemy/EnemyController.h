@@ -35,9 +35,8 @@ public://メンバ関数
 	/// <summary>
 	/// セットアップ
 	/// </summary>
-	/// <param name="target">目標</param>
 	/// <param name="mapChipField">マップチップフィールド</param>
-	void Setup(GameObject* target,MapChipField* mapChipField);
+	void Setup(MapChipField* mapChipField);
 
 	/// <summary>
 	/// 初期化
@@ -67,6 +66,12 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>コンポーネントのタイプ名</returns>
 	std::string GetTypeName()const;
+
+	/// <summary>
+	/// 進む方向を設定
+	/// </summary>
+	/// <param name="direction">進む方向</param>
+	void SetDirection(const Vector3& direction);
 private://メンバ関数
 	/// <summary>
 	/// 移動の初期化
@@ -82,6 +87,8 @@ private://メンバ変数
 	GameObject* gameObject_ = nullptr;
 	//敵
 	Enemy* enemy_ = nullptr;
+	//進む方向
+	Vector3 direction_ = {};
 	//移動コマンド
 	std::unique_ptr<MovementCommand>movementCommand_ = nullptr;
 	//ジャンプコマンド
@@ -90,8 +97,6 @@ private://メンバ変数
 	Behavior behaviorRequest_ = Behavior::kMove;
 	//振る舞い
 	Behavior behavior_ = Behavior::kCount;
-	//目標
-	GameObject* target_ = nullptr;
 	//マップチップフィールド
 	MapChipField* mapChipField_ = nullptr;
 };

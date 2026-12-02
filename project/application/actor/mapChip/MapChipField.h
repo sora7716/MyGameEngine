@@ -85,6 +85,18 @@ public://メンバ関数
 	/// <param name="index">インデックス</param>
 	/// <returns>衝突しているか</returns>
 	bool CheckOnCollisionMapChipBlock(const Vector3Int& index);
+
+	/// <summary>
+	/// 横幅の取得
+	/// </summary>
+	/// <returns>横幅</returns>
+	uint32_t GetHorizontal()const;
+
+	/// <summary>
+	/// 奥行幅の取得
+	/// </summary>
+	/// <returns>奥行幅</returns>
+	uint32_t GetLongitudinal()const;
 private://メンバ関数
 	/// <summary>
 	/// マップチップのリセット

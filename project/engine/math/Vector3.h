@@ -217,4 +217,7 @@ struct Vector3Int {
 
 	//Vector3からVector3Intへ変換
 	Vector3Int& operator=(const Vector3& v);
+
+	//加算
+	Vector3Int operator+(const Vector3Int& v)const;
 };

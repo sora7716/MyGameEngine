@@ -31,6 +31,7 @@
 #include "DefenseObjectSystem.h"
 #include "PatchSystem.h"
 #include "EnemyController.h"
+#include "EnemyAI.h"
 #include <array>
 using namespace mapChipDesc;
 
@@ -84,28 +85,29 @@ void GameScene::Initialize() {
 	enemyHpBarBgMat->SetParameter("color",Color::GetBlack());
 	enemyHpBarBgMat->SetParameter("enabledLighting",uint32_t{0});
 
+	//防衛オブジェクトの管理システムの生成
+	GameObject* defenseObjectSystemObject = CreateGameObject();
+	defenseObjectSystemObject->SetName("防衛オブジェクトシステム");
+	defenseObjectSystem_ = defenseObjectSystemObject->AddComponent<DefenseObjectSystem>();
+
 	//敵の生成
 	enemyObjects_.push_back(CreateEnemy({0.0f,2.0f,0.0f}));
 	enemyObjects_.push_back(CreateEnemy({1.0f,2.0f,0.0f}));
 	enemyObjects_.push_back(CreateEnemy({2.0f,2.0f,0.0f}));
-
-	//防衛オブジェクトの管理システムの生成
-	GameObject* defenseObjectSystemObject = CreateGameObject();
-	defenseObjectSystemObject->SetName("防衛オブジェクトシステム");
-	DefenseObjectSystem* defenseObjectSystem = defenseObjectSystemObject->AddComponent<DefenseObjectSystem>();
-	defenseObjectSystem->SetTargets(enemyObjects_);
+	//防衛オブジェクトに敵を設定
+	defenseObjectSystem_->SetTargets(enemyObjects_);
 
 	//防衛オブジェクトの設置システムの生成
 	GameObject* defensePlacementSystemObject = CreateGameObject();
 	defensePlacementSystemObject->SetName("防衛オブジェクトの設置システム");
 	defensePlacementSystem_ = defensePlacementSystemObject->AddComponent<DefensePlacementSystem>();
-	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,defenseObjectSystem);
+	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,defenseObjectSystem_);
 
 	//パッチシステムの生成
 	GameObject* patchSystemObject = CreateGameObject();
 	patchSystemObject->SetName("パッチシステム");
 	PatchSystem* patchSystem = patchSystemObject->AddComponent<PatchSystem>();
-	patchSystem->Setup(defenseObjectSystem);
+	patchSystem->Setup(defenseObjectSystem_);
 
 	//プレイヤーの作成
 	CreatePlayer();
@@ -369,7 +371,11 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 
 	//敵の操作を追加
 	EnemyController* controller = gameObject->AddComponent<EnemyController>();
-	controller->Setup(goalObject_,createFieldSystem_->GetMapChipField());
+	controller->Setup(createFieldSystem_->GetMapChipField());
+
+	//敵のAIを追加
+	EnemyAI* enemyAI = gameObject->AddComponent<EnemyAI>();
+	enemyAI->Setup(createFieldSystem_->GetMapChipField(),defenseObjectSystem_);
 
 	//マップチップのコライダーを追加
 	MapChipCollider* mapChipCollider = gameObject->AddComponent<MapChipCollider>();

@@ -71,6 +71,12 @@ public://メンバ関数
 	/// リセット
 	/// </summary>
 	void Reset()override;
+
+	/// <summary>
+	/// 起爆したかの取得
+	/// </summary>
+	/// <returns>起爆したか</returns>
+	bool IsDetonated()const;
 private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;

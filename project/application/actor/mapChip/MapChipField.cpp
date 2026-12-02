@@ -140,6 +140,16 @@ bool MapChipField::CheckOnCollisionMapChipBlock(const Vector3Int& index) {
 	return true;
 }
 
+//横幅の取得
+uint32_t MapChipField::GetHorizontal() const {
+	return horizontal_;
+}
+
+//奥行幅の取得
+uint32_t MapChipField::GetLongitudinal() const {
+	return longitudinal_;
+}
+
 // マップチップデータのリセット
 void MapChipField::ResetMapChipData() {
 	mapChipData_.data.clear();

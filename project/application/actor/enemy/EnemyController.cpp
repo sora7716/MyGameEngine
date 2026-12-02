@@ -19,10 +19,7 @@ EnemyController::~EnemyController() {
 }
 
 //セットアップ
-void EnemyController::Setup(GameObject* target,MapChipField* mapChipField) {
-	//目標を記録
-	assert(target);
-	target_ = target;
+void EnemyController::Setup(MapChipField* mapChipField) {
 	//マップチップフィールドを記録
 	assert(mapChipField);
 	mapChipField_ = mapChipField;
@@ -114,8 +111,9 @@ std::unique_ptr<Component> EnemyController::Clone(GameObject* gameObject) const 
 
 	//設定の複製
 	cloneInstance->SetEnabled(this->IsEnabled());
+	cloneInstance->Setup(this->mapChipField_);
 	cloneInstance->behaviorRequest_ = this->behaviorRequest_;
-	cloneInstance->target_ = this->target_;
+	cloneInstance->behavior_ = this->behavior_;
 
 	return cloneInstance;
 }
@@ -125,18 +123,19 @@ std::string EnemyController::GetTypeName() const {
 	return "EnemyController";
 }
 
+//進む方向を設定
+void EnemyController::SetDirection(const Vector3& direction) {
+	direction_ = direction;
+}
+
 //移動の初期化
 void EnemyController::InitializeMove() {
 }
 
 //移動の更新
 void EnemyController::UpdateMove() {
-	//今のいる位置から目標の位置まで
-	Vector3 toTarget = target_->GetWorldPos() - gameObject_->GetWorldPos();
-	//Y軸方向は考えないので0にする
-	toTarget.y = 0.0f;
 	//進む方向
-	Vector3 moveDir = toTarget.Normalize();
+	Vector3 moveDir = direction_;
 	//移動用に設定
 	movementCommand_->Setup(moveDir);
 

@@ -57,6 +57,12 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>HP</returns>
 	float GetHp()const;
+
+	/// <summary>
+	/// 壊れたか
+	/// </summary>
+	/// <returns>壊れたか</returns>
+	bool IsBreak()const;
 private://メンバ関数
 	/// <summary>
 	/// 死亡したか確認
@@ -67,6 +73,11 @@ private://メンバ関数
 	/// 自己回復
 	/// </summary>
 	void SelfHeal();
+
+	/// <summary>
+	/// リセット
+	/// </summary>
+	void Reset()override;
 private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
@@ -76,4 +87,6 @@ private://メンバ変数
 	float healInterval_ = 2.0f;
 	//回復までの時間(秒)
 	float healTimer_ = 0.0f;
+	//壊れたか
+	bool isBreak_ = false;
 };

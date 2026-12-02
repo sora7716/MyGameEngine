@@ -73,6 +73,11 @@ float Wall::GetHp() const {
 	return parameter_.hp;
 }
 
+//壊れたか
+bool Wall::IsBreak() const {
+	return isBreak_;
+}
+
 //死亡したか確認
 void Wall::CheckDeath() {
 	//死亡フラグがたったら
@@ -81,6 +86,8 @@ void Wall::CheckDeath() {
 	if(!health->IsDead()) {
 		return;
 	}
+	//壊れたか
+	isBreak_ = true;
 	//死亡していたら
 	gameObject_->SetIsActive(false);
 }
@@ -111,4 +118,9 @@ void Wall::SelfHeal() {
 		//回復させる
 		health->Heal(parameter_.healAmount);
 	}
+}
+
+//リセット
+void Wall::Reset() {
+	isBreak_ = false;
 }

@@ -98,10 +98,17 @@ void DefenseObjectSystem::Initialize() {
 
 //更新
 void DefenseObjectSystem::Update() {
+	//壁が壊されているか確認
+	CheckWallBroken();
+	//地雷が起爆しているか確認
+	CheckMineDetonated();
 }
 
 //オブジェクトを設置
 void DefenseObjectSystem::PlaceDefenseObject(const std::string& modelName,GameObject* previewObject) {
+	//経路の作り直しが必要か
+	isNeedsPathRebuild_ = true;
+
 	//モデルタイプをモデル名から取得
 	DefenseObjectType modelType = GetModelTypeByModelName(modelName);
 	//モデルタイプが存在しないものを指していた場合
@@ -235,6 +242,11 @@ DefenseObjectParam DefenseObjectSystem::GetDefenseObjectParam() {
 	return result;
 }
 
+//経路の作り直しが必要かを取得
+bool DefenseObjectSystem::IsNeedsPathRebuild() const {
+	return isNeedsPathRebuild_;
+}
+
 //ディフェンス用のオブジェクトの生成
 GameObject* DefenseObjectSystem::CreateDefenseObject(const std::string& modelName) {
 	//ゲームオブジェクトの生成
@@ -342,6 +354,11 @@ void DefenseObjectSystem::SetDefenseObjectParam(const DefenseObjectParam& param)
 		bow->SetTargets(targetObjects_);
 	}
 	arrowSystem_->SetAttackPower(bowParam_.arrowPower);
+}
+
+//経路の作り直しが必要かを設定
+void DefenseObjectSystem::SetIsNeedsPathRebuild(bool isNeedsPathRebuild) {
+	isNeedsPathRebuild_ = isNeedsPathRebuild;
 }
 
 //弓の探索範囲を取得
@@ -591,4 +608,56 @@ void DefenseObjectSystem::CreateHealthBar(Health* health,const std::shared_ptr<M
 	healthBarBgObject3d->SetMaterialInstance(0,scene_->GetMaterialInstance("hpBarBgMat"));
 	healthBarBgObject3d->SetBillboardDepthOffset(0.01f);
 	healthBarBgObject3d->SetBillboardHorizontalOffset(-halfFullWidth);
+}
+
+//壁が壊されているか確認
+void DefenseObjectSystem::CheckWallBroken() {
+	//作り直しが行われているなら
+	if(isNeedsPathRebuild_) {
+		return;
+	}
+
+	for(auto& defenseObject : defenseObjectData_.GetDataByType(DefenseObjectType::kWall)) {
+		//アクティブじゃなければ
+		if(!defenseObject->IsActive()) {
+			continue;
+		}
+
+		//壁を取得
+		Wall* wall = defenseObject->GetComponent<Wall>();
+		if(!wall) {
+			continue;
+		}
+
+		//壁が壊されていたら
+		if(wall->IsBreak()) {
+			isNeedsPathRebuild_ = true;
+		}
+	}
+}
+
+//地雷が起爆されているか確認
+void DefenseObjectSystem::CheckMineDetonated() {
+	//作り直しが行われているなら
+	if(isNeedsPathRebuild_) {
+		return;
+	}
+
+	for(auto& defenseObject : defenseObjectData_.GetDataByType(DefenseObjectType::kGameMine)) {
+		//アクティブじゃなければ
+		if(!defenseObject->IsActive()) {
+			continue;
+		}
+
+		//壁を取得
+		GameMine* gamaMine = defenseObject->GetComponent<GameMine>();
+		if(!gamaMine) {
+			continue;
+		}
+
+		//起爆しているか
+		if(gamaMine->IsDetonated()) {
+			isNeedsPathRebuild_ = true;
+		}
+	}
 }

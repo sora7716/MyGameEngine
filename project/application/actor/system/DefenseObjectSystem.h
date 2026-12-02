@@ -93,6 +93,12 @@ public://メンバ関数
 	void SetDefenseObjectParam(const DefenseObjectParam& param);
 
 	/// <summary>
+	/// 経路の作り直しが必要かを設定
+	/// </summary>
+	/// <param name="isNeedsPathRebuild">経路の作り直しが必要か</param>
+	void SetIsNeedsPathRebuild(bool isNeedsPathRebuild);
+
+	/// <summary>
 	/// 弓の探索範囲を取得
 	/// </summary>
 	/// <returns>弓の探索範囲</returns>
@@ -127,6 +133,12 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>パラメータ</returns>
 	DefenseObjectParam GetDefenseObjectParam();
+
+	/// <summary>
+	/// 経路の作り直しが必要かを取得
+	/// </summary>
+	/// <returns>経路の作り直しが必要か</returns>
+	bool IsNeedsPathRebuild()const;
 private://メンバ関数
 	/// <summary>
 	/// 防衛オブジェクトの生成
@@ -174,6 +186,16 @@ private://メンバ関数
 	/// <param name="health">HPの管理</param>
 	/// <param name="materialInstance">マテリアルインスタンス</param>
 	void CreateHealthBar(Health* health,const std::shared_ptr<MaterialInstance>& materialInstance);
+
+	/// <summary>
+	/// 壁が壊されているか確認
+	/// </summary>
+	void CheckWallBroken();
+
+	/// <summary>
+	/// 地雷が起爆されているか確認
+	/// </summary>
+	void CheckMineDetonated();
 private://定数
 	static const inline uint32_t kDefenseObjectMaxCount = 32;
 private://メンバ変数
@@ -216,5 +238,8 @@ private://メンバ変数
 	DefenseObjectData defenseObjectData_;
 	//防衛オブジェクトのHP
 	float defenseObjectHP_ = 10.0f;
+
+	//経路の作り直しが必要か
+	bool isNeedsPathRebuild_ = true;
 };
 

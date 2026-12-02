@@ -9,6 +9,7 @@ class BoxCollider;
 class FollowCameraController;
 class CameraControlComponent;
 class DefensePlacementSystem;
+class DefenseObjectSystem;
 class CreateFieldSystem;
 
 //移動用のコマンドモード
@@ -105,8 +106,11 @@ private://メンバ変数
 	FollowCameraController* followCamera_ = nullptr;
 	CameraControlComponent* cameraControlComponent_ = nullptr;
 
-	//防衛システム
+	//防衛配置システム
 	DefensePlacementSystem* defensePlacementSystem_ = nullptr;
+	
+	//防衛オブジェクトシステム
+	DefenseObjectSystem* defenseObjectSystem_ = nullptr;
 
 	//フィールド生成システム
 	CreateFieldSystem* createFieldSystem_ = nullptr;

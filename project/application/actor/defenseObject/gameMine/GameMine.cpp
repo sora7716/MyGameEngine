@@ -78,3 +78,8 @@ void GameMine::RegisterExplosionIndicator(Indicator* indicator) {
 void GameMine::Reset() {
 	isDetonated_ = false;
 }
+
+//起爆したかの取得
+bool GameMine::IsDetonated() const {
+	return isDetonated_;
+}

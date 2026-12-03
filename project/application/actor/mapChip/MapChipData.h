@@ -9,7 +9,7 @@ namespace mapChipDesc {
 	enum class MapChipType :uint32_t {
 		kBlank, // 空白
 		kBlock,  // ブロック
-		kPlayer,//プレイヤー
+		kRoad,//道
 	};
 
 	//マップチップの状態
@@ -22,6 +22,7 @@ namespace mapChipDesc {
 	struct MapChipData {
 		std::vector<std::vector<MapChipStatus>> data;
 		Vector3Int playerIndex;//プレイヤーの位置のマップ番号
+		Vector3Int goalIndex;//敵の目標位置のマップ番号
 	};
 
 	//範囲矩形

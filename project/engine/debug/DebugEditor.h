@@ -261,6 +261,12 @@ private://メンバ関数
 	/// パフォーマンスの描画
 	/// </summary>
 	void DrawPerformance();
+
+	/// <summary>
+	/// 子オブジェクトを表示
+	/// </summary>
+	/// <param name="parent">親</param>
+	void DrawGameObjectChildren(GameObject* parent);
 private://定数
 	//ゲームオブジェクトをDragAndDropで動かす用のpayloadType
 	static inline const std::string kGameObjectPayloadType = "GameObjectPayload";

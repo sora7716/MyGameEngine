@@ -29,7 +29,10 @@ void BaseDefenseObject::Update() {
 //接触した瞬間
 void BaseDefenseObject::OnTriggerEnter(BaseCollider* other) {
 	if(other->GetOwner()->GetTag() == "DefenseObject") {
-		overlapCount_++;
+		//Boxコライダーのときだけ
+		if(other->GetColliderType() == ColliderType::kBox) {
+			overlapCount_++;
+		}
 	}
 }
 
@@ -47,6 +50,10 @@ void BaseDefenseObject::OnTriggerExit(BaseCollider* other) {
 //コンポーネントのタイプ名を返す
 std::string BaseDefenseObject::GetTypeName() const {
 	return "BaseDefenseObject";
+}
+
+//リセット
+void BaseDefenseObject::Reset() {
 }
 
 //設置物と重なっているを取得

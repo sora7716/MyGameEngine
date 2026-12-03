@@ -90,6 +90,13 @@ public://メンバ関数
 	void ReplaceGameObjectTag(const std::string& oldTag,const std::string& newTag);
 
 	/// <summary>
+	/// 実際に使う名前に変換
+	/// </summary>
+	/// <param name="name">使用したい名前の候補</param>
+	/// <returns>実際に使用する名前</returns>
+	std::string ResolveGameObjectName(const std::string& name)const;
+
+	/// <summary>
 	/// 空のゲームオブジェクトを生成
 	/// </summary>
 	/// <returns>空のゲームオブジェクト</returns>
@@ -102,6 +109,13 @@ public://メンバ関数
 	/// <param name="textureFilePaths">使用するテクスチャのパス</param>
 	/// <param name="pixelShaderName">ピクセルシェーダ名</param>
 	void AddMaterialInstance(const std::string& name,const MaterialTexturePaths& textureFilePaths,const std::string& pixelShaderName = "Standard.PS.hlsl");
+
+	/// <summary>
+	/// マテリアルインスタンスの追加
+	/// </summary>
+	/// <param name="name">名前</param>
+	/// <param name="pixelShaderName">ピクセルシェーダ名</param>
+	void AddMaterialInstance(const std::string& name,const std::string& pixelShaderName = "Standard.PS.hlsl");
 
 	/// <summary>
 	/// マテリアルインスタンスを取得
@@ -151,6 +165,14 @@ public://メンバ関数
 	Camera* GetDebugCamera()const;
 private://メンバ関数
 	/// <summary>
+	/// 指定したリストに同じ名前のゲームオブジェクトが存在するか
+	/// </summary>
+	/// <param name="gameObjects">調べるリスト</param>
+	/// <param name="name">名前</param>
+	/// <returns>存在するか</returns>
+	bool ContainsGameObjectName(const std::vector<std::unique_ptr<GameObject>>& gameObjects,const std::string& name)const;
+
+	/// <summary>
 	/// 名前を重複しないようにする
 	/// </summary>
 	/// <param name="baseName">元の名前</param>
@@ -167,6 +189,8 @@ private://メンバ変数
 	std::unique_ptr<AbstractSceneFactory> sceneFactory_ = nullptr;
 	//ゲームオブジェクトの一覧
 	std::vector<std::unique_ptr<GameObject>> gameObjects_;
+	//ゲームオブジェクトの待ちリスト
+	std::vector<std::unique_ptr<GameObject>> pendingGameObjects_;
 	//マテリアルインスタンスの一覧
 	std::unordered_map<std::string,std::shared_ptr<MaterialInstance>>materialInstances_;
 	//シーンで必要なもの

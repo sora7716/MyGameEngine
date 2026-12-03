@@ -7,7 +7,7 @@
 //前方宣言
 class Object3d;
 class IState;
-class ArrowSystem;
+class ArrowManager;
 
 /// <summary>
 /// 弓タワー
@@ -36,7 +36,8 @@ public://メンバ関数
 	/// セットアップ
 	/// </summary>
 	/// <param name="arrowSystem">矢の管理システム</param>
-	void Setup(ArrowSystem* arrowSystem);
+	/// <param name="scanRadius">探索する範囲</param>
+	void Setup(ArrowManager* arrowSystem,float scanRadius);
 
 	/// <summary>
 	/// 初期化
@@ -80,6 +81,12 @@ public://メンバ関数
 	void SetFireRequest(bool request);
 
 	/// <summary>
+	/// 攻撃のインターバルを設定
+	/// </summary>
+	/// <param name="interval">インターバル</param>
+	void SetAttackInterval(float interval);
+
+	/// <summary>
 	/// スキャンする半径の取得
 	/// </summary>
 	/// <returns>スキャンする半径</returns>
@@ -108,6 +115,12 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>攻撃対象</returns>
 	GameObject* GetAttackTarget()const;
+
+	/// <summary>
+	/// 攻撃のインターバルを取得
+	/// </summary>
+	/// <returns>攻撃のインターバル</returns>
+	float GetAttackInterval()const;
 private://メンバ関数
 	/// <summary>
 	/// 攻撃範囲を設定
@@ -128,7 +141,7 @@ private://メンバ変数
 	//攻撃対象
 	GameObject* attackTarget_ = nullptr;
 	//矢の管理システム
-	ArrowSystem* arrowSystem_ = nullptr;
+	ArrowManager* arrowSystem_ = nullptr;
 
 	//振る舞いの要求
 	Behavior behaviorRequest_ = Behavior::kScan;
@@ -158,7 +171,10 @@ private://メンバ変数
 	//探索をする最大角度(度)
 	float maxScanRotate_ = 75.0f;
 	//探索している距離
-	float scanRadius_ = 3.0f;
+	float scanRadius_ = 0.0f;
 	//頭の行列
 	Matrix4x4 headModelMatrix_ = {};
+
+	//攻撃のインターバル
+	float attackInterval_ = 0.0f;
 };

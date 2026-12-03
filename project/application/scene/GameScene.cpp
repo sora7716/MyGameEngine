@@ -25,10 +25,14 @@
 #include "ImGuiManager.h"
 #include "CreateFieldSystem.h"
 #include "DefensePlacementSystem.h"
-#include "ArrowSystem.h"
-#include "Health.h"
 #include "Enemy.h"
+#include "Health.h"
 #include "HealthBar.h"
+#include "DefenseObjectManager.h"
+#include "PatchSystem.h"
+#include "EnemyController.h"
+#include "EnemyAI.h"
+#include "PathfindingSystem.h"
 #include <array>
 using namespace mapChipDesc;
 
@@ -45,25 +49,6 @@ void GameScene::Initialize() {
 	//基底クラスの初期化
 	BaseScene::Initialize();
 
-#ifdef _DEBUG
-	//移動用コマンドの生成
-	movementCommands_.resize(static_cast<uint32_t>(MovementCommandMode::kCount));
-	for(std::unique_ptr<MovementCommand>& movementCommand : movementCommands_) {
-		movementCommand = std::make_unique<MovementCommand>();
-	}
-	//前へ移動
-	movementCommands_[static_cast<uint32_t>(MovementCommandMode::kMoveFowerd)]->Setup({0.0f,0.0f,1.0f});
-	//後ろへ移動
-	movementCommands_[static_cast<uint32_t>(MovementCommandMode::kMoveBack)]->Setup({0.0f,0.0f,-1.0f});
-	//右へ移動
-	movementCommands_[static_cast<uint32_t>(MovementCommandMode::kMoveRight)]->Setup({1.0f,0.0f,0.0f});
-	//左へ移動
-	movementCommands_[static_cast<uint32_t>(MovementCommandMode::kMoveLeft)]->Setup({-1.0f,0.0f,0.0f});
-#endif // _DEBUG
-
-	//スティックの移動用コマンドを生成
-	jumpCommand_ = std::make_unique<JumpCommand>();
-
 	//カメラの生成
 	cameraObject_ = CreateCamera();
 
@@ -74,23 +59,16 @@ void GameScene::Initialize() {
 	CreateSkyBox();
 
 	//フィールド生成システムの生成
-	createFieldSystem_ = CreateFieldSystem::Create(this,"map_04.csv");
+	GameObject* createFieldSystemObject = CreateGameObject();
+	createFieldSystemObject->SetName("フィールド生成システム");
+	createFieldSystem_ = createFieldSystemObject->AddComponent<CreateFieldSystem>();
+	createFieldSystem_->Setup("map_04.csv");
 
 	//プレイヤーのゲームオブジェクトを生成
 	playerObject_ = CreateGameObject();
 
-	//矢の管理すステムの生成
-	arrowSystem_ = ArrowSystem::Create(this);
-	//矢の攻撃力を設定
-	arrowSystem_->SetAttackPower(20.0f);
-
-	//防衛オブジェクトの設置システムの生成
-	defensePlacementSystem_ = DefensePlacementSystem::Create(this,createFieldSystem_->GetMapChipField(),playerObject_,arrowSystem_.get());
-
-	//プレイヤーの作成
-	CreatePlayer();
-	//カメラのターゲットを追加
-	followCamera_->SetTarget(playerObject_);
+	//ゴールの生成
+	goalObject_ = CreateGoal();
 
 	//敵のHPバーのマテリアルを作成
 	MaterialTexturePaths enemyHpBarMatTexPaths = {
@@ -102,24 +80,52 @@ void GameScene::Initialize() {
 	enemyHpBarMat->SetParameter("color",Color::GetRed());
 	enemyHpBarMat->SetParameter("enabledLighting",uint32_t{0});
 
-	//敵のHPバーの背景のマテリアル
-	AddMaterialInstance("enemyHpBarBgMat",enemyHpBarMatTexPaths);
-	MaterialInstance* enemyHpBarBgMat = FindMaterialInstance("enemyHpBarBgMat");
+	//HPバーの背景のマテリアル
+	AddMaterialInstance("hpBarBgMat",enemyHpBarMatTexPaths);
+	MaterialInstance* enemyHpBarBgMat = FindMaterialInstance("hpBarBgMat");
 	enemyHpBarBgMat->SetParameter("color",Color::GetBlack());
 	enemyHpBarBgMat->SetParameter("enabledLighting",uint32_t{0});
+
+	//防衛オブジェクトの管理の生成
+	GameObject* defenseObjectManagerObject = CreateGameObject();
+	defenseObjectManagerObject->SetName("防衛オブジェクト管理");
+	//防衛オブジェクトシステムの追加
+	DefenseObjectManager* defenseObjectManager = defenseObjectManagerObject->AddComponent<DefenseObjectManager>();
+
+	//経路探索システムの生成
+	GameObject* pathfindingSystemObject = CreateGameObject();
+	pathfindingSystemObject->SetName("経路探索システム");
+	//探索システムの追加
+	pathfindingSystem_ = pathfindingSystemObject->AddComponent<PathfindingSystem>();
+	pathfindingSystem_->Setup(createFieldSystem_->GetMapChipField(),defenseObjectManager);
 
 	//敵の生成
 	enemyObjects_.push_back(CreateEnemy({0.0f,2.0f,0.0f}));
 	enemyObjects_.push_back(CreateEnemy({1.0f,2.0f,0.0f}));
 	enemyObjects_.push_back(CreateEnemy({2.0f,2.0f,0.0f}));
+	//防衛オブジェクトに敵を設定
+	defenseObjectManager->SetTargets(enemyObjects_);
+
+	//防衛オブジェクトの設置システムの生成
+	GameObject* defensePlacementSystemObject = CreateGameObject();
+	defensePlacementSystemObject->SetName("防衛オブジェクトの設置システム");
+	defensePlacementSystem_ = defensePlacementSystemObject->AddComponent<DefensePlacementSystem>();
+	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,defenseObjectManager);
+
+	//パッチシステムの生成
+	GameObject* patchSystemObject = CreateGameObject();
+	patchSystemObject->SetName("パッチシステム");
+	PatchSystem* patchSystem = patchSystemObject->AddComponent<PatchSystem>();
+	patchSystem->Setup(defenseObjectManager);
+
+	//プレイヤーの作成
+	CreatePlayer();
+	//カメラのターゲットを追加
+	followCamera_->SetTarget(playerObject_);
 }
 
 //更新のステート
 void GameScene::UpdateState() {
-	//防衛オブジェクトの設置システムの更新
-	defensePlacementSystem_->Update();
-	//敵の設定
-	defensePlacementSystem_->SetEnemies(enemyObjects_);
 }
 
 //デバッグ
@@ -182,6 +188,24 @@ GameObject* GameScene::CreateSkyBox() {
 //プレイヤーの作成
 void GameScene::CreatePlayer() {
 	//コマンドの生成
+#ifdef _DEBUG
+//移動用コマンドの生成
+	std::vector<std::unique_ptr<MovementCommand>> movementCommands(static_cast<uint32_t>(MovementCommandMode::kCount));
+	for(std::unique_ptr<MovementCommand>& movementCommand : movementCommands) {
+		movementCommand = std::make_unique<MovementCommand>();
+	}
+	//前へ移動
+	movementCommands[static_cast<uint32_t>(MovementCommandMode::kMoveFowerd)]->Setup({0.0f,0.0f,1.0f});
+	//後ろへ移動
+	movementCommands[static_cast<uint32_t>(MovementCommandMode::kMoveBack)]->Setup({0.0f,0.0f,-1.0f});
+	//右へ移動
+	movementCommands[static_cast<uint32_t>(MovementCommandMode::kMoveRight)]->Setup({1.0f,0.0f,0.0f});
+	//左へ移動
+	movementCommands[static_cast<uint32_t>(MovementCommandMode::kMoveLeft)]->Setup({-1.0f,0.0f,0.0f});
+#endif // _DEBUG
+
+	//スティックの移動用コマンドを生成
+	std::unique_ptr<JumpCommand>jumpCommand = std::make_unique<JumpCommand>();
 	//カメラ操作用のコマンド
 	std::unique_ptr<StickCameraControlCommand>stickCameraControlCommand = std::make_unique<StickCameraControlCommand>();
 	//スティックの移動用コマンド
@@ -251,9 +275,9 @@ void GameScene::CreatePlayer() {
 	inputComponent->AddAxisInput(StickType::kRight,std::move(stickCameraControlCommand->Clone()));
 
 	//ジャンプコマンドを追加
-	jumpCommand_->SetJumpComponent(jumpComponent);
+	jumpCommand->SetJumpComponent(jumpComponent);
 	//ジャンプコマンドを追加
-	inputComponent->AddInputState(XboxInputType::kA,InputPhase::kPressed,std::move(jumpCommand_->Clone()));
+	inputComponent->AddInputState(XboxInputType::kA,InputPhase::kPressed,std::move(jumpCommand->Clone()));
 
 	//設置予定地の表示/非表示コマンドを追加
 	placementPreviewCommand->SetPlacementPreviewComponent(defensePlacementSystem_->GetPlacementPreview());
@@ -297,11 +321,11 @@ void GameScene::CreatePlayer() {
 		//入力キーを取得
 		char key = moveKeyList[i];
 		//移動用機能を追加
-		movementCommands_[i]->SetMovementComponent(movementComponent);
+		movementCommands[i]->SetMovementComponent(movementComponent);
 		//移動コマンドを追加
-		inputComponent->AddInputState(static_cast<BYTE>(key),InputPhase::kHeld,std::move(movementCommands_[i]->Clone()));
+		inputComponent->AddInputState(static_cast<BYTE>(key),InputPhase::kHeld,std::move(movementCommands[i]->Clone()));
 	}
-	inputComponent->AddInputState(static_cast<BYTE>(DIK_SPACE),InputPhase::kPressed,std::move(jumpCommand_->Clone()));
+	inputComponent->AddInputState(static_cast<BYTE>(DIK_SPACE),InputPhase::kPressed,std::move(jumpCommand->Clone()));
 #endif // _DEBUG
 
 	//プレイヤーの設定
@@ -334,17 +358,38 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 	//Enemyを追加
 	gameObject->AddComponent<Enemy>();
 
+	//移動用コンポーネントの追加
+	MovementComponent* movement = gameObject->AddComponent<MovementComponent>();
+	//移動用の機能のセットアップ
+	float moveSpeed = 2.5f;//移動速度
+	float moveResponse = 6.0f;//移動した際のレスポンス
+	movement->Setup(moveSpeed,moveResponse);
+	//ジャンプ用コンポーネントの追加
+	JumpComponent* jump = gameObject->AddComponent<JumpComponent>();
+	float jumpSpeed_ = 7.0f;
+	jump->Setup(jumpSpeed_);
+
 	//リジッドボディを追加
-	gameObject->AddComponent<RigidBody>();
+	RigidBody* rigidBody = gameObject->AddComponent<RigidBody>();
+	movement->SetRigidBody(rigidBody);
+	jump->SetRigidBody(rigidBody);
 
 	//HPを設定
 	Health* health = gameObject->AddComponent<Health>();
 	health->SetMaxHp(100.0f);
 
+	//敵の操作を追加
+	EnemyController* controller = gameObject->AddComponent<EnemyController>();
+	controller->Setup(createFieldSystem_->GetMapChipField());
+
+	//敵のAIを追加
+	EnemyAI* enemyAI = gameObject->AddComponent<EnemyAI>();
+	enemyAI->Setup(createFieldSystem_->GetMapChipField(),pathfindingSystem_);
+
 	//マップチップのコライダーを追加
 	MapChipCollider* mapChipCollider = gameObject->AddComponent<MapChipCollider>();
 	//マップチップコライダーのセットアップ
-	Vector3 hitBoxSize = {0.8f,0.8f,0.8f};
+	Vector3 hitBoxSize = {0.8f,1.5f,0.8f};
 	mapChipCollider->Setup(createFieldSystem_->GetMapChipField(),hitBoxSize);
 
 	//BoxColliderの追加
@@ -361,7 +406,7 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 	//Object3dの追加
 	Object3d* healthBarObject3d = healthObject->AddComponent<Object3d>();
 	healthBarObject3d->SetModel("healthBar");
-	healthBarObject3d->SetRenderTransformMode(RenderTransformMode::kBillboard);
+	healthBarObject3d->SetRenderTransformMode(RenderTransformMode::kScreenAlignedBillboard);
 	healthBarObject3d->SetMaterialInstance(0,GetMaterialInstance("enemyHpBarMat"));
 
 	//HealthBarを追加
@@ -389,10 +434,25 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 	//Object3dの追加
 	Object3d* healthBarBgObject3d = healthBarBgObject->AddComponent<Object3d>();
 	healthBarBgObject3d->SetModel("healthBar");
-	healthBarBgObject3d->SetRenderTransformMode(RenderTransformMode::kBillboard);
-	healthBarBgObject3d->SetMaterialInstance(0,GetMaterialInstance("enemyHpBarBgMat"));
+	healthBarBgObject3d->SetRenderTransformMode(RenderTransformMode::kScreenAlignedBillboard);
+	healthBarBgObject3d->SetMaterialInstance(0,GetMaterialInstance("hpBarBgMat"));
 	healthBarBgObject3d->SetBillboardDepthOffset(0.01f);
 	healthBarBgObject3d->SetBillboardHorizontalOffset(-halfFullWidth);
 
+	return gameObject;
+}
+
+//ゴールの生成
+GameObject* GameScene::CreateGoal() {
+	//ゲームオブジェクトを生成
+	GameObject* gameObject = CreateGameObject();
+	Vector3Int goolIndex = createFieldSystem_->GetMapChipField()->GetMapChipData().goalIndex;
+	gameObject->GetTransform().translate = createFieldSystem_->GetMapChipField()->GetMapChipPositionByIndex(goolIndex);
+
+	gameObject->SetName("敵の目的地");
+
+	//Object3dの追加
+	Object3d* object3d = gameObject->AddComponent<Object3d>();
+	object3d->SetModel("stoneGate");
 	return gameObject;
 }

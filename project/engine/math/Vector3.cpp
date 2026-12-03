@@ -339,3 +339,12 @@ Vector3Int& Vector3Int::operator=(const Vector3& v) {
 	z = static_cast<int32_t>(v.z);
 	return *this;
 }
+
+//加算
+Vector3Int Vector3Int::operator+(const Vector3Int& v) const {
+	Vector3Int result = {};
+	result.x = x + v.x;
+	result.y = y + v.y;
+	result.z = z + v.z;
+	return result;
+}

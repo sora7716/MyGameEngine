@@ -17,60 +17,41 @@
 #include "GameMine.h"
 #include "Indicator.h"
 #include "SphereCollider.h"
+#include "Health.h"
+#include "HealthBar.h"
+#include "Logger.h"
+#include "ExplosionManager.h"
+#include "DefenseObjectManager.h"
 #include <cassert>
 using namespace mapChipDesc;
 
-//生成
-std::unique_ptr<DefensePlacementSystem> DefensePlacementSystem::Create(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem) {
-	std::unique_ptr<DefensePlacementSystem>instance = std::make_unique<DefensePlacementSystem>();
-	instance->Initialize(scene,mapChipField,playerObject,arrowSystem);
-	return instance;
-}
-
 //コンストラクタ
-DefensePlacementSystem::DefensePlacementSystem() {
+DefensePlacementSystem::DefensePlacementSystem(GameObject* gameObject) :Component(gameObject) {
 }
 
 //デストラクタ
 DefensePlacementSystem::~DefensePlacementSystem() {
 }
 
-//初期化
-void DefensePlacementSystem::Initialize(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem) {
-	//シーンの記録
-	assert(scene);
-	scene_ = scene;
+//セットアップ
+void DefensePlacementSystem::Setup(MapChipField* mapChipField,GameObject* playerObject,DefenseObjectManager* defenseObjectManager) {
 	//マップチップフィールドの記録
 	assert(mapChipField);
 	mapChipField_ = mapChipField;
 	//プレイヤーのゲームオブジェクトを記録
 	assert(playerObject);
 	playerObject_ = playerObject;
-	//矢の管理システムを記録
-	assert(arrowSystem);
-	arrowSystem_ = arrowSystem;
+	//防衛オブジェクトの管理システムを記録
+	assert(defenseObjectManager);
+	defenseObjectSystem_ = defenseObjectManager;
+}
 
-	//モデル一覧を登録
-	defenseObjectModelNameList_.push_back("wall");
-	defenseObjectModelNameList_.push_back("thunderTower");
-	defenseObjectModelNameList_.push_back("freezeTower");
-	defenseObjectModelNameList_.push_back("bowTower");
-	defenseObjectModelNameList_.push_back("gameMine");
+//初期化
+void DefensePlacementSystem::Initialize() {
+	scene_ = GetOwner()->GetCurrentScene();
 
 	//オブジェクトの設置予定地の生成
 	CreatePlacementPreview();
-
-	//テクスチャファイルパス
-	MaterialTexturePaths textureFilePaths = {
-		.textureFilePath = "textures/white1x1.png",
-		.environmentMap = "textures/skybox_cube.dds"
-	};
-
-	//弓のインジケータのマテリアルを作成
-	scene->AddMaterialInstance("BowIndicatorMaterial",textureFilePaths);
-	MaterialInstance* bowIndicatorMat = scene->FindMaterialInstance("BowIndicatorMaterial");
-	bowIndicatorMat->SetParameter("color",Color::ColorCodeTransform("#F5AD5580"));
-	bowIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
 }
 
 //更新
@@ -89,9 +70,22 @@ void DefensePlacementSystem::Update() {
 	UpdatePlacementPreviewObject();
 }
 
-//敵の設定
-void DefensePlacementSystem::SetEnemies(const std::vector<GameObject*>& enemyObjects) {
-	enemyObjects_ = enemyObjects;
+//複製
+std::unique_ptr<Component> DefensePlacementSystem::Clone(GameObject* gameObject) const {
+	std::unique_ptr<DefensePlacementSystem>cloneInstance = std::make_unique<DefensePlacementSystem>(gameObject);
+
+	cloneInstance->SetEnabled(this->IsEnabled());
+
+	cloneInstance->mapChipField_ = this->mapChipField_;
+	cloneInstance->playerObject_ = this->playerObject_;
+	cloneInstance->defenseObjectSystem_ = this->defenseObjectSystem_;
+	cloneInstance->isPlacementEnabled_ = this->isPlacementEnabled_;
+	return cloneInstance;
+}
+
+//コンポーネントのタイプ名を返す
+std::string DefensePlacementSystem::GetTypeName() const {
+	return "DefensePlacementSystem";
 }
 
 //設置予定を表示/非表示の取得
@@ -116,6 +110,10 @@ DefensePlaceComponent* DefensePlacementSystem::GetDefensePlace() const {
 
 //オブジェクトの設置予定地の生成
 void DefensePlacementSystem::CreatePlacementPreview() {
+	//マテリアルを生成
+	scene_->AddMaterialInstance("previewMat");//防衛オブジェクト
+	scene_->AddMaterialInstance("previewIndicatorMat");//インジケータ
+
 	//ゲームオブジェクトを生成
 	placementPreviewObject_ = scene_->CreateGameObject();
 	GameObject* gameObject = placementPreviewObject_;
@@ -135,7 +133,7 @@ void DefensePlacementSystem::CreatePlacementPreview() {
 	//設置物の切り替え用機能を追加
 	placementSwitchComponent_ = gameObject->AddComponent<PlacementSwitchComponent>();
 	//設置物の切り替え用機能のセットアップ
-	placementSwitchComponent_->Setup(defenseObjectModelNameList_);
+	placementSwitchComponent_->Setup(kDefenseObjectModelNameList);
 
 	//オブジェクトの設置する機能を追加
 	defensePlaceComponent_ = gameObject->AddComponent<DefensePlaceComponent>();
@@ -146,6 +144,12 @@ void DefensePlacementSystem::CreatePlacementPreview() {
 	//衝突判定を設定
 	placementPreviewBoxCollider_ = gameObject->AddComponent<BoxCollider>();
 	placementPreviewBoxCollider_->SetIsTrigger(true);
+
+	//インジケータを作成
+	placementPreviewIndicatorObject_ = scene_->CreateGameObject();
+	placementPreviewIndicatorObject_->AttachTo(gameObject,false);
+	//Object3dの追加
+	placementPreviewIndicatorObject3d_ = placementPreviewIndicatorObject_->AddComponent<Object3d>();
 }
 
 //オブジェクトのおける位置のインデックスを取得
@@ -170,7 +174,7 @@ bool DefensePlacementSystem::TryGetPlacementIndex(const Vector3& position,Vector
 
 	//現在のモデルが壁だった場合
 	std::string modelName = placementSwitchComponent_->GetCurrentModelName();
-	if(modelName == defenseObjectModelNameList_[static_cast<uint32_t>(DefenseModelType::kWall)]) {
+	if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kWall)) {
 		//モデルの向きを取得
 		DefenseOrientation orientation = defenseRotationComponent_->GetDefenseOrientation();
 		//横回転の場合
@@ -246,31 +250,11 @@ void DefensePlacementSystem::CreateDefenseObject() {
 		return;
 	}
 
-	//ゲームオブジェクトの生成
-	GameObject* gameObject = scene_->CreateGameObject();
-	gameObject->SetName("ディフェンスオブジェクト");
-	//タグを設定
-	gameObject->SetTag("DefenseObject");
-	//Transformをコピー
-	gameObject->GetTransform() = placementPreviewObject_->GetTransform();
-
-	//Object3dを追加
-	Object3d* object3d = gameObject->AddComponent<Object3d>();
+	//モデル名を取得
 	std::string modelName = placementSwitchComponent_->GetCurrentModelName();
-	object3d->SetModel(modelName);
-	//LODの設定
-	object3d->SetLODDistances({5.0f,8.0f,15.0f});
 
-	//モデルによってコンポーネントを変更する
-	AddComponentsByModelName(modelName,gameObject);
-
-	//モデルごとにインジケーターを生成する
-	CreateRangeIndicator(modelName,gameObject);
-
-	//衝突判定を設定
-	BoxCollider* boxCollider = gameObject->AddComponent<BoxCollider>();
-	//モデル名によってコライダー形や位置を変更
-	SwitchDefenseObjectCollider(modelName,boxCollider);
+	//防衛オブジェクトの設置
+	defenseObjectSystem_->PlaceDefenseObject(modelName,placementPreviewObject_);
 }
 
 //オブジェクトの設置予定地の更新
@@ -284,6 +268,8 @@ void DefensePlacementSystem::UpdatePlacementPreviewObject() {
 	if(!placementPreviewComponent_->GetEnabledRequest()) {
 		//衝突判定
 		placementPreviewBoxCollider_->SetEnabled(false);
+		//インジケータも非表示
+		placementPreviewIndicatorObject3d_->SetEnabled(false);
 		return;
 	}
 
@@ -293,7 +279,7 @@ void DefensePlacementSystem::UpdatePlacementPreviewObject() {
 	//モデル名
 	std::string modelName = placementSwitchComponent_->GetCurrentModelName();
 	//モデル名によってコライダー形や位置を変更
-	SwitchDefenseObjectCollider(modelName,placementPreviewBoxCollider_);
+	defenseObjectSystem_->SwitchDefenseObjectCollider(modelName,placementPreviewBoxCollider_);
 
 	//ブロックのおける位置を探す
 	Matrix4x4 worldMatrix = Matrix4x4::Identity4x4();
@@ -309,119 +295,116 @@ void DefensePlacementSystem::UpdatePlacementPreviewObject() {
 	//ブロックのおけるワールド座標の取得
 	Vector3 placementPreviewPos = mapChipField_->GetMapChipPositionByIndex(placementPreviewIndex_);
 
+
+	//マテリアルインスタンスを取得
+	MaterialInstance* previewMat = scene_->FindMaterialInstance("previewMat");
+	MaterialInstance* previewIndicatorMat = scene_->FindMaterialInstance("previewIndicatorMat");
 	//マテリアルの色を設定
-	Color materialColor = {1.0f,0.0f,0.0f,0.5f};
+	Color previewMatColor = {1.0f,0.0f,0.0f,0.5f};
+	//インジケータの色
+	Color previewIndicatorMatColor = {1.0f,0.12f,0.12f,0.5f};
 
 	//おける位置にいる場合
 	if(isPlacementEnabled_ && !defenseObject_->IsOverlappingDefense()) {
 		//おける位置にいた場合マテリアルを変更
-		materialColor = {0.0f,1.0f,0.0f,0.5f};
+		previewMatColor = {0.06f,0.65f,0.27f,0.65f};
+		//インジケータの色
+		previewIndicatorMatColor = {0.06f,0.65f,0.27f,0.2f};
 	}
+	//色をマテリアルインスタンスに設定
+	previewMat->SetParameter("color",previewMatColor);
+	//ライティングを切る
+	previewMat->SetParameter("enabledLighting",uint32_t{0});
+
+	//インジケータの色を設定
+	previewIndicatorMat->SetParameter("color",previewIndicatorMatColor);
+	//ライティングを切る
+	previewIndicatorMat->SetParameter("enabledLighting",uint32_t{0});
 
 	//各メッシュにカラーを設定
 	for(uint32_t i = 0; i < placementPreviewObject3d_->GetMaterialInstances().size(); i++) {
-		placementPreviewObject3d_->SetMaterialParameter(i,"color",materialColor);
-		placementPreviewObject3d_->SetMaterialParameter(i,"enabledLighting",uint32_t(0));
+		placementPreviewObject3d_->SetMaterialInstance(i,scene_->GetMaterialInstance("previewMat"));
 	}
+
+	//インジケータの生成
+	SwitchPlacementIndicator(modelName,scene_->GetMaterialInstance("previewIndicatorMat"));
 
 	//座標を設定
 	placementPreviewComponent_->SetPosition(placementPreviewPos);
 }
 
-//ディフェンス用のオブジェクトのタイプによってコライダーの形や位置を切り替え
-void DefensePlacementSystem::SwitchDefenseObjectCollider(const std::string& modelName,BoxCollider* boxCollider) {
-	//サイズのリセット
-	boxCollider->SetSize(Vector3::GetOne() / 2.0f);
-	boxCollider->SetOffset(Vector3::GetZero());
-
-	//モデル名によってコライダー形や位置を変更
-	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
-		boxCollider->SetSize({2.9f,1.0f,0.95f});
-		boxCollider->SetOffset({0.0f,0.0f,0.0f});
-	} else if(modelName != GetModelNameByModelType(DefenseModelType::kGameMine)) {
-		boxCollider->SetSize({0.95f,2.0f,0.95f});
-		boxCollider->SetOffset({0.0f,0.5f,0.0f});
-	} else {
-		boxCollider->SetIsTrigger(true);
-		boxCollider->SetSize({0.95f,0.3f,0.95f});
-		boxCollider->SetOffset({0.0f,-0.4f,0.0f});
-	}
-}
-
-//モデル名によって追加するコンポーネントを変える
-void DefensePlacementSystem::AddComponentsByModelName(const std::string& modelName,GameObject* gameObject) {
-	//モデルが壁なら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
-		gameObject->AddComponent<Wall>();
-	}
-	//モデルが弓タワーなら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kBow)) {
-		BowTower* bowTower = gameObject->AddComponent<BowTower>();
-		bowTower->Setup(arrowSystem_);
-		bowTower->SetTargets(enemyObjects_);
-	}
-	//モデルが氷結タワーなら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kFreeze)) {
-		gameObject->AddComponent<FreezeTower>();
-	}
-	//モデルが雷タワーなら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kThunder)) {
-		gameObject->AddComponent<ThunderTower>();
-	}
-	//モデルが地雷なら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kGameMine)) {
-		gameObject->AddComponent<GameMine>();
-	}
-}
-
-//ディフェンスオブジェクトごとにインジケーターの生成
-void DefensePlacementSystem::CreateRangeIndicator(const std::string& modelName,GameObject* defenseObject) {
+//設置予定のモデルによって表示するインジケータの切り替え
+void DefensePlacementSystem::SwitchPlacementIndicator(const std::string& modelName,const std::shared_ptr<MaterialInstance>& materialInstance) {
+	//インジケータを非表示
+	placementPreviewIndicatorObject3d_->SetEnabled(false);
 	//壁なら
-	if(modelName == GetModelNameByModelType(DefenseModelType::kWall)) {
+	if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kWall)) {
 		return;
 	}
-	//インジケータのオブジェクトを追加
-	GameObject* sensor = scene_->CreateGameObject();
-	sensor->SetName("探索範囲");
-	//親子付け
-	sensor->AttachTo(defenseObject,false);
-	//球のコライダーを追加
-	SphereCollider* sphereCollider = sensor->AddComponent<SphereCollider>();
-	sphereCollider->SetBodyType(BodyType::kDynamic);
-	sphereCollider->SetIsTrigger(true);
-	sphereCollider->SetRadius(3.0f);
-	//弓モデルの場合
-	if(modelName == GetModelNameByModelType(DefenseModelType::kBow)) {
-		//扇形の表示だけを拡縮する
-		GameObject* visual = scene_->CreateGameObject();
-		visual->SetName("visual");
-		visual->AttachTo(sensor,false);
 
-		//インジケーターのTransform
-		Transform& indicatorTransform = visual->GetTransform();
+	//インジケーターのTransform
+	Transform& indicatorTransform = placementPreviewIndicatorObject_->GetTransform();
+	if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kBow)) {
+		//弓のタワーなら
+		//インジケータを表示
+		placementPreviewIndicatorObject3d_->SetEnabled(true);
+
+		//位置を設定
 		indicatorTransform.translate.y = -0.45f;
+		//角度を設定
 		indicatorTransform.SetEulerAngleDegrees({0.0f,180.0f,0.0f});
+		//弓の探索範囲
+		float bowScanRadius = defenseObjectSystem_->GetBowScanRadius();
+		//サイズを設定
+		indicatorTransform.scale = {bowScanRadius,bowScanRadius,bowScanRadius};
 
-		//モデルを設定
-		Object3d* object3d = visual->AddComponent<Object3d>();
-		object3d->SetModel("scanRange");
-		object3d->SetMaterialInstance(0,scene_->GetMaterialInstance("BowIndicatorMaterial"));
+		//モデルとマテリアルの設定
+		placementPreviewIndicatorObject3d_->SetModel("scanRange");
+		placementPreviewIndicatorObject3d_->SetMaterialInstance(0,materialInstance);
+	} else if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kThunder)) {
+		//雷のタワーなら
+		//インジケータを表示
+		placementPreviewIndicatorObject3d_->SetEnabled(true);
 
-		//弓のタワーを取得
-		BowTower* bowTower = defenseObject->GetComponent<BowTower>();
-		assert(bowTower);
-		float showTargetRadius = bowTower->GetScanRadius();
+		//位置を設定
+		indicatorTransform.translate.y = -0.45f;
+		//雷の攻撃範囲
+		float thunderAttackRadius = defenseObjectSystem_->GetThunderAttackRadius();
+		//サイズを設定
+		indicatorTransform.scale = {thunderAttackRadius,thunderAttackRadius,thunderAttackRadius};
 
-		//インジケータの設定
-		Indicator* indicator = sensor->AddComponent<Indicator>();
-		//見た目だけのオブジェクトを設定
-		indicator->SetVisualObject(visual);
-		//表示する半径を設定
-		indicator->SetShowTargetRadius(showTargetRadius);
+		//モデルとマテリアルの設定
+		placementPreviewIndicatorObject3d_->SetModel("attackRange");
+		placementPreviewIndicatorObject3d_->SetMaterialInstance(0,materialInstance);
+	} else if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kFreeze)) {
+		//氷結のタワーなら
+		//インジケータを表示
+		placementPreviewIndicatorObject3d_->SetEnabled(true);
+
+		//位置を設定
+		indicatorTransform.translate.y = -0.45f;
+		//氷の攻撃範囲
+		float freezeAttackRadius = defenseObjectSystem_->GetFreezeAttackRadius();
+		//サイズを設定
+		indicatorTransform.scale = {freezeAttackRadius,freezeAttackRadius,freezeAttackRadius};
+
+		//モデルとマテリアルの設定
+		placementPreviewIndicatorObject3d_->SetModel("attackRange");
+		placementPreviewIndicatorObject3d_->SetMaterialInstance(0,materialInstance);
+	} else if(modelName == defenseObjectSystem_->GetModelNameByModelType(DefenseObjectType::kGameMine)) {
+		//地雷なら
+		//インジケータを表示
+		placementPreviewIndicatorObject3d_->SetEnabled(true);
+
+		//位置を設定
+		indicatorTransform.translate.y = -0.45f;
+		//地雷の起爆範囲
+		float gameMineTriggerRange = defenseObjectSystem_->GetGameMineTriggerRadius();
+		//サイズを設定
+		indicatorTransform.scale = {gameMineTriggerRange,gameMineTriggerRange,gameMineTriggerRange};
+
+		//モデルとマテリアルの設定
+		placementPreviewIndicatorObject3d_->SetModel("attackRange");
+		placementPreviewIndicatorObject3d_->SetMaterialInstance(0,materialInstance);
 	}
-}
-
-//モデル名をモデルタイプから取得
-std::string DefensePlacementSystem::GetModelNameByModelType(DefenseModelType modelType) {
-	return defenseObjectModelNameList_[static_cast<uint32_t>(modelType)];
 }

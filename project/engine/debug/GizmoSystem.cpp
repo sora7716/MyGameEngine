@@ -121,8 +121,12 @@ bool GizmoSystem::ManipulateSelectedTransform([[maybe_unused]] const Vector2& sc
 
 	//行列が変更されたか
 	if (isChangedMatrix){
+		//接続されたワールド行列
+		const Matrix4x4 attachmentWorldMatrix =
+			selectedGameObject_->GetAttachedMatrix() * selectedGameObject_->GetParentMatrix();
+
 		//ローカル行列
-		Matrix4x4 localMatrix = worldMatrix * selectedGameObject_->GetParentMatrix().Inverse();
+		Matrix4x4 localMatrix = worldMatrix * attachmentWorldMatrix.Inverse();
 
 		//ワールド行列からトランスフォームに分解
 		Transform transform = matrixUtility::DecomposeMatrix(localMatrix, selectedGameObject_->GetTransform().scale);

@@ -20,7 +20,7 @@ Arrow::~Arrow() {
 void Arrow::Setup(const Vector3& targetPos,const Vector3& position,float attackPower) {
 	//生存タイマーの初期化
 	lifeTime_ = 0.0f;
-	
+
 	//攻撃力を記録
 	attackPower_ = attackPower;
 
@@ -101,6 +101,7 @@ void Arrow::RegisterProperties(PropertyRegistry* registry) {
 	Component::RegisterProperties(registry);
 	registry->Add("移動速度",moveSpeed_);
 	registry->Add("スピンする速度",spinSpeed_);
+	registry->Add("矢の攻撃力",attackPower_);
 }
 
 //複製
@@ -112,7 +113,10 @@ std::unique_ptr<Component> Arrow::Clone(GameObject* gameObject) const {
 
 	//設定の複製
 	cloneInstance->SetEnabled(this->IsEnabled());
-
+	cloneInstance->Setup(targetPos_,initialPos_,attackPower_);
+	cloneInstance->moveSpeed_ = this->moveSpeed_;
+	cloneInstance->spinSpeed_ = this->spinSpeed_;
+	cloneInstance->maxLifetime_ = this->maxLifetime_;
 	return cloneInstance;
 }
 

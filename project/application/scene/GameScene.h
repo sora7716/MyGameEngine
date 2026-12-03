@@ -6,13 +6,12 @@
 //前方宣言
 class Object3d;
 class BoxCollider;
-class CreateFieldSystem;
-class DefensePlacementSystem;
-class ArrowSystem;
 class FollowCameraController;
 class CameraControlComponent;
-class MovementCommand;
-class JumpCommand;
+class DefensePlacementSystem;
+class DefenseObjectManager;
+class CreateFieldSystem;
+class PathfindingSystem;
 
 //移動用のコマンドモード
 enum class MovementCommandMode : uint32_t {
@@ -86,25 +85,24 @@ private://メンバ関数
 	/// <param name="position">位置</param>
 	/// <returns>敵</returns>
 	GameObject* CreateEnemy(const Vector3& position);
+
+	/// <summary>
+	/// ゴールの生成
+	/// </summary>
+	/// <returns>ゴール</returns>
+	GameObject* CreateGoal();
 private://メンバ変数
-	//移動用のコマンド
-#ifdef _DEBUG
-	std::vector<std::unique_ptr<MovementCommand>> movementCommands_;
-#endif // _DEBUG
-	//ジャンプ用のコマンド
-	std::unique_ptr<JumpCommand>jumpCommand_ = nullptr;
-
-	//フィールド生成のシステム
-	std::unique_ptr<CreateFieldSystem>createFieldSystem_ = nullptr;
-
 	//プレイヤーのオブジェクト
 	GameObject* playerObject_ = nullptr;
 
+	//ゴールオブジェクト
+	GameObject* goalObject_ = nullptr;
+
+	//経路探索システム
+	PathfindingSystem* pathfindingSystem_ = nullptr;
+
 	//敵のオブジェクト
 	std::vector<GameObject*>enemyObjects_;
-
-	//防衛オブジェクトの配置システム
-	std::unique_ptr<DefensePlacementSystem> defensePlacementSystem_ = nullptr;
 
 	//カメラのオブジェクト
 	GameObject* cameraObject_ = nullptr;
@@ -112,6 +110,9 @@ private://メンバ変数
 	FollowCameraController* followCamera_ = nullptr;
 	CameraControlComponent* cameraControlComponent_ = nullptr;
 
-	//矢の管理システム
-	std::unique_ptr<ArrowSystem>arrowSystem_ = nullptr;
+	//防衛配置システム
+	DefensePlacementSystem* defensePlacementSystem_ = nullptr;
+
+	//フィールド生成システム
+	CreateFieldSystem* createFieldSystem_ = nullptr;
 };

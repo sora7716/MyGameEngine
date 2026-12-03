@@ -56,6 +56,14 @@ void BaseScene::Update() {
 	//更新のステート
 	UpdateState();
 
+	//ゲームオブジェクトを更新
+	for(std::unique_ptr<GameObject>& pending : pendingGameObjects_) {
+		//待ちリストのGameObjectを移動
+		gameObjects_.push_back(std::move(pending));
+	}
+	//待ちリストをクリア
+	pendingGameObjects_.clear();
+
 	//ゲームオブジェクトの更新
 	for(const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
 		//gameObjectがNullじゃなければ
@@ -160,7 +168,7 @@ void BaseScene::DuplicateGameObject(GameObject* target) {
 	duplicate->SetName(newName);
 
 	//ゲームオブジェクトに追加
-	gameObjects_.push_back(std::move(duplicate));
+	pendingGameObjects_.push_back(std::move(duplicate));
 }
 
 //ゲームオブジェクトの位置(配列の順番)の変更
@@ -199,6 +207,14 @@ void BaseScene::ReplaceGameObjectTag(const std::string& oldTag,const std::string
 	}
 }
 
+//実際に使う名前に変換
+std::string BaseScene::ResolveGameObjectName(const std::string& name) const {
+	if(ContainsGameObjectName(gameObjects_,name) || ContainsGameObjectName(pendingGameObjects_,name)) {
+		return CreateUniqueGameObjectName(name,"_");
+	}
+	return name;
+}
+
 //空のゲームオブジェクトを生成
 GameObject* BaseScene::CreateGameObject() {
 	//重複してない名前を生成
@@ -213,8 +229,8 @@ GameObject* BaseScene::CreateGameObject() {
 	//ポインタを保存
 	GameObject* gameObjectPtr = gameObject.get();
 
-	//ゲームオブジェクトに追加
-	gameObjects_.push_back(std::move(gameObject));
+	//ゲームオブジェクトの待ちリストに追加
+	pendingGameObjects_.push_back(std::move(gameObject));
 
 	return gameObjectPtr;
 }
@@ -234,6 +250,38 @@ void BaseScene::AddMaterialInstance(const std::string& name,const MaterialTextur
 	MaterialTexturePaths paths = {
 		.textureFilePath = directoryPath + "/" + textureFilePaths.textureFilePath,
 		.environmentMap = directoryPath + "/" + textureFilePaths.environmentMap,
+	};
+	materialInstance->Initialize(paths,sceneContext_.shaderManager);
+
+	//値の初期化
+	materialInstance->SetPixelShaderFileName(pixelShaderName,"gMaterial");
+	materialInstance->SetParameter("color",Color::GetWhite());
+	materialInstance->SetParameter("enabledLighting",uint32_t{1});
+	materialInstance->SetParameter("uvMatrix",Matrix4x4::Identity4x4());
+	materialInstance->SetParameter("shininess",10.0f);
+	materialInstance->SetParameter("diffuseModel",int32_t{1});
+	materialInstance->SetParameter("specularModel",int32_t{1});
+	materialInstance->SetParameter("environmentCoefficient",0.0f);
+
+	//配列に追加
+	materialInstances_.insert(std::pair(path,std::move(materialInstance)));
+}
+
+//マテリアルインスタンスの追加
+void BaseScene::AddMaterialInstance(const std::string& name,const std::string& pixelShaderName) {
+	std::string path = pixelShaderName + "/" + name;
+	//パスが存在しているか
+	if(materialInstances_.contains(path)) {
+		return;
+	}
+
+	//存在していない場合
+	std::shared_ptr<MaterialInstance>materialInstance = std::make_shared<MaterialInstance>();
+	//テクスチャファイルパスを作成
+	std::string directoryPath = "engine/resources";
+	MaterialTexturePaths paths = {
+		.textureFilePath = directoryPath + "/" + "textures/white1x1.png",
+		.environmentMap = directoryPath + "/" + "textures/skybox_cube.dds",
 	};
 	materialInstance->Initialize(paths,sceneContext_.shaderManager);
 
@@ -302,6 +350,22 @@ Camera* BaseScene::GetDebugCamera() const {
 	return debugCamera_;
 }
 
+//指定したリストに同じ名前のゲームオブジェクトが存在するか
+bool BaseScene::ContainsGameObjectName(const std::vector<std::unique_ptr<GameObject>>& gameObjects,const std::string& name) const {
+	for(const std::unique_ptr<GameObject>& gameObject : gameObjects) {
+		//ゲームオブジェクトが存在していなかったら
+		if(!gameObject) {
+			continue;
+		}
+
+		//一致していたら
+		if(gameObject->GetName() == name) {
+			return true;
+		}
+	}
+	return false;
+}
+
 //名前を重複しないようにする
 std::string BaseScene::CreateUniqueGameObjectName(const std::string& baseName,std::string_view remove)const {
 	std::string name = baseName;
@@ -313,20 +377,8 @@ std::string BaseScene::CreateUniqueGameObjectName(const std::string& baseName,st
 		//新しい候補の名前
 		std::string candidate = name + static_cast<std::string>(remove) + std::to_string(count);
 
-		bool alreadyExists = false;
-		for(const std::unique_ptr<GameObject>& gameObject : gameObjects_) {
-			//ゲームオブジェクトが存在していなかったら
-			if(!gameObject) {
-				continue;
-			}
-			//一致していたら
-			if(gameObject->GetName() == candidate) {
-				alreadyExists = true;
-				break;
-			}
-		}
-
-		if(!alreadyExists) {
+		//シーンにも待ちリストにも存在しなければ決定
+		if(!ContainsGameObjectName(gameObjects_,candidate) && !ContainsGameObjectName(pendingGameObjects_,candidate)) {
 			return candidate;
 		}
 

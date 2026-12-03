@@ -80,6 +80,12 @@ public://メンバ関数
 	/// </summary>
 	/// <param name="rigidBody">リジッドボディ</param>
 	void SetRigidBody(RigidBody*rigidBody);
+
+	/// <summary>
+	/// 速度にかける倍率を設定
+	/// </summary>
+	/// <param name="speedMultiplier">速度に掛ける倍率</param>
+	void SetSpeedMultiplier(float speedMultiplier);
 private://メンバ変数
 	//移動の際のレスポンス
 	float moveResponse_ = 1.0f;
@@ -91,5 +97,7 @@ private://メンバ変数
 	RigidBody* rigidBody_ = nullptr;
 	//カメラオブジェクト
 	GameObject* cameraObject_ = nullptr;
+	//速度に掛ける倍率
+	float speedMultiplier_ = 1.0f;
 };
 

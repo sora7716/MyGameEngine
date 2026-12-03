@@ -1,4 +1,5 @@
 #pragma once
+#include "DefenseObjectData.h"
 #include "Component.h"
 #include <cstdint>
 
@@ -47,6 +48,11 @@ public://メンバ関数
 	/// </summary>
 	/// <returns>コンポーネントのタイプ名</returns>
 	std::string GetTypeName()const;
+
+	/// <summary>
+	/// リセット
+	/// </summary>
+	virtual void Reset();
 
 	/// <summary>
 	/// 設置物と重なっているを取得

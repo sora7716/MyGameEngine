@@ -140,6 +140,16 @@ bool MapChipField::CheckOnCollisionMapChipBlock(const Vector3Int& index) {
 	return true;
 }
 
+//横幅の取得
+uint32_t MapChipField::GetHorizontal() const {
+	return horizontal_;
+}
+
+//奥行幅の取得
+uint32_t MapChipField::GetLongitudinal() const {
+	return longitudinal_;
+}
+
 // マップチップデータのリセット
 void MapChipField::ResetMapChipData() {
 	mapChipData_.data.clear();
@@ -201,7 +211,18 @@ void MapChipField::LoadMapChipCsv(const std::string& filePath) {
 				status.height = height;
 				//プレイヤーの位置を保存
 				mapChipData_.playerIndex = {xIndex,height + 1,zIndex};
-			} else {
+			} else if(head == "G") {
+				//敵の目標位置だった場合
+				status.type = MapChipType::kBlock;
+				status.height = height;
+				//プレイヤーの位置を保存
+				mapChipData_.goalIndex = {xIndex,height,zIndex};
+			} else if(head == "R") {
+				//敵の目標位置だった場合
+				status.type = MapChipType::kRoad;
+				status.height = height;
+			}
+			else {
 				//空気の場合
 				status.type = MapChipType::kBlank;
 				status.height = 1;

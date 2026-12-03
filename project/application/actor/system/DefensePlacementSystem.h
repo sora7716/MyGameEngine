@@ -1,5 +1,7 @@
 #pragma once
+#include "Component.h"
 #include "Vector3.h"
+#include "DefenseObjectData.h"
 #include <string>
 #include <vector>
 #include <memory>
@@ -16,7 +18,10 @@ class PlacementPreviewComponent;
 class DefenseRotationComponent;
 class PlacementSwitchComponent;
 class DefensePlaceComponent;
-class ArrowSystem;
+class DefenseObjectManager;
+class Indicator;
+class MaterialInstance;
+class Health;
 
 //方向
 enum class DirectionType :uint32_t {
@@ -25,59 +30,52 @@ enum class DirectionType :uint32_t {
 	kCount
 };
 
-//ディフェンスモデルタイプ
-enum class DefenseModelType :uint32_t {
-	kWall,
-	kThunder,
-	kFreeze,
-	kBow,
-	kGameMine
-};
-
 /// <summary>
 /// 防衛オブジェクトの設置システム
 /// </summary>
-class DefensePlacementSystem {
-public://静的メンバ変数
-	/// <summary>
-	/// 生成
-	/// </summary>
-	/// <param name="scene">シーン</param>
-	/// <param name="mapChipField">マップチップフィールド</param>
-	/// <param name="playerObject">プレイヤーのゲームオブジェクト</param>
-	/// <param name="arrowSystem">矢の管理システム</param>
-	/// <returns>インスタンス</returns>
-	static std::unique_ptr<DefensePlacementSystem>Create(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem);
-public:
+class DefensePlacementSystem :public Component {
+public://メンバ関数
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
-	DefensePlacementSystem();
+	/// <param name="gameObject">ゲームオブジェクト</param>
+	explicit DefensePlacementSystem(GameObject* gameObject);
 
 	/// <summary>
 	/// デストラクタ
 	/// </summary>
-	~DefensePlacementSystem();
+	~DefensePlacementSystem()override;
+
+	/// <summary>
+	/// セットアップ
+	/// </summary>
+	/// <param name="mapChipField">マップチップフィールド</param>
+	/// <param name="playerObject">プレイヤーのゲームオブジェクト</param>
+	/// <param name="defenseObjectManager">防衛オブジェクトの管理</param>
+	void Setup(MapChipField* mapChipField,GameObject* playerObject,DefenseObjectManager* defenseObjectManager);
 
 	/// <summary>
 	/// 初期化
 	/// </summary>
-	/// <param name="scene">シーン</param>
-	/// <param name="mapChipField">マップチップフィールド</param>
-	/// <param name="playerObject">プレイヤーのゲームオブジェクト</param>
-	/// <param name="arrowSystem">矢の管理システム</param>
-	void Initialize(BaseScene* scene,MapChipField* mapChipField,GameObject* playerObject,ArrowSystem* arrowSystem);
+	void Initialize()override;
 
 	/// <summary>
 	/// 更新
 	/// </summary>
-	void Update();
+	void Update()override;
 
 	/// <summary>
-	/// 敵の設定
+	/// 複製
 	/// </summary>
-	/// <param name="enemyObject">敵(配列)</param>
-	void SetEnemies(const std::vector<GameObject*>& enemyObjects);
+	/// <param name="gameObject">ゲームオブジェクト</param>
+	/// <returns>コピーしたインスタンス</returns>
+	std::unique_ptr<Component> Clone(GameObject* gameObject)const;
+
+	/// <summary>
+	/// コンポーネントのタイプ名を返す
+	/// </summary>
+	/// <returns>コンポーネントのタイプ名</returns>
+	std::string GetTypeName()const;
 
 	/// <summary>
 	/// 設置予定を表示/非表示の取得
@@ -127,32 +125,11 @@ private://メンバ関数
 	void UpdatePlacementPreviewObject();
 
 	/// <summary>
-	/// ディフェンス用のオブジェクトのタイプによってコライダーの形や位置を切り替え
+	/// 設置予定のモデルによって表示するインジケータの切り替え
 	/// </summary>
 	/// <param name="modelName">モデル名</param>
-	/// <param name="boxCollider">Boxコライダー</param>
-	void SwitchDefenseObjectCollider(const std::string& modelName,BoxCollider* boxCollider);
-
-	/// <summary>
-	/// モデル名によって追加するコンポーネントを変える
-	/// </summary>
-	/// <param name="modelName">モデル名</param>
-	/// <param name="gameObject">ゲームオブジェクト</param>
-	void AddComponentsByModelName(const std::string& modelName,GameObject* gameObject);
-
-	/// <summary>
-	/// ディフェンスオブジェクトごとにインジケーターの生成
-	/// </summary>
-	/// <param name="modelName">モデル名</param>
-	/// <param name="defenseObject">ゲームオブジェクト</param>
-	void CreateRangeIndicator(const std::string& modelName,GameObject* defenseObject);
-
-	/// <summary>
-	/// モデル名をモデルタイプから取得
-	/// </summary>
-	/// <param name="modelType">モデルタイプ</param>
-	/// <returns>モデル名</returns>
-	std::string GetModelNameByModelType(DefenseModelType modelType);
+	/// <param name="materialInstance">マテリアルインスタンス</param>
+	void SwitchPlacementIndicator(const std::string& modelName,const std::shared_ptr<MaterialInstance>& materialInstance);
 private://メンバ変数
 	//シーン
 	BaseScene* scene_ = nullptr;
@@ -163,20 +140,18 @@ private://メンバ変数
 	//プレイヤーのゲームオブジェクト
 	GameObject* playerObject_ = nullptr;
 
-	//敵のゲームオブジェクト
-	std::vector<GameObject*> enemyObjects_;
-
-	//矢の管理システム
-	ArrowSystem* arrowSystem_ = nullptr;
-
-	//守るオブジェクトのモデル名の一覧
-	std::vector<std::string>defenseObjectModelNameList_;
+	//防衛オブジェクトの管理システム
+	DefenseObjectManager* defenseObjectSystem_ = nullptr;
 
 	//設置予定地のオブジェクト
 	GameObject* placementPreviewObject_ = nullptr;
 	Object3d* placementPreviewObject3d_ = nullptr;
 	BoxCollider* placementPreviewBoxCollider_ = nullptr;
 	Vector3Int placementPreviewIndex_ = {};
+	//設置予定地用のインジケータのオブジェクト
+	GameObject* placementPreviewIndicatorObject_ = nullptr;
+	Object3d* placementPreviewIndicatorObject3d_ = nullptr;
+	Indicator* placementPreviewIndicator_ = nullptr;
 
 	//設置できるか
 	bool isPlacementEnabled_ = false;

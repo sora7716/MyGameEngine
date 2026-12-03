@@ -75,17 +75,31 @@ void DefaultResourceLoader::LoadModel() {
 	modelManager_->AddModel("enemy","enemy/enemy.gltf");
 	//ブロック
 	modelManager_->AddModel("block","block/block.gltf");
+	//道用のブロック
+	modelManager_->AddModel("roadBlock","roadBlock/roadBlock.gltf");
+	//防衛オブジェクト
 	modelManager_->AddModel("wall","wall/wall.gltf");
 	modelManager_->AddModel("thunderTower","thunderTower/thunderTower.gltf");
 	modelManager_->AddModel("freezeTower","freezeTower/freezeTower.gltf");
 	modelManager_->AddModel("bowTower","bowTower/bowTower.gltf");
 	modelManager_->AddModel("gameMine","gameMine/gameMine.gltf");
+	//石門
+	modelManager_->AddModel("stoneGate","stoneGate/stoneGate.gltf");
 	//矢
 	modelManager_->AddModel("arrow","arrow/arrow.gltf");
+	//落雷
+	modelManager_->AddModel("lightningStrike","lightningStrike/lightningStrike.gltf");
+	//アイスのリング
+	modelManager_->AddModel("iceRing","iceRing/iceRing.gltf");
 	//弓タワーの探索範囲
 	primitiveMeshFactory::Desc sectorDesc = {};
 	sectorDesc.sweepAngleDegrees = 75.0f * 2.0f;
 	modelManager_->AddModel("scanRange",primitiveMeshFactory::CreateSector(sectorDesc));
+
+	//攻撃範囲(雷のタワーと氷のタワー)
+	primitiveMeshFactory::Desc circleDesc = {};
+	circleDesc.sweepAngleDegrees = 360.0f;
+	modelManager_->AddModel("attackRange",primitiveMeshFactory::CreateSector(circleDesc));
 
 	//HPバー
 	modelManager_->AddModel("healthBar",primitiveMeshFactory::CreateTopLeftRect());

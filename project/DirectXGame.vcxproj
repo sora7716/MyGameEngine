@@ -36,15 +36,27 @@
     <ClCompile Include="application\actor\defenseObject\bowTower\BowTower.cpp" />
     <ClCompile Include="application\actor\defenseObject\bowTower\BowTowerAttackState.cpp" />
     <ClCompile Include="application\actor\defenseObject\bowTower\BowTowerScanState.cpp" />
+    <ClCompile Include="application\actor\defenseObject\DefenseObjectData.cpp" />
     <ClCompile Include="application\actor\defenseObject\freezeTower\FreezeTower.cpp" />
+    <ClCompile Include="application\actor\defenseObject\freezeTower\IceRing.cpp" />
+    <ClCompile Include="application\actor\defenseObject\gameMine\Explosion.cpp" />
     <ClCompile Include="application\actor\defenseObject\gameMine\GameMine.cpp" />
     <ClCompile Include="application\actor\defenseObject\Indicator.cpp" />
+    <ClCompile Include="application\actor\defenseObject\thunderTower\LightningStrike.cpp" />
     <ClCompile Include="application\actor\defenseObject\thunderTower\ThunderTower.cpp" />
     <ClCompile Include="application\actor\defenseObject\wall\Wall.cpp" />
     <ClCompile Include="application\actor\enemy\Enemy.cpp" />
+    <ClCompile Include="application\actor\enemy\EnemyAI.cpp" />
+    <ClCompile Include="application\actor\enemy\EnemyController.cpp" />
+    <ClCompile Include="application\actor\enemy\EnemyData.cpp" />
     <ClCompile Include="application\actor\enemy\HealthBar.cpp" />
     <ClCompile Include="application\actor\Health.cpp" />
     <ClCompile Include="application\actor\IState.h.cpp" />
+    <ClCompile Include="application\actor\manager\ArrowManager.cpp" />
+    <ClCompile Include="application\actor\manager\DefenseObjectMamager.cpp" />
+    <ClCompile Include="application\actor\manager\ExplosionManager.cpp" />
+    <ClCompile Include="application\actor\manager\IceRingManager.cpp" />
+    <ClCompile Include="application\actor\manager\LightningStrikeManager.cpp" />
     <ClCompile Include="application\actor\mapChip\MapChipCollider.cpp" />
     <ClCompile Include="application\actor\mapChip\MapChipField.cpp" />
     <ClCompile Include="application\actor\player\IPlayerState.cpp" />
@@ -52,9 +64,10 @@
     <ClCompile Include="application\actor\player\PlayerAttackState.cpp" />
     <ClCompile Include="application\actor\player\PlayerMovementState.cpp" />
     <ClCompile Include="application\actor\player\PlayerNormalState.cpp" />
-    <ClCompile Include="application\actor\system\ArrowSystem.cpp" />
     <ClCompile Include="application\actor\system\DefensePlacementSystem.cpp" />
     <ClCompile Include="application\actor\system\CreateFieldSystem.cpp" />
+    <ClCompile Include="application\actor\system\PatchSystem.cpp" />
+    <ClCompile Include="application\actor\system\PathfindingSystem.cpp" />
     <ClCompile Include="application\scene\GameScene.cpp" />
     <ClCompile Include="application\scene\TestPlayScene.cpp" />
     <ClCompile Include="engine\2d\Sprite.cpp">
@@ -446,6 +459,7 @@
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
       <WholeProgramOptimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</WholeProgramOptimization>
     </ClCompile>
+    <ClCompile Include="engine\utility\RandomUtility.cpp" />
     <ClCompile Include="engine\utility\StringUtility.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
       <WholeProgramOptimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</WholeProgramOptimization>
@@ -482,15 +496,27 @@
     <ClInclude Include="application\actor\defenseObject\bowTower\BowTower.h" />
     <ClInclude Include="application\actor\defenseObject\bowTower\BowTowerAttackState.h" />
     <ClInclude Include="application\actor\defenseObject\bowTower\BowTowerScanState.h" />
+    <ClInclude Include="application\actor\defenseObject\DefenseObjectData.h" />
     <ClInclude Include="application\actor\defenseObject\freezeTower\FreezeTower.h" />
+    <ClInclude Include="application\actor\defenseObject\freezeTower\IceRing.h" />
+    <ClInclude Include="application\actor\defenseObject\gameMine\Explosion.h" />
     <ClInclude Include="application\actor\defenseObject\gameMine\GameMine.h" />
     <ClInclude Include="application\actor\defenseObject\Indicator.h" />
+    <ClInclude Include="application\actor\defenseObject\thunderTower\LightningStrike.h" />
     <ClInclude Include="application\actor\defenseObject\thunderTower\ThunderTower.h" />
     <ClInclude Include="application\actor\defenseObject\wall\Wall.h" />
     <ClInclude Include="application\actor\enemy\Enemy.h" />
+    <ClInclude Include="application\actor\enemy\EnemyAI.h" />
+    <ClInclude Include="application\actor\enemy\EnemyController.h" />
+    <ClInclude Include="application\actor\enemy\EnemyData.h" />
     <ClInclude Include="application\actor\enemy\HealthBar.h" />
     <ClInclude Include="application\actor\Health.h" />
     <ClInclude Include="application\actor\IState.h" />
+    <ClInclude Include="application\actor\manager\ArrowManager.h" />
+    <ClInclude Include="application\actor\manager\DefenseObjectManager.h" />
+    <ClInclude Include="application\actor\manager\ExplosionManager.h" />
+    <ClInclude Include="application\actor\manager\IceRingManager.h" />
+    <ClInclude Include="application\actor\manager\LightningStrikeManager.h" />
     <ClInclude Include="application\actor\mapChip\MapChipCollider.h" />
     <ClInclude Include="application\actor\mapChip\MapChipData.h" />
     <ClInclude Include="application\actor\mapChip\MapChipField.h" />
@@ -499,9 +525,10 @@
     <ClInclude Include="application\actor\player\PlayerAttackState.h" />
     <ClInclude Include="application\actor\player\PlayerMovementState.h" />
     <ClInclude Include="application\actor\player\PlayerNormalState.h" />
-    <ClInclude Include="application\actor\system\ArrowSystem.h" />
     <ClInclude Include="application\actor\system\DefensePlacementSystem.h" />
     <ClInclude Include="application\actor\system\CreateFieldSystem.h" />
+    <ClInclude Include="application\actor\system\PatchSystem.h" />
+    <ClInclude Include="application\actor\system\PathfindingSystem.h" />
     <ClInclude Include="application\scene\GameScene.h" />
     <ClInclude Include="application\scene\TestPlayScene.h" />
     <ClInclude Include="engine\2d\Sprite.h" />
@@ -620,6 +647,7 @@
     <ClInclude Include="engine\utility\HashUtility.h" />
     <ClInclude Include="engine\utility\MathUtility.h" />
     <ClInclude Include="engine\utility\MatrixUtility.h" />
+    <ClInclude Include="engine\utility\RandomUtility.h" />
     <ClInclude Include="engine\utility\StringUtility.h" />
     <ClInclude Include="externals\imguizmo\ImGuizmo.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
@@ -770,7 +798,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)engine\2d;$(ProjectDir)engine\3d;$(ProjectDir)engine\audio;$(ProjectDir)engine\base;$(ProjectDir)engine\camera;$(ProjectDir)engine\collision;$(ProjectDir)engine\debug;$(ProjectDir)engine\debug\wireframes;$(ProjectDir)engine\framework;$(ProjectDir)engine\gameObject;$(ProjectDir)engine\geometry;$(ProjectDir)engine\graphics;$(ProjectDir)engine\graphics\data;$(ProjectDir)engine\graphics\descriptor;$(ProjectDir)engine\graphics\pipeline;$(ProjectDir)engine\graphics\texture;$(ProjectDir)engine\input;$(ProjectDir)engine\math;$(ProjectDir)engine\particle;$(ProjectDir)engine\physics;$(ProjectDir)engine\resources;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)engine\worldTransform;$(SolutionDir)DirectXTex;$(SolutionDir)imgui;$(ProjectDir)externals;$(ProjectDir)externals\assimp\include;%(AdditionalIncludeDirectories);$(ProjectDir)application\actor;$(ProjectDir)application\scene;$(ProjectDir)engine\gameObject\component;$(ProjectDir)engine\asset;$(ProjectDir)engine\graphics\rendering;$(ProjectDir)engine\graphics\rendering\object3d;$(ProjectDir)engine\graphics\rendering\skyBox;$(ProjectDir)engine\graphics\rendering\particle;$(ProjectDir)engine\graphics\rendering\wireframe;$(ProjectDir)engine\graphics\rendering\sprite;$(ProjectDir)engine\graphics\rendering\camera;$(ProjectDir)application\actor\enemy;$(ProjectDir)engine\3d\model;$(ProjectDir)engine\3d\lod;$(ProjectDir)engine\3d\lighting;$(ProjectDir)engine\3d\material;$(ProjectDir)application\actor\player;$(ProjectDir)engine\graphics\resource;$(ProjectDir)externals\imguizmo;$(ProjectDir)engine\graphics\shader;$(ProjectDir)engine\command;$(ProjectDir)application\actor\mapChip;$(ProjectDir)application\actor\camera;$(ProjectDir)application\actor\command;$(ProjectDir)application\actor\action;$(ProjectDir)engine\math\easing;$(ProjectDir)application\actor\defenseObject;$(ProjectDir)application\actor\system</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)engine\2d;$(ProjectDir)engine\3d;$(ProjectDir)engine\audio;$(ProjectDir)engine\base;$(ProjectDir)engine\camera;$(ProjectDir)engine\collision;$(ProjectDir)engine\debug;$(ProjectDir)engine\debug\wireframes;$(ProjectDir)engine\framework;$(ProjectDir)engine\gameObject;$(ProjectDir)engine\geometry;$(ProjectDir)engine\graphics;$(ProjectDir)engine\graphics\data;$(ProjectDir)engine\graphics\descriptor;$(ProjectDir)engine\graphics\pipeline;$(ProjectDir)engine\graphics\texture;$(ProjectDir)engine\input;$(ProjectDir)engine\math;$(ProjectDir)engine\particle;$(ProjectDir)engine\physics;$(ProjectDir)engine\resources;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)engine\worldTransform;$(SolutionDir)DirectXTex;$(SolutionDir)imgui;$(ProjectDir)externals;$(ProjectDir)externals\assimp\include;%(AdditionalIncludeDirectories);$(ProjectDir)application\actor;$(ProjectDir)application\scene;$(ProjectDir)engine\gameObject\component;$(ProjectDir)engine\asset;$(ProjectDir)engine\graphics\rendering;$(ProjectDir)engine\graphics\rendering\object3d;$(ProjectDir)engine\graphics\rendering\skyBox;$(ProjectDir)engine\graphics\rendering\particle;$(ProjectDir)engine\graphics\rendering\wireframe;$(ProjectDir)engine\graphics\rendering\sprite;$(ProjectDir)engine\graphics\rendering\camera;$(ProjectDir)application\actor\enemy;$(ProjectDir)engine\3d\model;$(ProjectDir)engine\3d\lod;$(ProjectDir)engine\3d\lighting;$(ProjectDir)engine\3d\material;$(ProjectDir)application\actor\player;$(ProjectDir)engine\graphics\resource;$(ProjectDir)externals\imguizmo;$(ProjectDir)engine\graphics\shader;$(ProjectDir)engine\command;$(ProjectDir)application\actor\mapChip;$(ProjectDir)application\actor\camera;$(ProjectDir)application\actor\command;$(ProjectDir)application\actor\action;$(ProjectDir)engine\math\easing;$(ProjectDir)application\actor\defenseObject;$(ProjectDir)application\actor\system;$(ProjectDir)application\actor\defenseObject\wall;$(ProjectDir)application\actor\defenseObject\bowTower;$(ProjectDir)application\actor\defenseObject\freezeTower;$(ProjectDir)application\actor\defenseObject\thunderTower;$(ProjectDir)application\actor\defenseObject\gameMine;$(ProjectDir)application\actor\manager</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -804,7 +832,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)engine\2d;$(ProjectDir)engine\3d;$(ProjectDir)engine\audio;$(ProjectDir)engine\base;$(ProjectDir)engine\camera;$(ProjectDir)engine\collision;$(ProjectDir)engine\debug;$(ProjectDir)engine\debug\wireframes;$(ProjectDir)engine\framework;$(ProjectDir)engine\gameObject;$(ProjectDir)engine\geometry;$(ProjectDir)engine\graphics;$(ProjectDir)engine\graphics\data;$(ProjectDir)engine\graphics\descriptor;$(ProjectDir)engine\graphics\pipeline;$(ProjectDir)engine\graphics\texture;$(ProjectDir)engine\input;$(ProjectDir)engine\math;$(ProjectDir)engine\particle;$(ProjectDir)engine\physics;$(ProjectDir)engine\resources;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)engine\worldTransform;$(SolutionDir)DirectXTex;$(SolutionDir)imgui;$(ProjectDir)externals;$(ProjectDir)externals\assimp\include;%(AdditionalIncludeDirectories);$(ProjectDir)application\actor;$(ProjectDir)application\scene;$(ProjectDir)engine\gameObject\component;$(ProjectDir)engine\asset;$(ProjectDir)engine\graphics\rendering;$(ProjectDir)engine\graphics\rendering\object3d;$(ProjectDir)engine\graphics\rendering\skyBox;$(ProjectDir)engine\graphics\rendering\particle;$(ProjectDir)engine\graphics\rendering\wireframe;$(ProjectDir)engine\graphics\rendering\sprite;$(ProjectDir)engine\graphics\rendering\camera;$(ProjectDir)application\actor\enemy;$(ProjectDir)engine\3d\model;$(ProjectDir)engine\3d\lod;$(ProjectDir)engine\3d\lighting;$(ProjectDir)engine\3d\material;$(ProjectDir)application\actor\player;$(ProjectDir)engine\graphics\resource;$(ProjectDir)externals\imguizmo;$(ProjectDir)engine\graphics\shader;$(ProjectDir)engine\command;$(ProjectDir)application\actor\mapChip;$(ProjectDir)application\actor\camera;$(ProjectDir)application\actor\command;$(ProjectDir)application\actor\action;$(ProjectDir)engine\math\easing;$(ProjectDir)application\actor\defenseObject;$(ProjectDir)application\actor\system</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)engine\2d;$(ProjectDir)engine\3d;$(ProjectDir)engine\audio;$(ProjectDir)engine\base;$(ProjectDir)engine\camera;$(ProjectDir)engine\collision;$(ProjectDir)engine\debug;$(ProjectDir)engine\debug\wireframes;$(ProjectDir)engine\framework;$(ProjectDir)engine\gameObject;$(ProjectDir)engine\geometry;$(ProjectDir)engine\graphics;$(ProjectDir)engine\graphics\data;$(ProjectDir)engine\graphics\descriptor;$(ProjectDir)engine\graphics\pipeline;$(ProjectDir)engine\graphics\texture;$(ProjectDir)engine\input;$(ProjectDir)engine\math;$(ProjectDir)engine\particle;$(ProjectDir)engine\physics;$(ProjectDir)engine\resources;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)engine\worldTransform;$(SolutionDir)DirectXTex;$(SolutionDir)imgui;$(ProjectDir)externals;$(ProjectDir)externals\assimp\include;%(AdditionalIncludeDirectories);$(ProjectDir)application\actor;$(ProjectDir)application\scene;$(ProjectDir)engine\gameObject\component;$(ProjectDir)engine\asset;$(ProjectDir)engine\graphics\rendering;$(ProjectDir)engine\graphics\rendering\object3d;$(ProjectDir)engine\graphics\rendering\skyBox;$(ProjectDir)engine\graphics\rendering\particle;$(ProjectDir)engine\graphics\rendering\wireframe;$(ProjectDir)engine\graphics\rendering\sprite;$(ProjectDir)engine\graphics\rendering\camera;$(ProjectDir)application\actor\enemy;$(ProjectDir)engine\3d\model;$(ProjectDir)engine\3d\lod;$(ProjectDir)engine\3d\lighting;$(ProjectDir)engine\3d\material;$(ProjectDir)application\actor\player;$(ProjectDir)engine\graphics\resource;$(ProjectDir)externals\imguizmo;$(ProjectDir)engine\graphics\shader;$(ProjectDir)engine\command;$(ProjectDir)application\actor\mapChip;$(ProjectDir)application\actor\camera;$(ProjectDir)application\actor\command;$(ProjectDir)application\actor\action;$(ProjectDir)engine\math\easing;$(ProjectDir)application\actor\defenseObject;$(ProjectDir)application\actor\system;$(ProjectDir)application\actor\defenseObject\wall;$(ProjectDir)application\actor\defenseObject\bowTower;$(ProjectDir)application\actor\defenseObject\freezeTower;$(ProjectDir)application\actor\defenseObject\thunderTower;$(ProjectDir)application\actor\defenseObject\gameMine;$(ProjectDir)application\actor\manager</AdditionalIncludeDirectories>
       <Optimization>MinSpace</Optimization>
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
@@ -837,7 +865,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)engine\2d;$(ProjectDir)engine\3d;$(ProjectDir)engine\audio;$(ProjectDir)engine\base;$(ProjectDir)engine\camera;$(ProjectDir)engine\collision;$(ProjectDir)engine\debug;$(ProjectDir)engine\debug\wireframes;$(ProjectDir)engine\framework;$(ProjectDir)engine\gameObject;$(ProjectDir)engine\geometry;$(ProjectDir)engine\graphics;$(ProjectDir)engine\graphics\data;$(ProjectDir)engine\graphics\descriptor;$(ProjectDir)engine\graphics\pipeline;$(ProjectDir)engine\graphics\texture;$(ProjectDir)engine\input;$(ProjectDir)engine\math;$(ProjectDir)engine\particle;$(ProjectDir)engine\physics;$(ProjectDir)engine\resources;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)engine\worldTransform;$(SolutionDir)DirectXTex;$(SolutionDir)imgui;$(ProjectDir)externals;$(ProjectDir)externals\assimp\include;%(AdditionalIncludeDirectories);$(ProjectDir)application\actor;$(ProjectDir)application\scene;$(ProjectDir)engine\gameObject\component;$(ProjectDir)engine\asset;$(ProjectDir)engine\graphics\rendering;$(ProjectDir)engine\graphics\rendering\object3d;$(ProjectDir)engine\graphics\rendering\skyBox;$(ProjectDir)engine\graphics\rendering\particle;$(ProjectDir)engine\graphics\rendering\wireframe;$(ProjectDir)engine\graphics\rendering\sprite;$(ProjectDir)engine\graphics\rendering\camera;$(ProjectDir)application\actor\enemy;$(ProjectDir)engine\3d\model;$(ProjectDir)engine\3d\lod;$(ProjectDir)engine\3d\lighting;$(ProjectDir)engine\3d\material;$(ProjectDir)application\actor\player;$(ProjectDir)engine\graphics\resource;$(ProjectDir)externals\imguizmo;$(ProjectDir)engine\graphics\shader;$(ProjectDir)engine\command;$(ProjectDir)application\actor\mapChip;$(ProjectDir)application\actor\camera;$(ProjectDir)application\actor\command;$(ProjectDir)application\actor\action;$(ProjectDir)engine\math\easing;$(ProjectDir)application\actor\defenseObject;$(ProjectDir)application\actor\system;$(ProjectDir)application\actor\defenseObject\wall;$(ProjectDir)application\actor\defenseObject\bowTower;$(ProjectDir)application\actor\defenseObject\freezeTower;$(ProjectDir)application\actor\defenseObject\thunderTower;$(ProjectDir)application\actor\defenseObject\gameMine</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)engine\2d;$(ProjectDir)engine\3d;$(ProjectDir)engine\audio;$(ProjectDir)engine\base;$(ProjectDir)engine\camera;$(ProjectDir)engine\collision;$(ProjectDir)engine\debug;$(ProjectDir)engine\debug\wireframes;$(ProjectDir)engine\framework;$(ProjectDir)engine\gameObject;$(ProjectDir)engine\geometry;$(ProjectDir)engine\graphics;$(ProjectDir)engine\graphics\data;$(ProjectDir)engine\graphics\descriptor;$(ProjectDir)engine\graphics\pipeline;$(ProjectDir)engine\graphics\texture;$(ProjectDir)engine\input;$(ProjectDir)engine\math;$(ProjectDir)engine\particle;$(ProjectDir)engine\physics;$(ProjectDir)engine\resources;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)engine\worldTransform;$(SolutionDir)DirectXTex;$(SolutionDir)imgui;$(ProjectDir)externals;$(ProjectDir)externals\assimp\include;%(AdditionalIncludeDirectories);$(ProjectDir)application\actor;$(ProjectDir)application\scene;$(ProjectDir)engine\gameObject\component;$(ProjectDir)engine\asset;$(ProjectDir)engine\graphics\rendering;$(ProjectDir)engine\graphics\rendering\object3d;$(ProjectDir)engine\graphics\rendering\skyBox;$(ProjectDir)engine\graphics\rendering\particle;$(ProjectDir)engine\graphics\rendering\wireframe;$(ProjectDir)engine\graphics\rendering\sprite;$(ProjectDir)engine\graphics\rendering\camera;$(ProjectDir)application\actor\enemy;$(ProjectDir)engine\3d\model;$(ProjectDir)engine\3d\lod;$(ProjectDir)engine\3d\lighting;$(ProjectDir)engine\3d\material;$(ProjectDir)application\actor\player;$(ProjectDir)engine\graphics\resource;$(ProjectDir)externals\imguizmo;$(ProjectDir)engine\graphics\shader;$(ProjectDir)engine\command;$(ProjectDir)application\actor\mapChip;$(ProjectDir)application\actor\camera;$(ProjectDir)application\actor\command;$(ProjectDir)application\actor\action;$(ProjectDir)engine\math\easing;$(ProjectDir)application\actor\defenseObject;$(ProjectDir)application\actor\system;$(ProjectDir)application\actor\defenseObject\wall;$(ProjectDir)application\actor\defenseObject\bowTower;$(ProjectDir)application\actor\defenseObject\freezeTower;$(ProjectDir)application\actor\defenseObject\thunderTower;$(ProjectDir)application\actor\defenseObject\gameMine;$(ProjectDir)application\actor\manager</AdditionalIncludeDirectories>
       <Optimization>Disabled</Optimization>
       <TreatWarningAsError>true</TreatWarningAsError>
       <WholeProgramOptimization>false</WholeProgramOptimization>

@@ -2,6 +2,7 @@
 #include "TagManager.h"
 #include "Logger.h"
 #include "MatrixUtility.h"
+#include "BaseScene.h"
 #include "Component.h"
 //衝突判定のテーブルの初期化
 std::vector<GameObject::NotifyOnCollision> GameObject::onCollisionTable = {
@@ -180,9 +181,36 @@ bool GameObject::IsActive() const {
 	return isActive_;
 }
 
+//親のオブジェクトをたどってアクティブかどうかを取得
+bool GameObject::IsActiveHierarchy() const {
+	//自分がアクティブか確認
+	if(!isActive_) {
+		return false;
+	}
+
+	//親がいない場合
+	if(!parentObject_) {
+		return true;
+	}
+
+	//親がいたら
+	return parentObject_->IsActiveHierarchy();
+}
+
 //名前の設定
 void GameObject::SetName(const std::string& name) {
-	name_ = name;
+	//同じ名前なら
+	if(name_ == name) {
+		return;
+	}
+
+	//現在のシーンがあるなら
+	if(currentScene_) {
+		//名前を実際に使う名前に変換
+		name_ = currentScene_->ResolveGameObjectName(name);
+	} else {
+		name_ = name;
+	}
 }
 
 //現在の接続シーンの設定
@@ -383,7 +411,7 @@ void GameObject::NotifyOnTriggerExit(BaseCollider* other) {
 //コンポーネントの更新
 void GameObject::UpdateComponents(UpdatePhase phase) {
 	//ゲームオブジェクトが有効か
-	if(!isActive_) {
+	if(!IsActiveHierarchy()) {
 		return;
 	}
 

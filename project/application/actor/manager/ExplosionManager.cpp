@@ -1,4 +1,4 @@
-#include "ExplosionSystem.h"
+#include "ExplosionManager.h"
 #include "GameObject.h"
 #include "BaseScene.h"
 #include "Object3d.h"
@@ -6,15 +6,15 @@
 #include "SphereCollider.h"
 
 //コンストラクタ
-ExplosionSystem::ExplosionSystem(GameObject* gameObject) :Component(gameObject) {
+ExplosionManager::ExplosionManager(GameObject* gameObject) :Component(gameObject) {
 }
 
 //デストラクタ
-ExplosionSystem::~ExplosionSystem() {
+ExplosionManager::~ExplosionManager() {
 }
 
 //初期化
-void ExplosionSystem::Initialize() {
+void ExplosionManager::Initialize() {
 	scene_ = GetOwner()->GetCurrentScene();
 
 	GameObject* explosions = GetOwner();
@@ -28,18 +28,18 @@ void ExplosionSystem::Initialize() {
 }
 
 //更新
-void ExplosionSystem::Update() {
+void ExplosionManager::Update() {
 }
 
 //プロパティ一覧を登録
-void ExplosionSystem::RegisterProperties(PropertyRegistry* registry) {
+void ExplosionManager::RegisterProperties(PropertyRegistry* registry) {
 	Component::RegisterProperties(registry);
 	registry->Add("攻撃力",parameter_.explosionPower);
 	registry->Add("範囲",parameter_.explosionRange);
 }
 
 //爆発を起こす
-void ExplosionSystem::Explode(const Vector3& position) {
+void ExplosionManager::Explode(const Vector3& position) {
 	//使用できるゲームオブジェクトのインデックスを設定
 	uint32_t explosionIndex = 0;
 	for(uint32_t i = 0; i < explosionObjects_.size(); i++) {
@@ -66,8 +66,8 @@ void ExplosionSystem::Explode(const Vector3& position) {
 }
 
 //複製
-std::unique_ptr<Component> ExplosionSystem::Clone(GameObject* gameObject) const {
-	std::unique_ptr<ExplosionSystem>cloneInstance = std::make_unique<ExplosionSystem>(gameObject);
+std::unique_ptr<Component> ExplosionManager::Clone(GameObject* gameObject) const {
+	std::unique_ptr<ExplosionManager>cloneInstance = std::make_unique<ExplosionManager>(gameObject);
 
 	//初期化
 	cloneInstance->Initialize();
@@ -80,22 +80,22 @@ std::unique_ptr<Component> ExplosionSystem::Clone(GameObject* gameObject) const 
 }
 
 //コンポーネントのタイプ名を返す
-std::string ExplosionSystem::GetTypeName() const {
+std::string ExplosionManager::GetTypeName() const {
 	return "ExplosionSystem";
 }
 
 //爆発のパラメータを設定
-void ExplosionSystem::SetExplosionParameter(const GameMineParam& parameter) {
+void ExplosionManager::SetExplosionParameter(const GameMineParam& parameter) {
 	parameter_ = parameter;
 }
 
 //爆発範囲を取得
-float ExplosionSystem::GetExplosionRange() const {
+float ExplosionManager::GetExplosionRange() const {
 	return parameter_.explosionRange;
 }
 
 //爆発を生成
-GameObject* ExplosionSystem::CreateExplosion() {
+GameObject* ExplosionManager::CreateExplosion() {
 	//ゲームオブジェクトを取得
 	GameObject* gameObject = scene_->CreateGameObject();
 	gameObject->SetIsActive(false);

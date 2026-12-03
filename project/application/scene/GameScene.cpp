@@ -28,10 +28,11 @@
 #include "Enemy.h"
 #include "Health.h"
 #include "HealthBar.h"
-#include "DefenseObjectSystem.h"
+#include "DefenseObjectManager.h"
 #include "PatchSystem.h"
 #include "EnemyController.h"
 #include "EnemyAI.h"
+#include "PathfindingSystem.h"
 #include <array>
 using namespace mapChipDesc;
 
@@ -85,29 +86,37 @@ void GameScene::Initialize() {
 	enemyHpBarBgMat->SetParameter("color",Color::GetBlack());
 	enemyHpBarBgMat->SetParameter("enabledLighting",uint32_t{0});
 
-	//防衛オブジェクトの管理システムの生成
-	GameObject* defenseObjectSystemObject = CreateGameObject();
-	defenseObjectSystemObject->SetName("防衛オブジェクトシステム");
-	defenseObjectSystem_ = defenseObjectSystemObject->AddComponent<DefenseObjectSystem>();
+	//防衛オブジェクトの管理の生成
+	GameObject* defenseObjectManagerObject = CreateGameObject();
+	defenseObjectManagerObject->SetName("防衛オブジェクト管理");
+	//防衛オブジェクトシステムの追加
+	DefenseObjectManager* defenseObjectManager = defenseObjectManagerObject->AddComponent<DefenseObjectManager>();
+
+	//経路探索システムの生成
+	GameObject* pathfindingSystemObject = CreateGameObject();
+	pathfindingSystemObject->SetName("経路探索システム");
+	//探索システムの追加
+	pathfindingSystem_ = pathfindingSystemObject->AddComponent<PathfindingSystem>();
+	pathfindingSystem_->Setup(createFieldSystem_->GetMapChipField(),defenseObjectManager);
 
 	//敵の生成
 	enemyObjects_.push_back(CreateEnemy({0.0f,2.0f,0.0f}));
 	enemyObjects_.push_back(CreateEnemy({1.0f,2.0f,0.0f}));
 	enemyObjects_.push_back(CreateEnemy({2.0f,2.0f,0.0f}));
 	//防衛オブジェクトに敵を設定
-	defenseObjectSystem_->SetTargets(enemyObjects_);
+	defenseObjectManager->SetTargets(enemyObjects_);
 
 	//防衛オブジェクトの設置システムの生成
 	GameObject* defensePlacementSystemObject = CreateGameObject();
 	defensePlacementSystemObject->SetName("防衛オブジェクトの設置システム");
 	defensePlacementSystem_ = defensePlacementSystemObject->AddComponent<DefensePlacementSystem>();
-	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,defenseObjectSystem_);
+	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,defenseObjectManager);
 
 	//パッチシステムの生成
 	GameObject* patchSystemObject = CreateGameObject();
 	patchSystemObject->SetName("パッチシステム");
 	PatchSystem* patchSystem = patchSystemObject->AddComponent<PatchSystem>();
-	patchSystem->Setup(defenseObjectSystem_);
+	patchSystem->Setup(defenseObjectManager);
 
 	//プレイヤーの作成
 	CreatePlayer();
@@ -375,7 +384,7 @@ GameObject* GameScene::CreateEnemy(const Vector3& position) {
 
 	//敵のAIを追加
 	EnemyAI* enemyAI = gameObject->AddComponent<EnemyAI>();
-	enemyAI->Setup(createFieldSystem_->GetMapChipField(),defenseObjectSystem_);
+	enemyAI->Setup(createFieldSystem_->GetMapChipField(),pathfindingSystem_);
 
 	//マップチップのコライダーを追加
 	MapChipCollider* mapChipCollider = gameObject->AddComponent<MapChipCollider>();

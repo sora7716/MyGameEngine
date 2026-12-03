@@ -9,8 +9,9 @@ class BoxCollider;
 class FollowCameraController;
 class CameraControlComponent;
 class DefensePlacementSystem;
-class DefenseObjectSystem;
+class DefenseObjectManager;
 class CreateFieldSystem;
+class PathfindingSystem;
 
 //移動用のコマンドモード
 enum class MovementCommandMode : uint32_t {
@@ -97,6 +98,9 @@ private://メンバ変数
 	//ゴールオブジェクト
 	GameObject* goalObject_ = nullptr;
 
+	//経路探索システム
+	PathfindingSystem* pathfindingSystem_ = nullptr;
+
 	//敵のオブジェクト
 	std::vector<GameObject*>enemyObjects_;
 
@@ -108,9 +112,6 @@ private://メンバ変数
 
 	//防衛配置システム
 	DefensePlacementSystem* defensePlacementSystem_ = nullptr;
-	
-	//防衛オブジェクトシステム
-	DefenseObjectSystem* defenseObjectSystem_ = nullptr;
 
 	//フィールド生成システム
 	CreateFieldSystem* createFieldSystem_ = nullptr;

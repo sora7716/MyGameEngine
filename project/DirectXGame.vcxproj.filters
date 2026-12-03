@@ -199,6 +199,9 @@
     <Filter Include="application\actor\defenseObject\thunderTower">
       <UniqueIdentifier>{2fa085b7-2099-4a79-b4e4-1f07f775ff16}</UniqueIdentifier>
     </Filter>
+    <Filter Include="application\actor\manager">
+      <UniqueIdentifier>{ddcef94e-dec0-4720-852d-4623d9763802}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\main.cpp">
@@ -615,9 +618,6 @@
     <ClCompile Include="application\actor\defenseObject\bowTower\Arrow.cpp">
       <Filter>application\actor\defenseObject\bowTower</Filter>
     </ClCompile>
-    <ClCompile Include="application\actor\system\ArrowSystem.cpp">
-      <Filter>application\actor\system</Filter>
-    </ClCompile>
     <ClCompile Include="application\actor\Health.cpp">
       <Filter>application\actor</Filter>
     </ClCompile>
@@ -630,9 +630,6 @@
     <ClCompile Include="application\actor\defenseObject\thunderTower\LightningStrike.cpp">
       <Filter>application\actor\defenseObject\thunderTower</Filter>
     </ClCompile>
-    <ClCompile Include="application\actor\system\LightningStrikeSystem.cpp">
-      <Filter>application\actor\system</Filter>
-    </ClCompile>
     <ClCompile Include="application\actor\enemy\EnemyData.cpp">
       <Filter>application\actor\enemy</Filter>
     </ClCompile>
@@ -642,17 +639,8 @@
     <ClCompile Include="engine\utility\RandomUtility.cpp">
       <Filter>engine\utility</Filter>
     </ClCompile>
-    <ClCompile Include="application\actor\system\IceRingSystem.cpp">
-      <Filter>application\actor\system</Filter>
-    </ClCompile>
     <ClCompile Include="application\actor\defenseObject\gameMine\Explosion.cpp">
       <Filter>application\actor\defenseObject\gameMine</Filter>
-    </ClCompile>
-    <ClCompile Include="application\actor\system\ExplosionSystem.cpp">
-      <Filter>application\actor\system</Filter>
-    </ClCompile>
-    <ClCompile Include="application\actor\system\DefenseObjectSystem.cpp">
-      <Filter>application\actor\system</Filter>
     </ClCompile>
     <ClCompile Include="application\actor\system\PatchSystem.cpp">
       <Filter>application\actor\system</Filter>
@@ -665,6 +653,24 @@
     </ClCompile>
     <ClCompile Include="application\actor\enemy\EnemyAI.cpp">
       <Filter>application\actor\enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="application\actor\system\PathfindingSystem.cpp">
+      <Filter>application\actor\system</Filter>
+    </ClCompile>
+    <ClCompile Include="application\actor\manager\ArrowManager.cpp">
+      <Filter>application\actor\manager</Filter>
+    </ClCompile>
+    <ClCompile Include="application\actor\manager\DefenseObjectMamager.cpp">
+      <Filter>application\actor\manager</Filter>
+    </ClCompile>
+    <ClCompile Include="application\actor\manager\ExplosionManager.cpp">
+      <Filter>application\actor\manager</Filter>
+    </ClCompile>
+    <ClCompile Include="application\actor\manager\IceRingManager.cpp">
+      <Filter>application\actor\manager</Filter>
+    </ClCompile>
+    <ClCompile Include="application\actor\manager\LightningStrikeManager.cpp">
+      <Filter>application\actor\manager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1130,9 +1136,6 @@
     <ClInclude Include="application\actor\defenseObject\bowTower\Arrow.h">
       <Filter>application\actor\defenseObject\bowTower</Filter>
     </ClInclude>
-    <ClInclude Include="application\actor\system\ArrowSystem.h">
-      <Filter>application\actor\system</Filter>
-    </ClInclude>
     <ClInclude Include="application\actor\Health.h">
       <Filter>application\actor</Filter>
     </ClInclude>
@@ -1145,9 +1148,6 @@
     <ClInclude Include="application\actor\defenseObject\thunderTower\LightningStrike.h">
       <Filter>application\actor\defenseObject\thunderTower</Filter>
     </ClInclude>
-    <ClInclude Include="application\actor\system\LightningStrikeSystem.h">
-      <Filter>application\actor\system</Filter>
-    </ClInclude>
     <ClInclude Include="application\actor\defenseObject\freezeTower\IceRing.h">
       <Filter>application\actor\defenseObject\freezeTower</Filter>
     </ClInclude>
@@ -1157,20 +1157,11 @@
     <ClInclude Include="application\actor\enemy\EnemyData.h">
       <Filter>application\actor\enemy</Filter>
     </ClInclude>
-    <ClInclude Include="application\actor\system\IceRingSystem.h">
-      <Filter>application\actor\system</Filter>
-    </ClInclude>
     <ClInclude Include="application\actor\defenseObject\gameMine\Explosion.h">
       <Filter>application\actor\defenseObject\gameMine</Filter>
     </ClInclude>
     <ClInclude Include="application\actor\defenseObject\DefenseObjectData.h">
       <Filter>application\actor\defenseObject</Filter>
-    </ClInclude>
-    <ClInclude Include="application\actor\system\ExplosionSystem.h">
-      <Filter>application\actor\system</Filter>
-    </ClInclude>
-    <ClInclude Include="application\actor\system\DefenseObjectSystem.h">
-      <Filter>application\actor\system</Filter>
     </ClInclude>
     <ClInclude Include="application\actor\system\PatchSystem.h">
       <Filter>application\actor\system</Filter>
@@ -1180,6 +1171,24 @@
     </ClInclude>
     <ClInclude Include="application\actor\enemy\EnemyAI.h">
       <Filter>application\actor\enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\system\PathfindingSystem.h">
+      <Filter>application\actor\system</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\manager\ArrowManager.h">
+      <Filter>application\actor\manager</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\manager\DefenseObjectManager.h">
+      <Filter>application\actor\manager</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\manager\ExplosionManager.h">
+      <Filter>application\actor\manager</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\manager\IceRingManager.h">
+      <Filter>application\actor\manager</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\manager\LightningStrikeManager.h">
+      <Filter>application\actor\manager</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -8,27 +8,27 @@
 class Health;
 class MaterialInstance;
 class BoxCollider;
-class ArrowSystem;
-class LightningStrikeSystem;
-class IceRingSystem;
-class ExplosionSystem;
+class ArrowManager;
+class LightningStrikeManager;
+class IceRingManager;
+class ExplosionManager;
 class BaseScene;
 
 /// <summary>
-/// 防錆オブジェクトの管理システム
+/// 防錆オブジェクトの管理
 /// </summary>
-class DefenseObjectSystem :public Component {
+class DefenseObjectManager :public Component {
 public://メンバ関数
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
 	/// <param name="gameObject">ゲームオブジェクト</param>
-	explicit DefenseObjectSystem(GameObject* gameObject);
+	explicit DefenseObjectManager(GameObject* gameObject);
 
 	/// <summary>
 	/// デストラクタ
 	/// </summary>
-	~DefenseObjectSystem()override;
+	~DefenseObjectManager()override;
 
 	/// <summary>
 	/// 初期化
@@ -223,13 +223,13 @@ private://メンバ変数
 	BowParam bowParam_ = {20.0f,1.0f};
 
 	//矢のシステム
-	ArrowSystem* arrowSystem_ = nullptr;
+	ArrowManager* arrowManager_ = nullptr;
 	//落雷のシステム
-	LightningStrikeSystem* lightningStrikeSystem_ = nullptr;
+	LightningStrikeManager* lightningStrikeManager_ = nullptr;
 	//氷のリングのシステム
-	IceRingSystem* iceRingSystem_ = nullptr;
+	IceRingManager* iceRingManager_ = nullptr;
 	//爆発のシステム
-	ExplosionSystem* explosionSystem_ = nullptr;
+	ExplosionManager* explosionManager_ = nullptr;
 
 	//敵のオブジェクト
 	std::vector<GameObject*>targetObjects_;

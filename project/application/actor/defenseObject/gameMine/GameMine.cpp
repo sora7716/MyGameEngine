@@ -1,7 +1,7 @@
 #include "GameMine.h"
 #include "GameObject.h"
 #include "BaseCollider.h"
-#include "ExplosionSystem.h"
+#include "ExplosionManager.h"
 #include "Indicator.h"
 #include <cassert>
 
@@ -14,7 +14,7 @@ GameMine::~GameMine() {
 }
 
 //セットアップ
-void GameMine::Setup(ExplosionSystem* explosionSystem) {
+void GameMine::Setup(ExplosionManager* explosionSystem) {
 	//爆発管理システムの記録
 	assert(explosionSystem);
 	explosionSystem_ = explosionSystem;

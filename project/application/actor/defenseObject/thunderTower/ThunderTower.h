@@ -5,7 +5,7 @@
 //前方宣言
 class Object3d;
 class MaterialInstance;
-class LightningStrikeSystem;
+class LightningStrikeManager;
 class RandomUtility;
 
 /// <summary>
@@ -43,7 +43,7 @@ public://メンバ関数
 	/// セットアップ
 	/// </summary>
 	/// <param name="lightningStrikeSystem">落雷の管理システム</param>
-	void Setup(LightningStrikeSystem* lightningStrikeSystem);
+	void Setup(LightningStrikeManager* lightningStrikeSystem);
 
 	/// <summary>
 	/// 初期化
@@ -136,7 +136,7 @@ private://メンバ変数
 	std::vector<GameObject*> enemiesInRange_ = {};
 
 	//落雷の管理システム
-	LightningStrikeSystem* lightningStrikeSystem_ = nullptr;
+	LightningStrikeManager* lightningStrikeSystem_ = nullptr;
 
 	//ランダムユーティリティ
 	std::unique_ptr<RandomUtility>randomUtility_ = nullptr;

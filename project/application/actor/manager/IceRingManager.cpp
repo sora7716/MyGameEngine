@@ -1,4 +1,4 @@
-#include "IceRingSystem.h"
+#include "IceRingManager.h"
 #include "BaseScene.h"
 #include "GameObject.h"
 #include "Object3d.h"
@@ -6,15 +6,15 @@
 #include "SphereCollider.h"
 #include <cassert>
 //コンストラクタ
-IceRingSystem::IceRingSystem(GameObject* gameObject) :Component(gameObject) {
+IceRingManager::IceRingManager(GameObject* gameObject) :Component(gameObject) {
 }
 
 //デストラクタ
-IceRingSystem::~IceRingSystem() {
+IceRingManager::~IceRingManager() {
 }
 
 //初期化
-void IceRingSystem::Initialize() {
+void IceRingManager::Initialize() {
 	scene_ = GetOwner()->GetCurrentScene();
 	//氷のリングをまとめる
 	GameObject* iceRings = GetOwner();
@@ -28,8 +28,8 @@ void IceRingSystem::Initialize() {
 }
 
 //複製
-std::unique_ptr<Component> IceRingSystem::Clone(GameObject* gameObject) const {
-	std::unique_ptr<IceRingSystem>cloneInstance = std::make_unique<IceRingSystem>(gameObject);
+std::unique_ptr<Component> IceRingManager::Clone(GameObject* gameObject) const {
+	std::unique_ptr<IceRingManager>cloneInstance = std::make_unique<IceRingManager>(gameObject);
 
 	cloneInstance->SetEnabled(this->IsEnabled());
 
@@ -40,19 +40,19 @@ std::unique_ptr<Component> IceRingSystem::Clone(GameObject* gameObject) const {
 }
 
 //コンポーネントのタイプ名を返す
-std::string IceRingSystem::GetTypeName() const {
+std::string IceRingManager::GetTypeName() const {
 	return "IceRingSystem";
 }
 
 //プロパティ一覧
-void IceRingSystem::RegisterProperties(PropertyRegistry* registry) {
+void IceRingManager::RegisterProperties(PropertyRegistry* registry) {
 	Component::RegisterProperties(registry);
 	registry->Add("継続時間",parameter_.maxDuration);
 	registry->Add("遅くなる割合",parameter_.slowRate);
 }
 
 //波紋を広げる
-void IceRingSystem::Pulse(const Vector3& position,float attackRange,float cooldownDuration) {
+void IceRingManager::Pulse(const Vector3& position,float attackRange,float cooldownDuration) {
 	//使用できるゲームオブジェクトのインデックスを設定
 	uint32_t iceRingIndex = 0;
 	for(uint32_t i = 0; i < iceRingObjects_.size(); i++) {
@@ -81,12 +81,12 @@ void IceRingSystem::Pulse(const Vector3& position,float attackRange,float cooldo
 }
 
 //寒気のパラメータの設定
-void IceRingSystem::SetChillParameter(const FreezeParam& parameter) {
+void IceRingManager::SetChillParameter(const FreezeParam& parameter) {
 	parameter_ = parameter;
 }
 
 //氷のリングを生成
-GameObject* IceRingSystem::CreateIceRing() {
+GameObject* IceRingManager::CreateIceRing() {
 	//ゲームオブジェクトを取得
 	GameObject* gameObject = scene_->CreateGameObject();
 	//非アクティブにする

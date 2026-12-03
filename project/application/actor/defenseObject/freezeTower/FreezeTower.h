@@ -4,7 +4,7 @@
 //前方宣言
 class Object3d;
 class MaterialInstance;
-class IceRingSystem;
+class IceRingManager;
 
 /// <summary>
 /// 氷結タワー
@@ -33,7 +33,7 @@ public://メンバ関数
 	/// セットアップ
 	/// </summary>
 	/// <param name="iceRingSystem">氷のリングのシステム</param>
-	void Setup(IceRingSystem* iceRingSystem);
+	void Setup(IceRingManager* iceRingSystem);
 
 	/// <summary>
 	/// 初期化
@@ -101,7 +101,7 @@ private://メンバ変数
 	//Object3d
 	Object3d* object3d_ = nullptr;
 	//氷のリングのシステム
-	IceRingSystem* iceRingSystem_ = nullptr;
+	IceRingManager* iceRingSystem_ = nullptr;
 	//振る舞いの要求
 	Behavior behaviorRequest_ = Behavior::kIdol;
 	//振る舞い

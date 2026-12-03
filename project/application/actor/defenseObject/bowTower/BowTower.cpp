@@ -7,7 +7,7 @@
 #include "BowTowerScanState.h"
 #include "BowTowerAttackState.h"
 #include "BaseScene.h"
-#include "ArrowSystem.h"
+#include "ArrowManager.h"
 
 //コンストラクタ
 BowTower::BowTower(GameObject* gameObject) :BaseDefenseObject(gameObject) {
@@ -18,7 +18,7 @@ BowTower::~BowTower() {
 }
 
 //セットアップ
-void BowTower::Setup(ArrowSystem* arrowSystem,float scanRadius) {
+void BowTower::Setup(ArrowManager* arrowSystem,float scanRadius) {
 	//矢の管理システムの記録
 	assert(arrowSystem);
 	arrowSystem_ = arrowSystem;

@@ -2,7 +2,7 @@
 #include "BaseDefenseObject.h"
 
 //前方宣言
-class ExplosionSystem;
+class ExplosionManager;
 class Indicator;
 
 /// <summary>
@@ -25,7 +25,7 @@ public://メンバ関数
 	/// セットアップ
 	/// </summary>
 	/// <param name="explosionSystem">爆発の管理システム</param>
-	void Setup(ExplosionSystem* explosionSystem);
+	void Setup(ExplosionManager* explosionSystem);
 
 	/// <summary>
 	/// 初期化
@@ -81,7 +81,7 @@ private://メンバ変数
 	//ゲームオブジェクト
 	GameObject* gameObject_ = nullptr;
 	//爆発の管理システム
-	ExplosionSystem* explosionSystem_ = nullptr;
+	ExplosionManager* explosionSystem_ = nullptr;
 	//爆発範囲のインジケータ
 	Indicator* explosionIndicator_ = nullptr;
 	//起爆したか

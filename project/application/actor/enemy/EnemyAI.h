@@ -6,7 +6,8 @@
 
 //前方宣言
 class MapChipField;
-class DefenseObjectSystem;
+class DefenseObjectManager;
+class PathfindingSystem;
 
 /// <summary>
 /// 敵のAI
@@ -28,8 +29,8 @@ public://メンバ関数
 	/// セットアップ
 	/// </summary>
 	/// <param name="mapChipField">マップチップフィールド</param>
-	/// <param name="defenseObjectSystem">防衛オブジェクトの管理システム</param>
-	void Setup(MapChipField* mapChipField,DefenseObjectSystem* defenseObjectSystem);
+	/// <param name="pathfindingSystem">経路の探索システム</param>
+	void Setup(MapChipField* mapChipField,PathfindingSystem* pathfindingSystem);
 
 	/// <summary>
 	/// 初期化
@@ -61,50 +62,6 @@ public://メンバ関数
 	std::string GetTypeName()const;
 private://メンバ関数
 	/// <summary>
-	/// 配列の初期化
-	/// </summary>
-	/// <typeparam name="T">型</typeparam>
-	/// <param name="initValue">初期値</param>
-	/// <returns>初期化した配列</returns>
-	template <typename T>
-	std::vector<std::vector<T>> InitializeArray(T initValue) {
-		//サイズを設定
-		std::vector<std::vector<T>>array(longitudinal_);
-		for(uint32_t z = 0; z < longitudinal_; z++) {
-			array[z].resize(horizontal_);
-		}
-		//初期値をで配列を埋める
-		for(auto& row : array) {
-			std::fill(row.begin(),row.end(),initValue);
-		}
-		return array;
-	};
-
-	/// <summary>
-	/// 防衛オブジェクトのコストを更新
-	/// </summary>
-	void UpdateDefenseObjectCosts();
-
-	/// <summary>
-	/// 壁のコストを計算する
-	/// </summary>
-	/// <param name="index">検索キー</param>
-	/// <param name="type">タイプ</param>
-	/// <param name="defenseObject">防衛オブジェクト</param>
-	void CalcDefenseObjectCost(const Vector3Int& index,DefenseObjectType type,GameObject* defenseObject);
-
-	/// <summary>
-	/// マップの全体のコストを取得
-	/// </summary>
-	/// <returns>マップのコスト</returns>
-	std::vector<std::vector<float>> CalcMapCosts();
-
-	/// <summary>
-	/// 経路の計算
-	/// </summary>
-	void CalcPathCells();
-
-	/// <summary>
 	/// 移動する方向を計算
 	/// </summary>
 	/// <returns>動く方向</returns>
@@ -121,15 +78,9 @@ private://メンバ変数
 	uint32_t horizontal_ = 0;
 	//奥行幅
 	uint32_t longitudinal_ = 0;
-	//防衛オブジェクトのシステム
-	DefenseObjectSystem* defenseObjectSystem_ = nullptr;
 	//マップチップフィールド
 	MapChipField* mapChipField_ = nullptr;
-	//移動コスト
-	std::vector<std::vector<float>>moveCostList_;
-	//防衛オブジェクトのコスト
-	std::vector<std::vector<float>>defenseObjectCostList_;
-	//経路
-	std::vector<std::vector<Vector3Int>> pathCells_;
+	//経路の探索システム
+	PathfindingSystem* pathfindingSystem_ = nullptr;
 };
 

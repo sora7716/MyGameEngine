@@ -6,7 +6,7 @@
 #include <memory>
 
 //前方宣言
-class DefenseObjectSystem;
+class DefenseObjectManager;
 class RandomUtility;
 
 /// <summary>
@@ -62,8 +62,8 @@ public://メンバ関数
 	/// <summary>
 	/// セットアップ
 	/// </summary>
-	/// <param name="defenseObjectSystem">防衛オブジェクト</param>
-	void Setup(DefenseObjectSystem* defenseObjectSystem);
+	/// <param name="defenseObjectManager">防衛オブジェクト管理</param>
+	void Setup(DefenseObjectManager* defenseObjectManager);
 
 	/// <summary>
 	/// 初期化
@@ -181,7 +181,7 @@ private://メンバ関数
 	float PatchValue(const BuffDeBuffRate& rate,float currentValue,float beginValue,bool isLowerBetter = false);
 private://メンバ変数
 	//防衛オブジェクトのシステムを取得
-	DefenseObjectSystem* defenseObjectSystem_ = nullptr;
+	DefenseObjectManager* defenseObjectSystem_ = nullptr;
 	//ウェーブの終了を通知
 	bool isWaveEnd_ = false;
 	//設置フェーズの終了を通知

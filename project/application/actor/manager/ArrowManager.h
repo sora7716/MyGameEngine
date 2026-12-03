@@ -1,6 +1,6 @@
 #pragma once
 #include "Component.h"
-#include "DefenseObjectData.h"
+#include "Matrix4x4.h"
 #include "Vector3.h"
 #include <vector>
 #include <memory>
@@ -10,20 +10,20 @@ class BaseScene;
 class GameObject;
 
 /// <summary>
-/// 氷のリング管理システム
+/// 矢の管理
 /// </summary>
-class IceRingSystem :public Component {
+class ArrowManager :public Component {
 public://メンバ関数
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
 	/// <param name="gameObject">ゲームオブジェクト</param>
-	explicit IceRingSystem(GameObject* gameObject);
+	explicit ArrowManager(GameObject* gameObject);
 
 	/// <summary>
 	/// デストラクタ
 	/// </summary>
-	~IceRingSystem()override;
+	~ArrowManager()override;
 
 	/// <summary>
 	/// 初期化
@@ -50,33 +50,32 @@ public://メンバ関数
 	void RegisterProperties(PropertyRegistry* registry) override;
 
 	/// <summary>
-	/// 波紋を広げる
+	/// 撃つ
 	/// </summary>
-	/// <param name="position">位置</param>
-	/// <param name="attackRange">攻撃範囲</param>
-	/// <param name="cooldownDuration">クールダウンの設定値</param>
-	void Pulse(const Vector3& position,float attackRange,float cooldownDuration);
+	/// <param name="targetPos">攻撃対象の位置</param>
+	/// <param name="headWorldMatrix">頭のワールド行列</param>
+	void Fire(const Vector3& targetPos,const Matrix4x4& headWorldMatrix);
 
 	/// <summary>
-	/// 寒気のパラメータの設定
+	/// 攻撃力の設定
 	/// </summary>
-	/// <param name="parameter">パラメータ</param>
-	void SetChillParameter(const FreezeParam& parameter);
+	/// <param name="power">攻撃力</param>
+	void SetAttackPower(float power);
 private://メンバ関数
 	/// <summary>
-	/// 氷のリングを生成
+	/// 矢の生成
 	/// </summary>
-	/// <returns>氷のリング</returns>
-	GameObject* CreateIceRing();
+	/// <returns>ゲームオブジェクト</returns>
+	GameObject* CreateArrow();
 private://定数
-	//氷のリングの最大数
-	static inline const uint32_t kIceRingMaxCount = 32;
+	//矢の最大数
+	static inline const uint32_t kArrowMaxCount = 32;
 private://メンバ変数
-	//氷のリングの配列
-	std::vector<GameObject*>iceRingObjects_;
 	//シーン
 	BaseScene* scene_ = nullptr;
-	//寒気のパラメータ
-	FreezeParam parameter_ = {};
+	//矢のゲームオブジェクト
+	std::vector<GameObject*>arrowObjects_;
+	//矢の攻撃力
+	float attackPower_ = 0.0f;
 };
 

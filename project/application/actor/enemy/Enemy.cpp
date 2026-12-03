@@ -60,8 +60,8 @@ void Enemy::RegisterProperties(PropertyRegistry* registry) {
 	registry->Add("スタンで止まている時間",stunRemainingInterval_); 
 }
 
-//接触した瞬間
-void Enemy::OnCollisionEnter(const CollisionInfo& info) {
+//接触中
+void Enemy::OnCollisionStay(const CollisionInfo& info) {
 	//ゲームオブジェクト
 	GameObject* gameObject = info.other->GetOwner();
 	if(gameObject->GetTag() == "DefenseObject") {

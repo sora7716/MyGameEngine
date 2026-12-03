@@ -1,7 +1,7 @@
 #define NOMINMAX
 #include "PatchSystem.h"
 #include "RandomUtility.h"
-#include "DefenseObjectSystem.h"
+#include "DefenseObjectManager.h"
 #include "GameObject.h"
 #include "ImGuiManager.h"
 #include <cassert>
@@ -16,10 +16,10 @@ PatchSystem::~PatchSystem() {
 }
 
 //セットアップ
-void PatchSystem::Setup(DefenseObjectSystem* defenseObjectSystem) {
+void PatchSystem::Setup(DefenseObjectManager* defenseObjectManager) {
 	//防衛オブジェクトを記録
-	assert(defenseObjectSystem);
-	defenseObjectSystem_ = defenseObjectSystem;
+	assert(defenseObjectManager);
+	defenseObjectSystem_ = defenseObjectManager;
 	//ランダムユーティリティの生成
 	randomUtility_ = RandomUtility::Create();
 	//初期のパラメータを取得

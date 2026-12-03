@@ -1,6 +1,6 @@
 #pragma once
 #include "Component.h"
-#include "Matrix4x4.h"
+#include "DefenseObjectData.h"
 #include "Vector3.h"
 #include <vector>
 #include <memory>
@@ -10,20 +10,20 @@ class BaseScene;
 class GameObject;
 
 /// <summary>
-/// 矢の管理システム
+/// 氷のリング管理
 /// </summary>
-class ArrowSystem :public Component {
+class IceRingManager :public Component {
 public://メンバ関数
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
 	/// <param name="gameObject">ゲームオブジェクト</param>
-	explicit ArrowSystem(GameObject* gameObject);
+	explicit IceRingManager(GameObject* gameObject);
 
 	/// <summary>
 	/// デストラクタ
 	/// </summary>
-	~ArrowSystem()override;
+	~IceRingManager()override;
 
 	/// <summary>
 	/// 初期化
@@ -50,32 +50,33 @@ public://メンバ関数
 	void RegisterProperties(PropertyRegistry* registry) override;
 
 	/// <summary>
-	/// 撃つ
+	/// 波紋を広げる
 	/// </summary>
-	/// <param name="targetPos">攻撃対象の位置</param>
-	/// <param name="headWorldMatrix">頭のワールド行列</param>
-	void Fire(const Vector3& targetPos,const Matrix4x4& headWorldMatrix);
+	/// <param name="position">位置</param>
+	/// <param name="attackRange">攻撃範囲</param>
+	/// <param name="cooldownDuration">クールダウンの設定値</param>
+	void Pulse(const Vector3& position,float attackRange,float cooldownDuration);
 
 	/// <summary>
-	/// 攻撃力の設定
+	/// 寒気のパラメータの設定
 	/// </summary>
-	/// <param name="power">攻撃力</param>
-	void SetAttackPower(float power);
+	/// <param name="parameter">パラメータ</param>
+	void SetChillParameter(const FreezeParam& parameter);
 private://メンバ関数
 	/// <summary>
-	/// 矢の生成
+	/// 氷のリングを生成
 	/// </summary>
-	/// <returns>ゲームオブジェクト</returns>
-	GameObject* CreateArrow();
+	/// <returns>氷のリング</returns>
+	GameObject* CreateIceRing();
 private://定数
-	//矢の最大数
-	static inline const uint32_t kArrowMaxCount = 32;
+	//氷のリングの最大数
+	static inline const uint32_t kIceRingMaxCount = 32;
 private://メンバ変数
+	//氷のリングの配列
+	std::vector<GameObject*>iceRingObjects_;
 	//シーン
 	BaseScene* scene_ = nullptr;
-	//矢のゲームオブジェクト
-	std::vector<GameObject*>arrowObjects_;
-	//矢の攻撃力
-	float attackPower_ = 0.0f;
+	//寒気のパラメータ
+	FreezeParam parameter_ = {};
 };
 

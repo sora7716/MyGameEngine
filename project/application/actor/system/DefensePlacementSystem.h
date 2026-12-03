@@ -18,7 +18,7 @@ class PlacementPreviewComponent;
 class DefenseRotationComponent;
 class PlacementSwitchComponent;
 class DefensePlaceComponent;
-class DefenseObjectSystem;
+class DefenseObjectManager;
 class Indicator;
 class MaterialInstance;
 class Health;
@@ -51,8 +51,8 @@ public://メンバ関数
 	/// </summary>
 	/// <param name="mapChipField">マップチップフィールド</param>
 	/// <param name="playerObject">プレイヤーのゲームオブジェクト</param>
-	/// <param name="defenseObjectSystem">防衛オブジェクトの管理システム</param>
-	void Setup(MapChipField* mapChipField,GameObject* playerObject,DefenseObjectSystem*defenseObjectSystem);
+	/// <param name="defenseObjectManager">防衛オブジェクトの管理</param>
+	void Setup(MapChipField* mapChipField,GameObject* playerObject,DefenseObjectManager* defenseObjectManager);
 
 	/// <summary>
 	/// 初期化
@@ -141,7 +141,7 @@ private://メンバ変数
 	GameObject* playerObject_ = nullptr;
 
 	//防衛オブジェクトの管理システム
-	DefenseObjectSystem* defenseObjectSystem_ = nullptr;
+	DefenseObjectManager* defenseObjectSystem_ = nullptr;
 
 	//設置予定地のオブジェクト
 	GameObject* placementPreviewObject_ = nullptr;

@@ -10,20 +10,20 @@ class BaseScene;
 class GameObject;
 
 /// <summary>
-/// 落雷管理のシステム
+/// 落雷の管理
 /// </summary>
-class LightningStrikeSystem :public Component {
+class LightningStrikeManager :public Component {
 public://メンバ関数
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
 	/// <param name="gameObject">ゲームオブジェクト</param>
-	explicit LightningStrikeSystem(GameObject* gameObject);
+	explicit LightningStrikeManager(GameObject* gameObject);
 
 	/// <summary>
 	/// デストラクタ
 	/// </summary>
-	~LightningStrikeSystem()override;
+	~LightningStrikeManager()override;
 
 	/// <summary>
 	/// 初期化

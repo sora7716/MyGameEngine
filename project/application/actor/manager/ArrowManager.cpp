@@ -1,19 +1,19 @@
-#include "ArrowSystem.h"
+#include "ArrowManager.h"
 #include "BaseScene.h"
 #include "GameObject.h"
 #include "Object3d.h"
 #include "Arrow.h"
 #include "BoxCollider.h"
 //コンストラクタ
-ArrowSystem::ArrowSystem(GameObject* gameObject) :Component(gameObject) {
+ArrowManager::ArrowManager(GameObject* gameObject) :Component(gameObject) {
 }
 
 //デストラクタ
-ArrowSystem::~ArrowSystem() {
+ArrowManager::~ArrowManager() {
 }
 
 //初期化
-void ArrowSystem::Initialize() {
+void ArrowManager::Initialize() {
 	scene_ = GetOwner()->GetCurrentScene();
 	GetOwner()->SetName("矢の塊");
 	//弓を生成
@@ -25,8 +25,8 @@ void ArrowSystem::Initialize() {
 }
 
 //複製
-std::unique_ptr<Component> ArrowSystem::Clone(GameObject* gameObject) const {
-	std::unique_ptr<ArrowSystem>cloneInstance = std::make_unique<ArrowSystem>(gameObject);
+std::unique_ptr<Component> ArrowManager::Clone(GameObject* gameObject) const {
+	std::unique_ptr<ArrowManager>cloneInstance = std::make_unique<ArrowManager>(gameObject);
 
 	cloneInstance->SetEnabled(this->IsEnabled());
 
@@ -37,18 +37,18 @@ std::unique_ptr<Component> ArrowSystem::Clone(GameObject* gameObject) const {
 }
 
 //コンポーネントのタイプ名を返す
-std::string ArrowSystem::GetTypeName() const {
+std::string ArrowManager::GetTypeName() const {
 	return "ArrowSystem";
 }
 
 //プロパティ一覧
-void ArrowSystem::RegisterProperties(PropertyRegistry* registry) {
+void ArrowManager::RegisterProperties(PropertyRegistry* registry) {
 	Component::RegisterProperties(registry);
 	registry->Add("攻撃力",attackPower_);
 }
 
 //撃つ
-void ArrowSystem::Fire(const Vector3& targetPos,const Matrix4x4& headWorldMatrix) {
+void ArrowManager::Fire(const Vector3& targetPos,const Matrix4x4& headWorldMatrix) {
 	//使用できるゲームオブジェクトのインデックスを設定
 	uint32_t arrowIndex = 0;
 	for(uint32_t i = 0; i < arrowObjects_.size(); i++) {
@@ -73,12 +73,12 @@ void ArrowSystem::Fire(const Vector3& targetPos,const Matrix4x4& headWorldMatrix
 }
 
 //攻撃力
-void ArrowSystem::SetAttackPower(float power) {
+void ArrowManager::SetAttackPower(float power) {
 	attackPower_ = power;
 }
 
 //矢の生成
-GameObject* ArrowSystem::CreateArrow() {
+GameObject* ArrowManager::CreateArrow() {
 	//ゲームオブジェクトを生成
 	GameObject* gameObject = scene_->CreateGameObject();
 	gameObject->SetName("arrow");

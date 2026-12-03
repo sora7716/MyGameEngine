@@ -47,10 +47,10 @@ public://メンバ関数
 	void RegisterProperties(PropertyRegistry* registry)override;
 
 	/// <summary>
-	/// 接触した瞬間
+	/// 接触中
 	/// </summary>
 	/// <param name="info">衝突情報</param>
-	void OnCollisionEnter(const CollisionInfo& info)override;
+	void OnCollisionStay(const CollisionInfo& info)override;
 
 	/// <summary>
 	/// 接触した瞬間

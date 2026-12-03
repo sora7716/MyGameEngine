@@ -1,4 +1,4 @@
-#include "LightningStrikeSystem.h"
+#include "LightningStrikeManager.h"
 #include "BaseScene.h"
 #include "GameObject.h"
 #include "Object3d.h"
@@ -6,15 +6,15 @@
 #include "BoxCollider.h"
 #include <cassert>
 //コンストラクタ
-LightningStrikeSystem::LightningStrikeSystem(GameObject* gameObject) :Component(gameObject) {
+LightningStrikeManager::LightningStrikeManager(GameObject* gameObject) :Component(gameObject) {
 }
 
 //デストラクタ
-LightningStrikeSystem::~LightningStrikeSystem() {
+LightningStrikeManager::~LightningStrikeManager() {
 }
 
 //初期化
-void LightningStrikeSystem::Initialize() {
+void LightningStrikeManager::Initialize() {
 	scene_ = GetOwner()->GetCurrentScene();
 
 	//落雷をまとめる
@@ -29,8 +29,8 @@ void LightningStrikeSystem::Initialize() {
 }
 
 //複製
-std::unique_ptr<Component> LightningStrikeSystem::Clone(GameObject* gameObject) const {
-	std::unique_ptr<LightningStrikeSystem>cloneInstance = std::make_unique<LightningStrikeSystem>(gameObject);
+std::unique_ptr<Component> LightningStrikeManager::Clone(GameObject* gameObject) const {
+	std::unique_ptr<LightningStrikeManager>cloneInstance = std::make_unique<LightningStrikeManager>(gameObject);
 
 	cloneInstance->SetEnabled(this->IsEnabled());
 
@@ -41,19 +41,19 @@ std::unique_ptr<Component> LightningStrikeSystem::Clone(GameObject* gameObject) 
 }
 
 //コンポーネントのタイプ名を返す
-std::string LightningStrikeSystem::GetTypeName() const {
+std::string LightningStrikeManager::GetTypeName() const {
 	return "LightningStrikeSystem";
 }
 
 //プロパティ一覧
-void LightningStrikeSystem::RegisterProperties(PropertyRegistry* registry) {
+void LightningStrikeManager::RegisterProperties(PropertyRegistry* registry) {
 	Component::RegisterProperties(registry);
 	registry->Add("スタンの間隔",parameter_.tickInterval);
 	registry->Add("ダメージ",parameter_.damage);
 }
 
 //落雷する
-void LightningStrikeSystem::Strike(const Vector3& targetPos) {
+void LightningStrikeManager::Strike(const Vector3& targetPos) {
 	//使用できるゲームオブジェクトのインデックスを設定
 	uint32_t lightningStrikeIndex = 0;
 	for(uint32_t i = 0; i < lightningStrikeObjects_.size(); i++) {
@@ -81,12 +81,12 @@ void LightningStrikeSystem::Strike(const Vector3& targetPos) {
 }
 
 //ショックパラメータを設定
-void LightningStrikeSystem::SetShockParameter(const ThunderParam& parameter) {
+void LightningStrikeManager::SetShockParameter(const ThunderParam& parameter) {
 	parameter_ = parameter;
 }
 
 //落雷の生成
-GameObject* LightningStrikeSystem::CreateLightningStrike() {
+GameObject* LightningStrikeManager::CreateLightningStrike() {
 	//ゲームオブジェクトを生成
 	GameObject* gameObject = scene_->CreateGameObject();
 	//非アクティブにする

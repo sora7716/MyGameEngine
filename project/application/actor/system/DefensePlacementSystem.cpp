@@ -20,8 +20,8 @@
 #include "Health.h"
 #include "HealthBar.h"
 #include "Logger.h"
-#include "ExplosionSystem.h"
-#include "DefenseObjectSystem.h"
+#include "ExplosionManager.h"
+#include "DefenseObjectManager.h"
 #include <cassert>
 using namespace mapChipDesc;
 
@@ -34,7 +34,7 @@ DefensePlacementSystem::~DefensePlacementSystem() {
 }
 
 //セットアップ
-void DefensePlacementSystem::Setup(MapChipField* mapChipField,GameObject* playerObject,DefenseObjectSystem* defenseObjectSystem) {
+void DefensePlacementSystem::Setup(MapChipField* mapChipField,GameObject* playerObject,DefenseObjectManager* defenseObjectManager) {
 	//マップチップフィールドの記録
 	assert(mapChipField);
 	mapChipField_ = mapChipField;
@@ -42,8 +42,8 @@ void DefensePlacementSystem::Setup(MapChipField* mapChipField,GameObject* player
 	assert(playerObject);
 	playerObject_ = playerObject;
 	//防衛オブジェクトの管理システムを記録
-	assert(defenseObjectSystem);
-	defenseObjectSystem_ = defenseObjectSystem;
+	assert(defenseObjectManager);
+	defenseObjectSystem_ = defenseObjectManager;
 }
 
 //初期化

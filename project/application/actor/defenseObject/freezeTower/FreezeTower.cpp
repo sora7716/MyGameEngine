@@ -7,7 +7,7 @@
 #include "MathUtility.h"
 #include "Easing.h"
 #include "BaseCollider.h"
-#include "IceRingSystem.h"
+#include "IceRingManager.h"
 #include <cassert>
 
 //コンストラクタ
@@ -19,7 +19,7 @@ FreezeTower::~FreezeTower() {
 }
 
 //セットアップ
-void FreezeTower::Setup(IceRingSystem* iceRingSystem) {
+void FreezeTower::Setup(IceRingManager* iceRingSystem) {
 	assert(iceRingSystem);
 	iceRingSystem_ = iceRingSystem;
 }

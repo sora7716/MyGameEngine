@@ -7,7 +7,7 @@
 #include "ImGuiManager.h"
 #include "MathUtility.h"
 #include "BaseCollider.h"
-#include "LightningStrikeSystem.h"
+#include "LightningStrikeManager.h"
 #include "Enemy.h"
 #include "RandomUtility.h"
 #include <cassert>
@@ -22,7 +22,7 @@ ThunderTower::~ThunderTower() {
 }
 
 //セットアップ
-void ThunderTower::Setup(LightningStrikeSystem* lightningStrikeSystem) {
+void ThunderTower::Setup(LightningStrikeManager* lightningStrikeSystem) {
 	assert(lightningStrikeSystem);
 	lightningStrikeSystem_ = lightningStrikeSystem;
 }

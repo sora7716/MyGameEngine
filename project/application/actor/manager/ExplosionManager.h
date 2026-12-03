@@ -7,20 +7,20 @@
 class BaseScene;
 
 /// <summary>
-///	爆発の管理システム
+///	爆発の管理
 /// </summary>
-class ExplosionSystem :public Component {
+class ExplosionManager :public Component {
 public://メンバ関数
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
 	/// <param name="gameObject">ゲームオブジェクト</param>
-	explicit ExplosionSystem(GameObject* gameObject);
+	explicit ExplosionManager(GameObject* gameObject);
 
 	/// <summary>
 	/// デストラクタ
 	/// </summary>
-	~ExplosionSystem()override;
+	~ExplosionManager()override;
 
 	/// <summary>
 	/// 初期化

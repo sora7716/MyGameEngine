@@ -7,7 +7,7 @@
 //前方宣言
 class Object3d;
 class IState;
-class ArrowSystem;
+class ArrowManager;
 
 /// <summary>
 /// 弓タワー
@@ -37,7 +37,7 @@ public://メンバ関数
 	/// </summary>
 	/// <param name="arrowSystem">矢の管理システム</param>
 	/// <param name="scanRadius">探索する範囲</param>
-	void Setup(ArrowSystem* arrowSystem,float scanRadius);
+	void Setup(ArrowManager* arrowSystem,float scanRadius);
 
 	/// <summary>
 	/// 初期化
@@ -141,7 +141,7 @@ private://メンバ変数
 	//攻撃対象
 	GameObject* attackTarget_ = nullptr;
 	//矢の管理システム
-	ArrowSystem* arrowSystem_ = nullptr;
+	ArrowManager* arrowSystem_ = nullptr;
 
 	//振る舞いの要求
 	Behavior behaviorRequest_ = Behavior::kScan;

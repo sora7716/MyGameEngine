@@ -15,7 +15,7 @@ Health::~Health() {
 void Health::Update() {
 	//最終的なHPと今のHPの差分
 	float diff = targetHp_ - currentHp_;
-	//1フレームで動貸したい値
+	//1フレームで動く量
 	float stepAmount = (maxHp_ / hpDuration_) * mathUtility::GetDeltaTime();
 	//現在のHPを補間する
 	currentHp_ += std::clamp(diff,-stepAmount,stepAmount);

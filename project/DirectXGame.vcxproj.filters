@@ -672,6 +672,9 @@
     <ClCompile Include="application\actor\manager\LightningStrikeManager.cpp">
       <Filter>application\actor\manager</Filter>
     </ClCompile>
+    <ClCompile Include="application\actor\manager\CurrencyManager.cpp">
+      <Filter>application\actor\manager</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="application\scene\TestPlayScene.h">
@@ -1189,6 +1192,12 @@
     </ClInclude>
     <ClInclude Include="application\actor\manager\LightningStrikeManager.h">
       <Filter>application\actor\manager</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\manager\CurrencyManager.h">
+      <Filter>application\actor\manager</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\utility\SaveLoadUtility.h">
+      <Filter>engine\utility</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -58,6 +58,16 @@ public://メンバ関数
 	void Finalize()override;
 private://メンバ関数
 	/// <summary>
+	/// ゲームで使用するオブジェクトの生成
+	/// </summary>
+	void CreateGameObjects();
+
+	/// <summary>
+	/// UIで使用するオブジェクトの生成
+	/// </summary>
+	void CreateUIObjects();
+
+	/// <summary>
 	/// 平行光源の生成
 	/// </summary>
 	void CreateDirectionalLight();
@@ -112,6 +122,8 @@ private://メンバ変数
 
 	//防衛配置システム
 	DefensePlacementSystem* defensePlacementSystem_ = nullptr;
+	//防衛オブジェクトの管理
+	DefenseObjectManager* defenseObjectManager_ = nullptr;
 
 	//フィールド生成システム
 	CreateFieldSystem* createFieldSystem_ = nullptr;

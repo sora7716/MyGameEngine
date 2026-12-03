@@ -53,6 +53,7 @@
     <ClCompile Include="application\actor\Health.cpp" />
     <ClCompile Include="application\actor\IState.h.cpp" />
     <ClCompile Include="application\actor\manager\ArrowManager.cpp" />
+    <ClCompile Include="application\actor\manager\CurrencyManager.cpp" />
     <ClCompile Include="application\actor\manager\DefenseObjectMamager.cpp" />
     <ClCompile Include="application\actor\manager\ExplosionManager.cpp" />
     <ClCompile Include="application\actor\manager\IceRingManager.cpp" />
@@ -513,6 +514,7 @@
     <ClInclude Include="application\actor\Health.h" />
     <ClInclude Include="application\actor\IState.h" />
     <ClInclude Include="application\actor\manager\ArrowManager.h" />
+    <ClInclude Include="application\actor\manager\CurrencyManager.h" />
     <ClInclude Include="application\actor\manager\DefenseObjectManager.h" />
     <ClInclude Include="application\actor\manager\ExplosionManager.h" />
     <ClInclude Include="application\actor\manager\IceRingManager.h" />
@@ -648,6 +650,7 @@
     <ClInclude Include="engine\utility\MathUtility.h" />
     <ClInclude Include="engine\utility\MatrixUtility.h" />
     <ClInclude Include="engine\utility\RandomUtility.h" />
+    <ClInclude Include="engine\utility\SaveLoadUtility.h" />
     <ClInclude Include="engine\utility\StringUtility.h" />
     <ClInclude Include="externals\imguizmo\ImGuizmo.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>

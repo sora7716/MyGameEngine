@@ -47,10 +47,7 @@ void Enemy::Update() {
 
 //デバッグでImGuiを使えるようにする
 void Enemy::DebugImGui() {
-	ImGui::Begin("EnemyState");
-	ImGui::Text("敵のショック状態:%f",shockState_.elapsedTime);
-	ImGui::Text("敵のダメージを受けるタイミング:%f",shockState_.tickTimer);
-	ImGui::End();
+
 }
 
 //プロパティ一覧を登録

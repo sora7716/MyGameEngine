@@ -33,6 +33,7 @@
 #include "EnemyController.h"
 #include "EnemyAI.h"
 #include "PathfindingSystem.h"
+#include "CurrencyManager.h"
 #include <array>
 using namespace mapChipDesc;
 
@@ -48,7 +49,35 @@ GameScene::~GameScene() {
 void GameScene::Initialize() {
 	//基底クラスの初期化
 	BaseScene::Initialize();
+	//ゲームで使用するオブジェクトの生成
+	CreateGameObjects();
 
+	//UIで使用するオブジェクトの生成
+	CreateUIObjects();
+}
+
+//更新のステート
+void GameScene::UpdateState() {
+}
+
+//デバッグ
+void GameScene::Debug() {
+#ifdef USE_IMGUI
+	//基底クラスのデバッグ
+	BaseScene::Debug();
+	ImGui::Begin("マップチップに関する物");
+	ImGui::End();
+#endif // USE_IMGUI
+}
+
+//解放処理
+void GameScene::Finalize() {
+	//基底クラスの解放
+	BaseScene::Finalize();
+}
+
+//ゲームで使用するオブジェクトの生成
+void GameScene::CreateGameObjects() {
 	//カメラの生成
 	cameraObject_ = CreateCamera();
 
@@ -90,33 +119,27 @@ void GameScene::Initialize() {
 	GameObject* defenseObjectManagerObject = CreateGameObject();
 	defenseObjectManagerObject->SetName("防衛オブジェクト管理");
 	//防衛オブジェクトシステムの追加
-	DefenseObjectManager* defenseObjectManager = defenseObjectManagerObject->AddComponent<DefenseObjectManager>();
+	defenseObjectManager_ = defenseObjectManagerObject->AddComponent<DefenseObjectManager>();
 
 	//経路探索システムの生成
 	GameObject* pathfindingSystemObject = CreateGameObject();
 	pathfindingSystemObject->SetName("経路探索システム");
 	//探索システムの追加
 	pathfindingSystem_ = pathfindingSystemObject->AddComponent<PathfindingSystem>();
-	pathfindingSystem_->Setup(createFieldSystem_->GetMapChipField(),defenseObjectManager);
+	pathfindingSystem_->Setup(createFieldSystem_->GetMapChipField(),defenseObjectManager_);
 
 	//敵の生成
 	enemyObjects_.push_back(CreateEnemy({0.0f,2.0f,0.0f}));
 	enemyObjects_.push_back(CreateEnemy({1.0f,2.0f,0.0f}));
 	enemyObjects_.push_back(CreateEnemy({2.0f,2.0f,0.0f}));
 	//防衛オブジェクトに敵を設定
-	defenseObjectManager->SetTargets(enemyObjects_);
+	defenseObjectManager_->SetTargets(enemyObjects_);
 
 	//防衛オブジェクトの設置システムの生成
 	GameObject* defensePlacementSystemObject = CreateGameObject();
 	defensePlacementSystemObject->SetName("防衛オブジェクトの設置システム");
 	defensePlacementSystem_ = defensePlacementSystemObject->AddComponent<DefensePlacementSystem>();
-	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,defenseObjectManager);
-
-	//パッチシステムの生成
-	GameObject* patchSystemObject = CreateGameObject();
-	patchSystemObject->SetName("パッチシステム");
-	PatchSystem* patchSystem = patchSystemObject->AddComponent<PatchSystem>();
-	patchSystem->Setup(defenseObjectManager);
+	defensePlacementSystem_->Setup(createFieldSystem_->GetMapChipField(),playerObject_,defenseObjectManager_);
 
 	//プレイヤーの作成
 	CreatePlayer();
@@ -124,24 +147,19 @@ void GameScene::Initialize() {
 	followCamera_->SetTarget(playerObject_);
 }
 
-//更新のステート
-void GameScene::UpdateState() {
-}
+//UIで使用するオブジェクトの生成
+void GameScene::CreateUIObjects() {
+	//パッチシステムの生成
+	GameObject* patchSystemObject = CreateGameObject();
+	patchSystemObject->SetName("パッチシステム");
+	PatchSystem* patchSystem = patchSystemObject->AddComponent<PatchSystem>();
+	patchSystem->Setup(defenseObjectManager_);
 
-//デバッグ
-void GameScene::Debug() {
-#ifdef USE_IMGUI
-	//基底クラスのデバッグ
-	BaseScene::Debug();
-	ImGui::Begin("マップチップに関する物");
-	ImGui::End();
-#endif // USE_IMGUI
-}
-
-//解放処理
-void GameScene::Finalize() {
-	//基底クラスの解放
-	BaseScene::Finalize();
+	//お金の管理の生成
+	GameObject* currencyManagerObject = CreateGameObject();
+	currencyManagerObject->SetName("お金の管理");
+	//お金の管理を追加
+	currencyManagerObject->AddComponent<CurrencyManager>();
 }
 
 //平行光源の生成

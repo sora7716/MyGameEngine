@@ -10,11 +10,11 @@ namespace saveLoadUtility {
 	/// <summary>
 	/// 値の保存
 	/// </summary>
-	/// <typeparam name="T"></typeparam>
-	/// <param name="filePath"></param>
-	/// <param name="label"></param>
-	/// <param name="value"></param>
-	/// <param name="indent"></param>
+	/// <typeparam name="T">型</typeparam>
+	/// <param name="filePath">ファイル名</param>
+	/// <param name="label">ラベル</param>
+	/// <param name="value">値</param>
+	/// <param name="indent">インデント</param>
 	template <typename T>
 	void Save(const std::string& filePath,const std::string& label,T value,int32_t indent) {
 		//パスを設定
@@ -39,5 +39,14 @@ namespace saveLoadUtility {
 		//Jsonに書き込み
 		outputFile << jsonData.dump(indent);
 	}
+
+	/// <summary>
+	/// 読み込み
+	/// </summary>
+	/// <param name="filePath">ファイル名</param>
+	/// <param name="label">ラベル</param>
+	/// <param name="resultJsonData">書き出したJsonData</param>
+	/// <returns>成功したか</returns>
+	bool Load(const std::string& filePath,const std::string& label,nlohmann::json& resultJsonData);
 }
 

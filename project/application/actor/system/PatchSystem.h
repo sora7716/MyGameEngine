@@ -13,6 +13,19 @@ class RandomUtility;
 /// パッチシステム
 /// </summary>
 class PatchSystem :public Component {
+public://公開用構造体
+	//バフ率とナーフ率の保持
+	struct BuffDeBuffRate {
+		float buffRate = 0.0f;
+		float deBuffRate = 0.0f;
+	};
+
+	//パッチの種類
+	enum class PatchType :uint32_t {
+		kBuff,
+		kDeBuff,
+		kNoChange
+	};
 private://構造体・列挙型
 	//防衛オブジェクトのカウンター
 	struct DefenseObjectCounter {
@@ -27,19 +40,6 @@ private://構造体・列挙型
 	struct DefenseObjectEntry {
 		DefenseObjectType type;
 		uint32_t count;
-	};
-
-	//パッチの種類
-	enum class PatchType :uint32_t {
-		kBuff,
-		kDeBuff,
-		kNoChange
-	};
-
-	//バフ率とナーフ率の保持
-	struct BuffDeBuffRate {
-		float buffRate = 0.0f;
-		float deBuffRate = 0.0f;
 	};
 
 	//確率とオブジェクトタイプのペア
@@ -110,6 +110,19 @@ public://メンバ関数
 	/// </summary>
 	/// <param name="isPlacementPhaseEnd">設置フェーズの終了を通知</param>
 	void SetIsPlacementPhaseEnd(bool isPlacementPhaseEnd);
+
+	/// <summary>
+	/// ステータス切り替え用の倍率を取得
+	/// </summary>
+	/// <param name="type">防衛オブジェクトのタイプ</param>
+	/// <returns>ステータス切り替え用の倍率</returns>
+	const BuffDeBuffRate& GetChangeStatusRate(DefenseObjectType type)const;
+
+	/// <summary>
+	/// ウェーブの終了を通知
+	/// </summary>
+	/// <returns>ウェーブの終了</returns>
+	bool IsWaveEnd()const;
 private://メンバ関数
 	/// <summary>
 	/// パッチの処理
@@ -194,6 +207,9 @@ private://メンバ変数
 	DefenseObjectParam prevParam_ = {};
 	//新しい防衛オブジェクトのパラメータ
 	DefenseObjectParam newParam_ = {};
+	//防衛オブジェクトのバフデバフのRateを保存
+	std::array<BuffDeBuffRate,kDefenseObjectTypeCount>changeStatusRates_;
+
 	//バフ率とナーフ率をランキングごとの対応表
 	std::array<BuffDeBuffRate,kDefenseObjectTypeCount>rankRateTable_ = {};
 	//ランダムユーティリティ

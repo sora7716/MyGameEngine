@@ -11,11 +11,14 @@ CurrencyManager::CurrencyManager(GameObject* gameObject) :Component(gameObject) 
 
 //デストラクタ
 CurrencyManager::~CurrencyManager() {
+	//解放されるときに値を保存
+	//SeveCurrency();
 }
 
 //初期化
 void CurrencyManager::Initialize() {
-
+	//セーブデータの読み込みをする
+	//LoadCurrency();
 }
 
 //更新
@@ -31,12 +34,21 @@ void CurrencyManager::Update() {
 //デバッグでImGuiを使えるようにする
 void CurrencyManager::DebugImGui() {
 #ifdef USE_IMGUI
+	ImGui::Begin("所持金の管理について");
 	if(ImGui::Button("100追加")) {
 		AddCurrency(100);
 	}
 	if(ImGui::Button("100使用")) {
 		SpendCurrency(100);
 	}
+
+	if(ImGui::Button("保存する")) {
+		SeveCurrency();
+	}
+	if(ImGui::Button("読み込みをする")) {
+		LoadCurrency();
+	}
+	ImGui::End();
 #endif // USE_IMGUI
 
 }
@@ -134,22 +146,17 @@ void CurrencyManager::SeveCurrency() {
 
 //所持金の読み込み
 void CurrencyManager::LoadCurrency() {
-	//ファイルを開く
-	std::ifstream inputFile(filePath_);
-
-	//ファイルが開けるか確認
-	if(!inputFile.is_open()) {
-		//ファイルが開けないのでセーブを行う
-		SeveCurrency();
-		return;
-	}
-
 	nlohmann::json jsonData;
-	//Jsonデータに読み込んだ内容を書き込む
-	inputFile >> jsonData;
-	//保存する際のラベルがあるかを確認
-	if(!jsonData.contains(saveLabel_)) {
-		Logger::OutputLog(saveLabel_+"の項目は見つかりませんでした");
+	bool success = saveLoadUtility::Load(filePath_,saveLabel_,jsonData);
+
+	//失敗したら
+	if(!success) {
+		Logger::OutputLog("所持金のセーブデータの読み込みが失敗しました");
 		return;
 	}
+
+	//成功したら
+	currency_ = jsonData.at(saveLabel_).get<int32_t>();
+	displayCurrency_ = static_cast<float>(currency_);
+	changeAmount_ = 0.0f;
 }

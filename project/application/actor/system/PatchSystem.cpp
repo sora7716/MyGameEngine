@@ -106,15 +106,22 @@ void PatchSystem::SetIsPlacementPhaseEnd(bool isPlacementPhaseEnd) {
 	isPlacementPhaseEnd_ = isPlacementPhaseEnd;
 }
 
+///ステータス切り替え用の倍率を取得
+const PatchSystem::BuffDeBuffRate& PatchSystem::GetChangeStatusRate(DefenseObjectType type) const {
+	return changeStatusRates_[static_cast<uint32_t>(type)];
+}
+
+//ウェーブの終了
+bool PatchSystem::IsWaveEnd() const {
+	return isWaveEnd_;
+}
+
 //パッチの処理
 void PatchSystem::ProcessPatch() {
 	//ウェーブが終了していなければ
 	if(!isWaveEnd_) {
 		return;
 	}
-
-	//ウェーブの終了通知をリセット
-	isWaveEnd_ = false;
 
 	//現在のパラメータを取得
 	prevParam_ = defenseObjectSystem_->GetDefenseObjectParam();
@@ -131,8 +138,13 @@ void PatchSystem::ProcessPatch() {
 	//降順にソート
 	std::sort(rankings.begin(),rankings.end(),[](const auto& left,const auto& right) {return left.count > right.count; });
 
-	//抽選結果を取得
+	//バフデバフの倍率と防衛オブジェクトのタイプをペアにする
 	const auto& pairs = MakePairRateAndObjectType(rankings);
+	//バフデバフの倍率だけ抽出
+	for(const auto& pair : pairs) {
+		uint32_t index = static_cast<uint32_t>(pair.defenseType);
+		changeStatusRates_[index] = pair.rate;
+	}
 
 	//パッチを行う
 	ApplyPatch(pairs);

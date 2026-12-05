@@ -34,6 +34,7 @@
 #include "EnemyAI.h"
 #include "PathfindingSystem.h"
 #include "CurrencyManager.h"
+#include "DefensePriceManager.h"
 #include <array>
 using namespace mapChipDesc;
 
@@ -155,11 +156,14 @@ void GameScene::CreateUIObjects() {
 	PatchSystem* patchSystem = patchSystemObject->AddComponent<PatchSystem>();
 	patchSystem->Setup(defenseObjectManager_);
 
-	//お金の管理の生成
-	GameObject* currencyManagerObject = CreateGameObject();
-	currencyManagerObject->SetName("お金の管理");
-	//お金の管理を追加
-	currencyManagerObject->AddComponent<CurrencyManager>();
+	//経営システム
+	GameObject* businessSystemObject = CreateGameObject();
+	businessSystemObject->SetName("経営システム");
+	//所持金の管理を追加
+	businessSystemObject->AddComponent<CurrencyManager>();
+	//各防衛オブジェクトの価格
+	DefensePriceManager* defensePriceManager = businessSystemObject->AddComponent<DefensePriceManager>();
+	defensePriceManager->Setup(patchSystem);
 }
 
 //平行光源の生成

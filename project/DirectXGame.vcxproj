@@ -55,6 +55,7 @@
     <ClCompile Include="application\actor\manager\ArrowManager.cpp" />
     <ClCompile Include="application\actor\manager\CurrencyManager.cpp" />
     <ClCompile Include="application\actor\manager\DefenseObjectMamager.cpp" />
+    <ClCompile Include="application\actor\manager\DefensePriceManager.cpp" />
     <ClCompile Include="application\actor\manager\ExplosionManager.cpp" />
     <ClCompile Include="application\actor\manager\IceRingManager.cpp" />
     <ClCompile Include="application\actor\manager\LightningStrikeManager.cpp" />
@@ -461,6 +462,7 @@
       <WholeProgramOptimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</WholeProgramOptimization>
     </ClCompile>
     <ClCompile Include="engine\utility\RandomUtility.cpp" />
+    <ClCompile Include="engine\utility\SaveLoadUtility.cpp" />
     <ClCompile Include="engine\utility\StringUtility.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
       <WholeProgramOptimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</WholeProgramOptimization>
@@ -516,6 +518,7 @@
     <ClInclude Include="application\actor\manager\ArrowManager.h" />
     <ClInclude Include="application\actor\manager\CurrencyManager.h" />
     <ClInclude Include="application\actor\manager\DefenseObjectManager.h" />
+    <ClInclude Include="application\actor\manager\DefensePriceManager.h" />
     <ClInclude Include="application\actor\manager\ExplosionManager.h" />
     <ClInclude Include="application\actor\manager\IceRingManager.h" />
     <ClInclude Include="application\actor\manager\LightningStrikeManager.h" />

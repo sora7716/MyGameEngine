@@ -675,6 +675,12 @@
     <ClCompile Include="application\actor\manager\CurrencyManager.cpp">
       <Filter>application\actor\manager</Filter>
     </ClCompile>
+    <ClCompile Include="engine\utility\SaveLoadUtility.cpp">
+      <Filter>engine\utility</Filter>
+    </ClCompile>
+    <ClCompile Include="application\actor\manager\DefensePriceManager.cpp">
+      <Filter>application\actor\manager</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="application\scene\TestPlayScene.h">
@@ -1198,6 +1204,9 @@
     </ClInclude>
     <ClInclude Include="engine\utility\SaveLoadUtility.h">
       <Filter>engine\utility</Filter>
+    </ClInclude>
+    <ClInclude Include="application\actor\manager\DefensePriceManager.h">
+      <Filter>application\actor\manager</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
